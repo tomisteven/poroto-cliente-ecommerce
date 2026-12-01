@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #fcaf31;
+  --color-primary-contrast: #1f2937;
+  --color-secondary: #f97316;
+  --color-accent: #0ea5e9;
+  --color-background: #ffffff;
+  --color-surface: #f8fafc;
+  --color-text: #1f2937;
+  --color-muted: #6b7280;
+  --color-border: #e5e7eb;
+  --color-success: #16a34a;
+  --color-error: #dc2626;
+
+  --color-primary-rgb: 252 175 49;
+  --color-primary-contrast-rgb: 31 41 55;
+  --color-secondary-rgb: 249 115 22;
+  --color-accent-rgb: 14 165 233;
+  --color-background-rgb: 255 255 255;
+  --color-surface-rgb: 248 250 252;
+  --color-text-rgb: 31 41 55;
+  --color-muted-rgb: 107 114 128;
+  --color-border-rgb: 229 231 235;
+  --color-success-rgb: 22 163 74;
+  --color-error-rgb: 220 38 38;
+
+  --radius-base: 0.75rem;
+  --radius-button: 9999px;
+  --radius-card: 1rem;
+
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-button px-5 py-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply btn bg-primary text-primary-contrast hover:brightness-95;
+  }
+
+  .btn-outline {
+    @apply btn border border-border bg-background text-text hover:border-primary hover:text-primary;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-text;
+  }
+
+  .field-input {
+    @apply w-full rounded-base border border-border bg-background px-4 py-3 text-sm text-text shadow-sm outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/20;
+  }
+
+  .surface-card {
+    @apply rounded-card border border-border bg-background shadow-card;
+  }
+}
+
+@keyframes brands-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.brands-marquee-track {
+  animation: brands-marquee 45s linear infinite;
+  will-change: transform;
+}
+
+.brands-marquee:hover .brands-marquee-track,
+.brands-marquee:focus-within .brands-marquee-track,
+.brands-marquee:active .brands-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .brands-marquee-track {
+    animation: none !important;
+    transform: none !important;
+  }
+}
