@@ -99,6 +99,31 @@ body {
   animation-play-state: paused;
 }
 
+@keyframes semantic-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  animation-name: semantic-marquee;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+.kinetic-glow {
+  text-shadow: 0 0 35px rgb(var(--color-primary-rgb) / 0.28);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -109,7 +134,8 @@ body {
     scroll-behavior: auto !important;
   }
 
-  .brands-marquee-track {
+  .brands-marquee-track,
+  .marquee-track {
     animation: none !important;
     transform: none !important;
   }

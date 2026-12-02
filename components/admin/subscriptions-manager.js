@@ -102,6 +102,12 @@ function formatAddress(address = {}) {
 function settingsToForm(settings = {}) {
   return {
     ...settings,
+    comingSoon: Boolean(settings.comingSoon),
+    comingSoonBadge: settings.comingSoonBadge || 'Próximamente',
+    comingSoonTitle: settings.comingSoonTitle || 'Estamos preparando el club de suscripciones',
+    comingSoonText:
+      settings.comingSoonText ||
+      'Muy pronto vas a poder elegir tu plan, armar tu caja y recibir tu reposición en la puerta de tu casa.',
     dunningIntervalsDaysText: (settings.dunningIntervalsDays || []).join(', '),
     deliveryDaysText: (settings.deliveryDays || []).join(', '),
     deliveryWindowsText: (settings.deliveryWindows || []).join(', '),
@@ -833,6 +839,53 @@ export default function SubscriptionsManager() {
           {settingsLoading ? <Spinner label="Cargando configuración..." /> : null}
           {!settingsLoading ? (
             <form className="space-y-4" onSubmit={saveSettings}>
+              <section className="surface-card p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-extrabold">Estado del club</h2>
+                    <p className="mt-1 text-xs leading-5 text-muted">
+                      Si activás el modo próximamente, se ocultan los planes y el alta personalizada.
+                      La página sigue mostrando la información, beneficios y preguntas frecuentes.
+                    </p>
+                  </div>
+                  <label className="flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-bold">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(settingsForm.comingSoon)}
+                      onChange={(event) => setSettingsField('comingSoon', event.target.checked)}
+                    />
+                    Modo próximamente
+                  </label>
+                </div>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <Field label="Etiqueta" htmlFor="sub-soon-badge">
+                    <input
+                      id="sub-soon-badge"
+                      className="field-input"
+                      value={settingsForm.comingSoonBadge || 'Próximamente'}
+                      onChange={(event) => setSettingsField('comingSoonBadge', event.target.value)}
+                    />
+                  </Field>
+                  <Field label="Título" htmlFor="sub-soon-title">
+                    <input
+                      id="sub-soon-title"
+                      className="field-input"
+                      value={settingsForm.comingSoonTitle || ''}
+                      onChange={(event) => setSettingsField('comingSoonTitle', event.target.value)}
+                    />
+                  </Field>
+                </div>
+                <Field label="Texto" htmlFor="sub-soon-text">
+                  <textarea
+                    id="sub-soon-text"
+                    rows="3"
+                    className="field-input"
+                    value={settingsForm.comingSoonText || ''}
+                    onChange={(event) => setSettingsField('comingSoonText', event.target.value)}
+                  />
+                </Field>
+              </section>
+
               <section className="surface-card p-5">
                 <h2 className="text-lg font-extrabold">Reglas comerciales</h2>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

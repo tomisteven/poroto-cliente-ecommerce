@@ -85,6 +85,61 @@ function frequencyLabel(plan) {
   return `Cada ${frequencies.slice(0, -1).join(', ')} u ${frequencies.at(-1)} semanas`;
 }
 
+function ComingSoonPanel({ settings = {}, whatsapp = null }) {
+  return (
+    <div className="relative overflow-hidden rounded-card border border-primary/25 bg-text p-7 text-white shadow-card md:p-10">
+      <div
+        className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/20 blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-secondary/20 blur-3xl"
+        aria-hidden="true"
+      />
+      <div className="relative max-w-3xl">
+        <span className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-4 py-1.5 text-xs font-extrabold uppercase tracking-[0.16em] text-primary">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" aria-hidden="true" />
+          {settings.comingSoonBadge || 'Próximamente'}
+        </span>
+        <h2 className="mt-5 text-3xl font-extrabold leading-tight md:text-5xl">
+          {settings.comingSoonTitle || 'Estamos preparando el club de suscripciones'}
+        </h2>
+        <p className="mt-4 max-w-2xl text-sm leading-7 text-white/75 md:text-base">
+          {settings.comingSoonText ||
+            'Muy pronto vas a poder elegir tu plan, armar tu caja y recibir tu reposición en la puerta de tu casa.'}
+        </p>
+        <div className="mt-7 flex flex-wrap gap-2">
+          {whatsapp ? (
+            <a
+              href={whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn bg-primary text-primary-contrast hover:brightness-95"
+            >
+              Quiero que me avisen
+            </a>
+          ) : (
+            <Link href="/contacto" className="btn bg-primary text-primary-contrast hover:brightness-95">
+              Quiero que me avisen
+            </Link>
+          )}
+          <Link
+            href="/productos"
+            className="btn border border-white/25 text-white hover:bg-white/10"
+          >
+            Mientras tanto, ver productos
+          </Link>
+        </div>
+        <div className="mt-7 grid gap-2 text-xs text-white/65 sm:grid-cols-3">
+          <p className="rounded-base border border-white/10 bg-white/5 px-3 py-2">Planes a medida</p>
+          <p className="rounded-base border border-white/10 bg-white/5 px-3 py-2">25% de descuento recurrente</p>
+          <p className="rounded-base border border-white/10 bg-white/5 px-3 py-2">Envío coordinado</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default async function SubscriptionsPage() {
   const [settingsData, subscriptionsData] = await Promise.all([
     getPublicSettings(),
@@ -104,6 +159,11 @@ export default async function SubscriptionsPage() {
   );
   const foundersRemaining = Number(settings.foundersRemaining) || 0;
   const showFounders = Boolean(settings.foundersEnabled);
+  const comingSoon = Boolean(settings.comingSoon);
+  const comingSoonWhatsapp = whatsappLink(
+    site.whatsapp,
+    'Hola, quiero que me avisen cuando esté disponible el club de suscripciones.'
+  );
 
   return (
     <div className="bg-background">
@@ -124,31 +184,55 @@ export default async function SubscriptionsPage() {
               volver a pedir.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <a href="#planes" className="btn bg-white text-primary hover:brightness-95">
-                Ver planes
-              </a>
-              <Link
-                href="/suscripcion/personalizada"
-                className="btn bg-primary-contrast text-white hover:brightness-110"
-              >
-                Armar mi suscripción
-              </Link>
-              {generalWhatsapp ? (
-                <a
-                  href={generalWhatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn border border-primary-contrast/30 text-primary-contrast hover:bg-black/10"
-                >
-                  Quiero suscribirme
-                </a>
+              {comingSoon ? (
+                <>
+                  <span className="btn cursor-default border border-white/30 bg-white/15 text-white">
+                    {settings.comingSoonBadge || 'Próximamente'}
+                  </span>
+                  {comingSoonWhatsapp ? (
+                    <a
+                      href={comingSoonWhatsapp}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn bg-white text-primary hover:brightness-95"
+                    >
+                      Quiero que me avisen
+                    </a>
+                  ) : (
+                    <Link href="/contacto" className="btn bg-white text-primary hover:brightness-95">
+                      Quiero que me avisen
+                    </Link>
+                  )}
+                </>
               ) : (
-                <Link
-                  href="/contacto"
-                  className="btn border border-primary-contrast/30 text-primary-contrast hover:bg-black/10"
-                >
-                  Quiero suscribirme
-                </Link>
+                <>
+                  <a href="#planes" className="btn bg-white text-primary hover:brightness-95">
+                    Ver planes
+                  </a>
+                  <Link
+                    href="/suscripcion/personalizada"
+                    className="btn bg-primary-contrast text-white hover:brightness-110"
+                  >
+                    Armar mi suscripción
+                  </Link>
+                  {generalWhatsapp ? (
+                    <a
+                      href={generalWhatsapp}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn border border-primary-contrast/30 text-primary-contrast hover:bg-black/10"
+                    >
+                      Quiero suscribirme
+                    </a>
+                  ) : (
+                    <Link
+                      href="/contacto"
+                      className="btn border border-primary-contrast/30 text-primary-contrast hover:bg-black/10"
+                    >
+                      Quiero suscribirme
+                    </Link>
+                  )}
+                </>
               )}
             </div>
             <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-primary-contrast/80">
@@ -177,7 +261,7 @@ export default async function SubscriptionsPage() {
         </div>
       </section>
 
-      {showFounders ? (
+      {showFounders && !comingSoon ? (
         <section className="container-page pt-8">
           <div className="flex flex-col gap-4 rounded-card border border-secondary/30 bg-secondary/10 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
@@ -210,6 +294,10 @@ export default async function SubscriptionsPage() {
       ) : null}
 
       <section id="planes" className="container-page scroll-mt-24 py-12 md:py-16">
+        {comingSoon ? (
+          <ComingSoonPanel settings={settings} whatsapp={comingSoonWhatsapp} />
+        ) : (
+          <>
         <header className="max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-wide text-primary">Nuestros planes</p>
           <h2 className="mt-1 text-3xl font-extrabold md:text-4xl">Elegí cómo querés reponer</h2>
@@ -336,9 +424,11 @@ export default async function SubscriptionsPage() {
             })}
           </div>
         )}
+          </>
+        )}
       </section>
 
-      {customPlan ? (
+      {customPlan && !comingSoon ? (
         <section className="container-page py-10">
           <div className="flex flex-col gap-6 rounded-card bg-text p-7 text-white md:flex-row md:items-center md:justify-between md:p-10">
             <div>
@@ -463,17 +553,38 @@ export default async function SubscriptionsPage() {
       <section className="container-page py-12 md:py-16">
         <div className="flex flex-col gap-5 rounded-card bg-text p-7 text-white md:flex-row md:items-center md:justify-between md:p-10">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-primary">Empezá hoy</p>
+            <p className="text-xs font-bold uppercase tracking-wide text-primary">
+              {comingSoon ? settings.comingSoonBadge || 'Próximamente' : 'Empezá hoy'}
+            </p>
             <h2 className="mt-1 text-3xl font-extrabold">
-              Que nunca falte alimento ni arena para gatos.
+              {comingSoon
+                ? 'Muy pronto vas a poder sumarte.'
+                : 'Que nunca falte alimento ni arena para gatos.'}
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
-              Contanos qué usa tu mascota y armamos tu plan. También podés consultarnos por el Plan
-              Fundadores si todavía quedan cupos.
+              {comingSoon
+                ? settings.comingSoonText ||
+                  'Dejanos tus datos y te avisamos cuando el club esté disponible.'
+                : 'Contanos qué usa tu mascota y armamos tu plan. También podés consultarnos por el Plan Fundadores si todavía quedan cupos.'}
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
-            {generalWhatsapp ? (
+            {comingSoon ? (
+              comingSoonWhatsapp ? (
+                <a
+                  href={comingSoonWhatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn bg-primary text-primary-contrast hover:brightness-95"
+                >
+                  Quiero que me avisen
+                </a>
+              ) : (
+                <Link href="/contacto" className="btn bg-primary text-primary-contrast hover:brightness-95">
+                  Quiero que me avisen
+                </Link>
+              )
+            ) : generalWhatsapp ? (
               <a
                 href={generalWhatsapp}
                 target="_blank"

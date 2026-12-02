@@ -54,6 +54,9 @@ El servidor llama a `https://TU-SITIO/api/revalidate` cuando se guardan cambios
 en el admin. Para eso tiene que coincidir `REVALIDATE_SECRET` en ambos proyectos.
 Si no coincide, el sitio igual se actualiza por tiempo (ISR), pero no al instante.
 
+Los videos de portada se suben directo desde el navegador a Cloudinary, usando una
+firma temporal de la API. No pasan por Netlify ni por el límite de Vercel.
+
 ## 6. Checklist después del deploy
 
 1. Abrir la home y verificar que carguen productos y categorías.

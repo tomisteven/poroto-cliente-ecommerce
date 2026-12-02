@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import ScrambleText from './scramble-text';
+import { buildInverseTextMask, inverseMaskStyle } from '@/lib/hero-mask';
 
 const DEFAULT_BANNER = {
   title: 'Alimento de calidad para tu mejor amigo',
@@ -11,6 +13,11 @@ const DEFAULT_BANNER = {
   buttonText: 'Ver productos',
   rotationSeconds: 5,
 };
+
+function clamp(value, min, max) {
+  const number = Number(value);
+  return Math.min(Math.max(Number.isFinite(number) ? number : min, min), max);
+}
 
 function ArrowIcon({ direction, className = 'h-5 w-5' }) {
   return (
@@ -36,7 +43,10 @@ export default function HeroCarousel({ section, settings = {} }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const touchStart = useRef(null);
+  const videoRefs = useRef([]);
+  const maskVideoRefs = useRef([]);
   const total = banners.length;
   const safeActive = active % total;
   const current = banners[safeActive] || DEFAULT_BANNER;
@@ -48,6 +58,35 @@ export default function HeroCarousel({ section, settings = {} }) {
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);
   }, []);
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 767px)');
+    const update = () => setIsMobile(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    videoRefs.current.forEach((video, index) => {
+      if (!video) return;
+      if (index === safeActive && !reduceMotion) {
+        const playback = video.play();
+        if (playback?.catch) playback.catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+    maskVideoRefs.current.forEach((video, index) => {
+      if (!video) return;
+      if (index === safeActive && !reduceMotion) {
+        const playback = video.play();
+        if (playback?.catch) playback.catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+  }, [reduceMotion, safeActive, total]);
 
   useEffect(() => {
     if (total < 2 || paused || reduceMotion) return undefined;
@@ -111,60 +150,207 @@ export default function HeroCarousel({ section, settings = {} }) {
           const desktopImage = banner.imageDesktop?.url ? banner.imageDesktop : null;
           const mobileImage = banner.imageMobile?.url ? banner.imageMobile : null;
           const image = desktopImage || mobileImage;
-          const showOverlay = Boolean(image) && banner.darkOverlay !== false;
+          const desktopVideo = banner.videoDesktop?.url ? banner.videoDesktop : null;
+          const mobileVideo = banner.videoMobile?.url ? banner.videoMobile : null;
+          const video = desktopVideo || mobileVideo;
+          const activeVideo = isMobile ? mobileVideo || desktopVideo : desktopVideo || mobileVideo;
+          const titleEffect = banner.titleEffect || 'none';
+          const isMaskedTitle =
+            titleEffect === 'mask' && Boolean(title) && Boolean(video || image);
+          let maskBackdrop = banner.maskBackdrop || 'video';
+          if (maskBackdrop === 'video' && !video) maskBackdrop = image ? 'image' : 'color';
+          if (maskBackdrop === 'image' && !image) maskBackdrop = video ? 'video' : 'color';
+          const maskBackdropOpacity = clamp(banner.maskBackdropOpacity ?? 100, 0, 100) / 100;
+          const maskBackdropBlur = clamp(banner.maskBackdropBlur ?? 24, 0, 100);
+          const maskBackdropFit = banner.maskBackdropFit === 'contain' ? 'contain' : 'cover';
+          const maskOverlayOpacity = clamp(banner.maskOverlayOpacity ?? 25, 0, 100) / 100;
+          const maskMediaOpacity = clamp(banner.maskMediaOpacity ?? 100, 0, 100) / 100;
+          const maskGradientAngle = clamp(banner.maskGradientAngle ?? 180, 0, 360);
+          const titleMaskUrl = isMaskedTitle ? buildInverseTextMask(title) : '';
+          const titleMaskStyle = titleMaskUrl ? inverseMaskStyle(titleMaskUrl) : null;
+          const showOverlay =
+            !isMaskedTitle && Boolean(image || video) && banner.darkOverlay !== false;
 
           return (
             <article
               key={banner.id || index}
-              className={`relative w-full shrink-0 ${index === safeActive ? '' : 'pointer-events-none'}`}
+              className={`relative w-full shrink-0 ${
+                isMaskedTitle ? 'bg-black' : ''
+              } ${index === safeActive ? '' : 'pointer-events-none'}`}
               aria-hidden={index === safeActive ? undefined : 'true'}
             >
-              {image ? (
+              {isMaskedTitle ? (
                 <>
-                  <picture className="absolute inset-0">
-                    {mobileImage ? (
-                      <source media="(max-width: 767px)" srcSet={mobileImage.url} />
-                    ) : null}
-                    <img
-                      src={desktopImage?.url || mobileImage.url}
-                      alt={desktopImage?.alt || mobileImage?.alt || title}
-                      className="h-full w-full object-cover"
-                      loading="eager"
-                      fetchPriority={index === 0 ? 'high' : 'low'}
-                      decoding="async"
+                  {video ? (
+                    <video
+                      ref={(node) => {
+                        maskVideoRefs.current[index] = node;
+                      }}
+                      src={activeVideo?.url || video.url}
+                      poster={image?.url || undefined}
+                      autoPlay={index === safeActive && !reduceMotion}
+                      muted
+                      loop
+                      playsInline
+                      preload="auto"
+                      className={`absolute inset-0 h-full w-full ${
+                        maskBackdropFit === 'contain' ? 'object-contain' : 'object-cover'
+                      }`}
+                      style={{ opacity: maskMediaOpacity }}
+                      aria-hidden="true"
                     />
-                  </picture>
-                  {showOverlay ? (
-                    <>
-                      <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/60 to-slate-950/20" />
-                      <div className="absolute inset-0 bg-primary/15 mix-blend-multiply" />
-                    </>
-                  ) : null}
+                  ) : image?.url ? (
+                    <img
+                      src={image.url}
+                      alt=""
+                      className={`absolute inset-0 h-full w-full ${
+                        maskBackdropFit === 'contain' ? 'object-contain' : 'object-cover'
+                      }`}
+                      style={{ opacity: maskMediaOpacity }}
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary via-secondary to-accent" />
+                  )}
+
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      ...(titleMaskStyle || {}),
+                      opacity: maskBackdropOpacity,
+                      ...(maskBackdrop === 'video'
+                        ? {
+                            backdropFilter: `blur(${maskBackdropBlur}px)`,
+                            WebkitBackdropFilter: `blur(${maskBackdropBlur}px)`,
+                            backgroundColor: `rgba(0, 0, 0, ${maskOverlayOpacity})`,
+                          }
+                        : {}),
+                      ...(maskBackdrop === 'image' && image?.url
+                        ? {
+                            backgroundImage: `url("${image.url}")`,
+                            backgroundSize:
+                              maskBackdropFit === 'contain' ? 'contain' : 'cover',
+                            backgroundPosition: 'center',
+                            backgroundRepeat: 'no-repeat',
+                          }
+                        : {}),
+                      ...(maskBackdrop === 'color'
+                        ? { backgroundColor: banner.maskBackdropColor || '#111111' }
+                        : {}),
+                      ...(maskBackdrop === 'gradient'
+                        ? {
+                            backgroundImage: `linear-gradient(${maskGradientAngle}deg, ${
+                              banner.maskGradientFrom || '#1f2937'
+                            }, ${banner.maskGradientTo || '#000000'})`,
+                          }
+                        : {}),
+                      ...(maskBackdrop === 'none' ? { backgroundColor: '#000000' } : {}),
+                    }}
+                    aria-hidden="true"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                 </>
+              ) : video && !reduceMotion ? (
+                <video
+                  ref={(node) => {
+                    videoRefs.current[index] = node;
+                  }}
+                  className="absolute inset-0 h-full w-full object-cover"
+                  autoPlay={index === safeActive}
+                  muted
+                  loop
+                  playsInline
+                  preload={index === safeActive ? 'auto' : 'metadata'}
+                  poster={image?.url || undefined}
+                  aria-hidden="true"
+                >
+                  {mobileVideo ? (
+                    <source media="(max-width: 767px)" src={mobileVideo.url} />
+                  ) : null}
+                  <source src={desktopVideo?.url || mobileVideo.url} />
+                </video>
+              ) : image ? (
+                <picture className="absolute inset-0">
+                  {mobileImage ? (
+                    <source media="(max-width: 767px)" srcSet={mobileImage.url} />
+                  ) : null}
+                  <img
+                    src={desktopImage?.url || mobileImage.url}
+                    alt={desktopImage?.alt || mobileImage?.alt || title}
+                    className="h-full w-full object-cover"
+                    loading="eager"
+                    fetchPriority={index === 0 ? 'high' : 'low'}
+                    decoding="async"
+                  />
+                </picture>
               ) : (
                 <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary to-orange-500" />
               )}
 
-              <div className="container-page relative flex min-h-[480px] flex-col justify-center py-16 md:min-h-[560px] md:py-24">
+              {showOverlay ? (
+                <>
+                  <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/60 to-slate-950/20" />
+                  <div className="absolute inset-0 bg-primary/15 mix-blend-multiply" />
+                </>
+              ) : null}
+
+              <div
+                className={`container-page relative flex flex-col justify-center py-16 md:py-24 ${
+                  isMaskedTitle
+                    ? 'min-h-[560px] items-center text-center md:min-h-[680px]'
+                    : 'min-h-[480px] md:min-h-[560px]'
+                }`}
+              >
                 {hasContent ? (
                   <>
                     <p className="inline-flex w-fit rounded-button bg-white/15 px-4 py-1.5 text-xs font-bold uppercase tracking-wide backdrop-blur">
                       {business.city ? `${business.city} · ` : ''}Retiro en local y envíos
                     </p>
                     {title ? (
-                      <h1 className="mt-5 max-w-3xl text-4xl font-extrabold leading-tight md:text-6xl">
-                        {title}
-                      </h1>
+                      isMaskedTitle ? (
+                        <>
+                          <h1 className="sr-only">{title}</h1>
+                          <div
+                            className="mt-4 w-full"
+                            style={{ height: 'clamp(170px, 24vw, 360px)' }}
+                            aria-hidden="true"
+                          />
+                        </>
+                      ) : titleEffect === 'scramble' ? (
+                        <ScrambleText
+                          as="h1"
+                          text={title}
+                          className="mt-5 max-w-3xl text-4xl font-extrabold leading-tight md:text-6xl"
+                        />
+                      ) : (
+                        <h1 className="mt-5 max-w-3xl text-4xl font-extrabold leading-tight md:text-6xl">
+                          {title}
+                        </h1>
+                      )
                     ) : null}
                     {subtitle ? (
-                      <p className="mt-4 max-w-2xl text-lg text-white/90">{subtitle}</p>
+                      <p
+                        className={`mt-4 max-w-2xl text-lg text-white/90 ${
+                          isMaskedTitle ? 'mx-auto' : ''
+                        }`}
+                      >
+                        {subtitle}
+                      </p>
                     ) : null}
                     {text ? (
-                      <p className="mt-2 max-w-2xl text-sm leading-7 text-white/80 md:text-base">
+                      <p
+                        className={`mt-2 max-w-2xl text-sm leading-7 text-white/80 md:text-base ${
+                          isMaskedTitle ? 'mx-auto' : ''
+                        }`}
+                      >
                         {text}
                       </p>
                     ) : null}
-                    <div className="mt-8 flex flex-wrap gap-3">
+                    <div
+                      className={`mt-8 flex flex-wrap gap-3 ${
+                        isMaskedTitle ? 'justify-center' : ''
+                      }`}
+                    >
                       {showPrimaryButton ? (
                         <Link
                           href={link || '/productos'}

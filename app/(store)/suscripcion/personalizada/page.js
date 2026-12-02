@@ -4,6 +4,7 @@ import { getPublicSettings } from '@/lib/settings';
 import {
   getStoreCustomSubscription,
   getStoreSubscriptionCatalog,
+  getStoreSubscriptions,
 } from '@/lib/storefront';
 
 export const dynamic = 'force-dynamic';
@@ -32,15 +33,18 @@ function whatsappLink(whatsapp) {
 }
 
 export default async function CustomSubscriptionPage() {
-  const [settingsData, planData, catalogData] = await Promise.all([
+  const [settingsData, planData, catalogData, subscriptionsData] = await Promise.all([
     getPublicSettings(),
     getStoreCustomSubscription(),
     getStoreSubscriptionCatalog(),
+    getStoreSubscriptions(),
   ]);
 
   const site = settingsData?.site || {};
   const plan = planData?.plan;
   const catalog = catalogData?.items || [];
+  const subscriptionSettings = subscriptionsData?.settings || {};
+  const comingSoon = Boolean(subscriptionSettings.comingSoon);
   const waLink = whatsappLink(site.whatsapp);
 
   return (
@@ -53,17 +57,34 @@ export default async function CustomSubscriptionPage() {
           Suscripción a gusto del cliente
         </h1>
         <p className="mt-2 text-sm leading-6 text-muted">
-          Elegí los productos de la tienda, las cantidades y la frecuencia. Al ser una
-          suscripción recurrente, aplicamos un <strong>25% de descuento</strong> sobre el
-          subtotal.
+          {comingSoon ? (
+            'Estamos terminando de preparar el alta personalizada. Muy pronto vas a poder elegir productos, cantidades y frecuencia.'
+          ) : (
+            <>
+              Elegí los productos de la tienda, las cantidades y la frecuencia. Al ser una
+              suscripción recurrente, aplicamos un <strong>25% de descuento</strong> sobre el
+              subtotal.
+            </>
+          )}
         </p>
       </header>
 
-      {!plan ? (
+      {!plan || comingSoon ? (
         <div className="surface-card mt-8 p-8 text-center">
-          <h2 className="text-xl font-extrabold">Estamos preparando esta opción</h2>
-          <p className="mt-2 text-sm text-muted">
-            Escribinos y te armamos una suscripción a medida.
+          <span className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-primary">
+            {subscriptionSettings.comingSoonBadge || 'Próximamente'}
+          </span>
+          <h2 className="mt-4 text-2xl font-extrabold">
+            {comingSoon
+              ? subscriptionSettings.comingSoonTitle ||
+                'Estamos preparando el club de suscripciones'
+              : 'Estamos preparando esta opción'}
+          </h2>
+          <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-muted">
+            {comingSoon
+              ? subscriptionSettings.comingSoonText ||
+                'Muy pronto vas a poder armar tu suscripción a medida.'
+              : 'Escribinos y te armamos una suscripción a medida.'}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             {waLink ? (
@@ -73,11 +94,11 @@ export default async function CustomSubscriptionPage() {
                 rel="noopener noreferrer"
                 className="btn-primary"
               >
-                Consultar por WhatsApp
+                {comingSoon ? 'Quiero que me avisen' : 'Consultar por WhatsApp'}
               </a>
             ) : null}
             <Link href="/suscripcion" className="btn-outline">
-              Ver planes
+              Volver a suscripciones
             </Link>
           </div>
         </div>

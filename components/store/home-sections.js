@@ -5,6 +5,8 @@ import BrandsSection from './brands-section';
 import CategoriesSection from './categories-section';
 import HeroCarousel from './hero-carousel';
 import SubscriptionPlansSection from './subscription-plans-section';
+import ScrambleText from './scramble-text';
+import Marquee from './marquee';
 
 const ICONS = {
   truck: '🚚',
@@ -324,6 +326,58 @@ function NewsletterSection({ section }) {
   );
 }
 
+function KineticText({ section }) {
+  const content = section.content || {};
+  return (
+    <section className="container-page py-14 md:py-20">
+      <div className="relative grid gap-8 overflow-hidden rounded-card border border-border bg-text p-7 text-white shadow-card md:grid-cols-[1.15fr_0.85fr] md:items-center md:p-12">
+        <div
+          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/20 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="relative">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+            {content.eyebrow || 'Poroto Petshop'}
+          </p>
+          <ScrambleText
+            as="h2"
+            text={content.title || section.name}
+            className="kinetic-glow mt-3 text-3xl font-extrabold leading-tight md:text-5xl"
+          />
+          {content.text ? (
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-white/70 md:text-base">
+              {content.text}
+            </p>
+          ) : null}
+        </div>
+        <div className="relative grid grid-cols-2 gap-2 text-center text-xs font-bold uppercase tracking-wide text-white/70">
+          {['Alimento', 'Arena', 'Snacks', 'Accesorios'].map((item) => (
+            <span
+              key={item}
+              className="rounded-base border border-white/10 bg-white/5 px-3 py-5 backdrop-blur"
+            >
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function MarqueeSection({ section }) {
+  const content = section.content || {};
+  return (
+    <Marquee
+      items={content.items || []}
+      speed={content.speed}
+      direction={content.direction}
+      theme={content.theme}
+      className="my-2"
+    />
+  );
+}
+
 export default function HomeSections({ sections = [], settings }) {
   return sections.map((section) => {
     switch (section.type) {
@@ -345,6 +399,7 @@ export default function HomeSections({ sections = [], settings }) {
             key={section.id}
             section={section}
             plans={section.data?.plans || []}
+            settings={section.data?.settings || {}}
           />
         );
       case 'brands':
@@ -353,6 +408,10 @@ export default function HomeSections({ sections = [], settings }) {
         return <MidBanner key={section.id} section={section} />;
       case 'textImage':
         return <TextImage key={section.id} section={section} />;
+      case 'kineticText':
+        return <KineticText key={section.id} section={section} />;
+      case 'marquee':
+        return <MarqueeSection key={section.id} section={section} />;
       case 'testimonials':
         return <Testimonials key={section.id} section={section} />;
       case 'faqs':

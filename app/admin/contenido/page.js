@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import MediaPicker from '@/components/admin/media-picker';
+import VideoUpload from '@/components/admin/video-upload';
 import {
   Alert,
   Badge,
@@ -95,6 +96,8 @@ const HOME_TYPE_OPTIONS = [
   { value: 'brands', label: 'Marcas', description: 'Grilla de marcas activas.' },
   { value: 'midBanner', label: 'Banner intermedio', description: 'Banner promocional. Se edita desde Banners con posición "listing".' },
   { value: 'textImage', label: 'Texto con imagen', description: 'Bloque libre con título, texto, imagen y botón.' },
+  { value: 'kineticText', label: 'Texto animado (Scramble)', description: 'Título grande con efecto de letras animadas y texto de apoyo.' },
+  { value: 'marquee', label: 'Marquee de textos', description: 'Franja infinita con varios textos, ideal para beneficios o promesas de marca.' },
   { value: 'testimonials', label: 'Testimonios', description: 'Opiniones de clientes para generar confianza.' },
   { value: 'faqs', label: 'Preguntas frecuentes', description: 'Toma las preguntas cargadas en la pestaña Preguntas frecuentes.' },
   { value: 'map', label: 'Información para visitarnos', description: 'Dirección, horarios y mapa. Los datos se editan en Configuración > Negocio.' },
@@ -111,7 +114,7 @@ const BANNER_POSITION_LABELS = {
   popup: 'Popup',
 };
 const BANNER_POSITION_HINTS = {
-  hero: 'Banner grande de la portada. Si cargás varios activos, rotan en carrusel con sus imágenes de fondo.',
+  hero: 'Banner grande de la portada. Podés usar imagen o video de fondo. Si cargás varios activos, rotan en carrusel.',
   announcement: 'Mensaje corto en la barra superior. Si cargás varios, rotan automáticamente.',
   category: 'Banner dentro de una categoría.',
   listing: 'Banner intermedio en listados o home.',
@@ -157,6 +160,25 @@ function defaultHomeContent(type) {
       return { title: 'Marcas que trabajamos' };
     case 'textImage':
       return { title: '', text: '', image: null, buttonText: '', link: '' };
+    case 'kineticText':
+      return {
+        eyebrow: 'Nueva colección',
+        title: 'Cada mascota tiene su ritmo',
+        text: 'Elegí alimento, arena y snacks con la frecuencia que necesitás.',
+      };
+    case 'marquee':
+      return {
+        items: [
+          'Envío a domicilio',
+          'Retiro en local',
+          'Alimento por kilo',
+          'Asesoramiento personalizado',
+          'Suscripciones con descuento',
+        ],
+        speed: 28,
+        direction: 'left',
+        theme: 'dark',
+      };
     case 'testimonials':
       return { title: 'Lo que dicen nuestros clientes', items: [] };
     case 'faqs':
@@ -191,7 +213,7 @@ function emptyForm(tab) {
     case 'faqs':
       return { question: '', answer: '', category: 'General', order: 0, isActive: true };
     case 'banners':
-      return { name: '', position: 'hero', title: '', subtitle: '', text: '', link: '', buttonText: '', order: 0, rotationSeconds: 5, darkOverlay: true, isActive: true, imageDesktop: null, imageMobile: null };
+      return { name: '', position: 'hero', title: '', subtitle: '', text: '', link: '', buttonText: '', order: 0, rotationSeconds: 5, darkOverlay: true, isActive: true, imageDesktop: null, imageMobile: null, videoDesktop: null, videoMobile: null, titleEffect: 'none', maskBackdrop: 'video', maskBackdropOpacity: 100, maskBackdropBlur: 24, maskBackdropFit: 'cover', maskBackdropColor: '#111111', maskGradientFrom: '#1f2937', maskGradientTo: '#000000', maskGradientAngle: 180, maskOverlayOpacity: 25, maskMediaOpacity: 100 };
     case 'coupons':
       return { code: '', description: '', type: 'percent', value: 10, minPurchase: 0, maxUses: 0, perUserLimit: 0, appliesTo: 'all', isActive: true };
     case 'menus':
@@ -284,6 +306,19 @@ function toPayload(tab, form) {
         isActive: form.isActive,
         imageDesktop: form.imageDesktop || null,
         imageMobile: form.imageMobile || null,
+        videoDesktop: form.videoDesktop || null,
+        videoMobile: form.videoMobile || null,
+        titleEffect: form.titleEffect || 'none',
+        maskBackdrop: form.maskBackdrop || 'video',
+        maskBackdropOpacity: Number(form.maskBackdropOpacity ?? 100),
+        maskBackdropBlur: Number(form.maskBackdropBlur ?? 24),
+        maskBackdropFit: form.maskBackdropFit || 'cover',
+        maskBackdropColor: form.maskBackdropColor || '#111111',
+        maskGradientFrom: form.maskGradientFrom || '#1f2937',
+        maskGradientTo: form.maskGradientTo || '#000000',
+        maskGradientAngle: Number(form.maskGradientAngle ?? 180),
+        maskOverlayOpacity: Number(form.maskOverlayOpacity ?? 25),
+        maskMediaOpacity: Number(form.maskMediaOpacity ?? 100),
         darkOverlay: form.darkOverlay !== false,
       };
     case 'coupons':
@@ -758,9 +793,9 @@ export default function AdminContentPage() {
           </div>
           {form.position === 'hero' ? (
             <Alert tone="info" title="Banners de portada">
-              Cargá una <strong>imagen de fondo</strong> para cada banner. Si hay más de uno activo, se
-              muestran en carrusel y avanzan automáticamente. El <strong>orden</strong> define la secuencia
-              y la <strong>duración</strong> cuánto permanece cada uno en pantalla.
+              Cargá una <strong>imagen de fondo</strong> o un <strong>video</strong>. Si hay más de un
+              banner activo, se muestran en carrusel y avanzan automáticamente. El <strong>orden</strong>{' '}
+              define la secuencia y la <strong>duración</strong> cuánto permanece cada uno en pantalla.
             </Alert>
           ) : null}
           {form.position === 'announcement' ? (
@@ -866,6 +901,213 @@ export default function AdminContentPage() {
                   </div>
                 );
               })}
+            </div>
+          ) : null}
+          {form.position === 'hero' ? (
+            <div className="space-y-4 rounded-base border border-primary/20 bg-primary/5 p-4">
+              <div>
+                <p className="text-sm font-extrabold">Video de fondo</p>
+                <p className="mt-1 text-xs leading-5 text-muted">
+                  Se reproduce en loop, sin sonido y con la imagen de fondo como póster. Se sube
+                  directo a Cloudinary, así no pasa por el límite de Vercel.
+                </p>
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
+                <VideoUpload
+                  value={form.videoDesktop}
+                  onChange={(value) => setField('videoDesktop', value)}
+                  label="Video desktop (opcional)"
+                  hint="MP4 o WebM. Recomendado: 10 a 30 segundos, 1920 × 1080 px."
+                />
+                <VideoUpload
+                  value={form.videoMobile}
+                  onChange={(value) => setField('videoMobile', value)}
+                  label="Video mobile (opcional)"
+                  hint="Si no lo cargás, se usa el video de desktop."
+                />
+              </div>
+              <Field
+                label="Efecto del título"
+                htmlFor="banner-title-effect"
+                hint="Máscara recorta el video dentro de las letras. Scramble anima las letras al entrar."
+              >
+                <select
+                  id="banner-title-effect"
+                  value={form.titleEffect || 'none'}
+                  onChange={(event) => setField('titleEffect', event.target.value)}
+                  className="field-input"
+                >
+                  <option value="none">Normal</option>
+                  <option value="mask">Máscara de texto</option>
+                  <option value="scramble">Scramble</option>
+                </select>
+              </Field>
+              {form.titleEffect === 'mask' ? (
+                <div className="space-y-4 rounded-base border border-border bg-background p-4">
+                  <div>
+                    <p className="text-sm font-extrabold">Fondo del efecto máscara</p>
+                    <p className="mt-1 text-xs leading-5 text-muted">
+                      Elegí qué se ve alrededor de las letras. El video dentro de las letras se
+                      mantiene nítido; acá controlás el fondo, el blur y la transparencia.
+                    </p>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label="Tipo de fondo" htmlFor="mask-backdrop">
+                      <select
+                        id="mask-backdrop"
+                        value={form.maskBackdrop || 'video'}
+                        onChange={(event) => setField('maskBackdrop', event.target.value)}
+                        className="field-input"
+                      >
+                        <option value="video">Video difuminado</option>
+                        <option value="image">Imagen difuminada</option>
+                        <option value="color">Color sólido</option>
+                        <option value="gradient">Degradado</option>
+                        <option value="none">Sin fondo</option>
+                      </select>
+                    </Field>
+                    <Field
+                      label={`Oscurecer fondo: ${Number(form.maskOverlayOpacity ?? 25)}%`}
+                      htmlFor="mask-overlay"
+                      hint="0% deja ver más el fondo; 100% lo deja negro."
+                    >
+                      <input
+                        id="mask-overlay"
+                        type="range"
+                        min="0"
+                        max="100"
+                        step="1"
+                        value={form.maskOverlayOpacity ?? 25}
+                        onChange={(event) => setField('maskOverlayOpacity', event.target.value)}
+                        className="w-full accent-primary"
+                      />
+                    </Field>
+                  </div>
+
+                  {['video', 'image'].includes(form.maskBackdrop || 'video') ? (
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Field
+                        label={`Opacidad del fondo: ${Number(form.maskBackdropOpacity ?? 100)}%`}
+                        htmlFor="mask-backdrop-opacity"
+                      >
+                        <input
+                          id="mask-backdrop-opacity"
+                          type="range"
+                          min="0"
+                          max="100"
+                          step="1"
+                          value={form.maskBackdropOpacity ?? 100}
+                          onChange={(event) => setField('maskBackdropOpacity', event.target.value)}
+                          className="w-full accent-primary"
+                        />
+                      </Field>
+                      <Field
+                        label={`Blur del fondo: ${Number(form.maskBackdropBlur ?? 24)} px`}
+                        htmlFor="mask-backdrop-blur"
+                      >
+                        <input
+                          id="mask-backdrop-blur"
+                          type="range"
+                          min="0"
+                          max="100"
+                          step="1"
+                          value={form.maskBackdropBlur ?? 24}
+                          onChange={(event) => setField('maskBackdropBlur', event.target.value)}
+                          className="w-full accent-primary"
+                        />
+                      </Field>
+                      <div className="sm:col-span-2">
+                        <Field
+                          label="Ajuste del fondo"
+                          htmlFor="mask-backdrop-fit"
+                          hint="Cubrir llena toda la pantalla; Contener muestra el video completo con bordes."
+                        >
+                          <select
+                            id="mask-backdrop-fit"
+                            value={form.maskBackdropFit || 'cover'}
+                            onChange={(event) => setField('maskBackdropFit', event.target.value)}
+                            className="field-input"
+                          >
+                            <option value="cover">Cubrir pantalla</option>
+                            <option value="contain">Ver video completo</option>
+                          </select>
+                        </Field>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {form.maskBackdrop === 'color' ? (
+                    <Field label="Color de fondo" htmlFor="mask-backdrop-color">
+                      <div className="flex items-center gap-3">
+                        <input
+                          id="mask-backdrop-color"
+                          type="color"
+                          value={form.maskBackdropColor || '#111111'}
+                          onChange={(event) => setField('maskBackdropColor', event.target.value)}
+                          className="h-11 w-16 cursor-pointer rounded-base border border-border bg-background p-1"
+                        />
+                        <input
+                          value={form.maskBackdropColor || '#111111'}
+                          onChange={(event) => setField('maskBackdropColor', event.target.value)}
+                          className="field-input"
+                        />
+                      </div>
+                    </Field>
+                  ) : null}
+
+                  {form.maskBackdrop === 'gradient' ? (
+                    <div className="grid gap-4 sm:grid-cols-3">
+                      <Field label="Color desde" htmlFor="mask-gradient-from">
+                        <input
+                          id="mask-gradient-from"
+                          type="color"
+                          value={form.maskGradientFrom || '#1f2937'}
+                          onChange={(event) => setField('maskGradientFrom', event.target.value)}
+                          className="h-11 w-full cursor-pointer rounded-base border border-border bg-background p-1"
+                        />
+                      </Field>
+                      <Field label="Color hasta" htmlFor="mask-gradient-to">
+                        <input
+                          id="mask-gradient-to"
+                          type="color"
+                          value={form.maskGradientTo || '#000000'}
+                          onChange={(event) => setField('maskGradientTo', event.target.value)}
+                          className="h-11 w-full cursor-pointer rounded-base border border-border bg-background p-1"
+                        />
+                      </Field>
+                      <Field label="Ángulo" htmlFor="mask-gradient-angle">
+                        <input
+                          id="mask-gradient-angle"
+                          type="number"
+                          min="0"
+                          max="360"
+                          value={form.maskGradientAngle ?? 180}
+                          onChange={(event) => setField('maskGradientAngle', event.target.value)}
+                          className="field-input"
+                        />
+                      </Field>
+                    </div>
+                  ) : null}
+
+                  <Field
+                    label={`Opacidad del video en las letras: ${Number(form.maskMediaOpacity ?? 100)}%`}
+                    htmlFor="mask-media-opacity"
+                    hint="100% mantiene el video nítido y brillante. Bajalo si querés que se mezcle con el fondo."
+                  >
+                    <input
+                      id="mask-media-opacity"
+                      type="range"
+                      min="0"
+                      max="100"
+                      step="1"
+                      value={form.maskMediaOpacity ?? 100}
+                      onChange={(event) => setField('maskMediaOpacity', event.target.value)}
+                      className="w-full accent-primary"
+                    />
+                  </Field>
+                </div>
+              ) : null}
             </div>
           ) : null}
           {form.position !== 'announcement' ? (
@@ -1170,6 +1412,92 @@ export default function AdminContentPage() {
                 </button>
               </div>
             ))}
+          </div>
+        ) : null}
+
+        {form.type === 'kineticText' ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Etiqueta superior" hint="Texto corto arriba del título.">
+              <input
+                value={content.eyebrow || ''}
+                onChange={(event) => setContentField('eyebrow', event.target.value)}
+                className="field-input"
+              />
+            </Field>
+            <Field label="Título animado">
+              <input
+                value={content.title || ''}
+                onChange={(event) => setContentField('title', event.target.value)}
+                className="field-input"
+              />
+            </Field>
+            <div className="sm:col-span-2">
+              <Field label="Texto de apoyo">
+                <textarea
+                  rows="3"
+                  value={content.text || ''}
+                  onChange={(event) => setContentField('text', event.target.value)}
+                  className="field-input"
+                />
+              </Field>
+            </div>
+          </div>
+        ) : null}
+
+        {form.type === 'marquee' ? (
+          <div className="space-y-4">
+            <Field
+              label="Textos del marquee"
+              hint="Uno por línea. Se repiten automáticamente en la franja."
+            >
+              <textarea
+                rows="6"
+                value={(content.items || []).join('\n')}
+                onChange={(event) =>
+                  setContentField(
+                    'items',
+                    event.target.value
+                      .split('\n')
+                      .map((item) => item.trim())
+                      .filter(Boolean)
+                  )
+                }
+                className="field-input"
+              />
+            </Field>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field label="Velocidad (segundos)" hint="Menos segundos = más rápido.">
+                <input
+                  type="number"
+                  min="8"
+                  max="120"
+                  value={content.speed || 28}
+                  onChange={(event) => setContentField('speed', Number(event.target.value) || 28)}
+                  className="field-input"
+                />
+              </Field>
+              <Field label="Dirección">
+                <select
+                  value={content.direction || 'left'}
+                  onChange={(event) => setContentField('direction', event.target.value)}
+                  className="field-input"
+                >
+                  <option value="left">Izquierda</option>
+                  <option value="right">Derecha</option>
+                </select>
+              </Field>
+              <Field label="Tema">
+                <select
+                  value={content.theme || 'dark'}
+                  onChange={(event) => setContentField('theme', event.target.value)}
+                  className="field-input"
+                >
+                  <option value="dark">Oscuro</option>
+                  <option value="primary">Naranja / marca</option>
+                  <option value="light">Claro</option>
+                </select>
+              </Field>
+            </div>
           </div>
         ) : null}
 

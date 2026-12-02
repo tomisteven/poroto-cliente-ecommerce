@@ -91,12 +91,47 @@ function SubscriptionPlanCard({ plan }) {
   );
 }
 
-export default function SubscriptionPlansSection({ section, plans = [] }) {
-  if (!plans.length) return null;
+export default function SubscriptionPlansSection({ section, plans = [], settings = {} }) {
   const content = section?.content || {};
+  const comingSoon = Boolean(settings?.comingSoon);
+  if (!plans.length && !comingSoon) return null;
   const customPlan = plans.find((plan) => plan.isCustom);
   const standardPlans = plans.filter((plan) => !plan.isCustom);
   const limit = Math.min(Number(content.limit) || 4, standardPlans.length);
+
+  if (comingSoon) {
+    return (
+      <section className="container-page py-10">
+        <div className="relative overflow-hidden rounded-card border border-primary/25 bg-text p-7 text-white shadow-card md:p-10">
+          <div
+            className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/25 blur-3xl"
+            aria-hidden="true"
+          />
+          <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-4 py-1.5 text-xs font-extrabold uppercase tracking-[0.16em] text-primary">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" aria-hidden="true" />
+                {settings.comingSoonBadge || 'Próximamente'}
+              </span>
+              <h2 className="mt-4 text-2xl font-extrabold md:text-4xl">
+                {settings.comingSoonTitle || 'Estamos preparando el club de suscripciones'}
+              </h2>
+              <p className="mt-3 text-sm leading-7 text-white/70">
+                {settings.comingSoonText ||
+                  'Muy pronto vas a poder elegir tu plan y recibir tu reposición en casa.'}
+              </p>
+            </div>
+            <Link
+              href="/suscripcion"
+              className="btn shrink-0 bg-primary text-primary-contrast hover:brightness-95"
+            >
+              Ver novedades
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="container-page py-10">
