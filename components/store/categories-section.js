@@ -1,11 +1,51 @@
-'use client';
-
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
 
-const AUTO_CAROUSEL_MIN = 7;
+const CATEGORY_PALETTES = [
+  {
+    bg: 'from-brand-sun via-brand-orange to-brand-coral',
+    text: 'text-brand-ink',
+    chip: 'bg-white/55 text-brand-ink',
+    arrow: 'bg-brand-ink text-white',
+    number: 'text-white/20',
+  },
+  {
+    bg: 'from-brand-teal via-brand-teal to-brand-sky',
+    text: 'text-white',
+    chip: 'bg-white/20 text-white',
+    arrow: 'bg-white text-brand-teal',
+    number: 'text-white/20',
+  },
+  {
+    bg: 'from-brand-purple via-brand-purple to-brand-coral',
+    text: 'text-white',
+    chip: 'bg-white/20 text-white',
+    arrow: 'bg-brand-sun text-brand-ink',
+    number: 'text-white/20',
+  },
+  {
+    bg: 'from-brand-rose via-brand-rose to-brand-sun',
+    text: 'text-brand-ink',
+    chip: 'bg-white/60 text-brand-ink',
+    arrow: 'bg-brand-coral text-white',
+    number: 'text-brand-ink/15',
+  },
+  {
+    bg: 'from-brand-sky via-brand-sky to-brand-teal',
+    text: 'text-brand-ink',
+    chip: 'bg-white/50 text-brand-ink',
+    arrow: 'bg-brand-ink text-white',
+    number: 'text-white/25',
+  },
+  {
+    bg: 'from-brand-lilac via-brand-lilac to-brand-purple',
+    text: 'text-brand-ink',
+    chip: 'bg-white/60 text-brand-ink',
+    arrow: 'bg-brand-purple text-white',
+    number: 'text-brand-purple/15',
+  },
+];
 
-function ArrowIcon({ direction, className = 'h-4 w-4' }) {
+function ArrowUpRightIcon({ className = 'h-4 w-4' }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -17,48 +57,80 @@ function ArrowIcon({ direction, className = 'h-4 w-4' }) {
       className={className}
       aria-hidden="true"
     >
-      {direction === 'left' ? <path d="m15 18-6-6 6-6" /> : <path d="m9 18 6-6-6-6" />}
+      <path d="M7 17 17 7" />
+      <path d="M8 7h9v9" />
     </svg>
   );
 }
 
-function CategoryCard({ category }) {
+function CategoryCard({ category, index }) {
   const hasImage = Boolean(category.image?.url);
-  const icon = category.icon?.trim();
-  const fallbackMark = icon && icon.length <= 3 ? icon : category.name.slice(0, 2).toUpperCase();
+  const count = Number(category.productCount) || 0;
+  const mark = category.name.slice(0, 2).toUpperCase();
+  const palette = CATEGORY_PALETTES[index % CATEGORY_PALETTES.length];
 
   return (
     <Link
       href={`/${category.slug}`}
       aria-label={`Ver categoría ${category.name}`}
-      className="group relative flex aspect-[4/3] items-end overflow-hidden rounded-base border border-border bg-surface p-2.5 shadow-card"
+      className={`group relative flex aspect-[16/9] flex-col justify-end overflow-hidden rounded-[1.15rem] bg-gradient-to-br shadow-soft transition duration-300 hover:-translate-y-0.5 hover:shadow-lift ${palette.bg} ${palette.text}`}
     >
       {hasImage ? (
         <>
           <img
             src={category.image.url}
             alt={category.image.alt || category.name}
-            className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            className="absolute inset-0 h-full w-full object-cover transition duration-700 ease-out group-hover:scale-105"
             loading="lazy"
             decoding="async"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-brand-ink/90 via-brand-ink/35 to-transparent" />
         </>
       ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-surface to-secondary/10">
-          <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-background/70 text-[9px] font-extrabold text-primary shadow-sm">
-            {fallbackMark}
+        <>
+          <span
+            className={`pointer-events-none absolute -right-1 top-0 select-none text-5xl font-black leading-none ${palette.number}`}
+            aria-hidden="true"
+          >
+            {mark}
           </span>
-        </div>
+          <span
+            className="pointer-events-none absolute -bottom-7 -left-4 text-white/10"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" className="h-24 w-24">
+              <circle cx="7" cy="8" r="1.7" />
+              <circle cx="12" cy="6.5" r="1.7" />
+              <circle cx="17" cy="8" r="1.7" />
+              <path d="M12 11c-3.2 0-6 2.5-6 5.2 0 1.6 1.4 2.4 2.9 2 1-.3 2-.9 3.1-.9s2.1.6 3.1.9c1.5.4 2.9-.4 2.9-2C18 13.5 15.2 11 12 11Z" />
+            </svg>
+          </span>
+        </>
       )}
 
-      <div className={`relative min-w-0 ${hasImage ? 'text-white' : 'text-text'}`}>
-        <h3 className="line-clamp-2 text-[11px] font-extrabold leading-4 sm:text-xs">
+      <span
+        className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[9px] font-extrabold backdrop-blur-md sm:text-[10px] ${
+          hasImage ? 'bg-white/80 text-brand-ink' : palette.chip
+        }`}
+      >
+        {count} {count === 1 ? 'producto' : 'productos'}
+      </span>
+
+      <div className="relative flex items-end justify-between gap-2 p-2.5 sm:p-3">
+        <h3
+          className={`line-clamp-2 text-xs font-black leading-tight sm:text-sm ${
+            hasImage ? 'text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)]' : ''
+          }`}
+        >
           {category.name}
         </h3>
-        <p className="mt-0.5 text-[9px] opacity-80 sm:text-[10px]">
-          {category.productCount} productos
-        </p>
+        <span
+          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full shadow-sm transition group-hover:rotate-6 sm:h-7 sm:w-7 ${
+            hasImage ? 'bg-white text-brand-ink' : palette.arrow
+          }`}
+        >
+          <ArrowUpRightIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+        </span>
       </div>
     </Link>
   );
@@ -66,124 +138,38 @@ function CategoryCard({ category }) {
 
 export default function CategoriesSection({ section }) {
   const categories = section.data?.categories || [];
-  const isCarousel = categories.length >= AUTO_CAROUSEL_MIN;
-  const trackRef = useRef(null);
-  const [paused, setPaused] = useState(false);
-  const [reduceMotion, setReduceMotion] = useState(false);
-
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReduceMotion(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, []);
-
-  useEffect(() => {
-    if (!isCarousel || paused || reduceMotion) return undefined;
-
-    const interval = window.setInterval(() => {
-      const track = trackRef.current;
-      if (!track) return;
-
-      const item = track.querySelector('[data-category-item]');
-      const step = item?.offsetWidth || track.clientWidth / 3;
-      const maxScroll = track.scrollWidth - track.clientWidth;
-
-      if (track.scrollLeft >= maxScroll - 4) {
-        track.scrollTo({ left: 0, behavior: 'smooth' });
-      } else {
-        track.scrollBy({ left: step, behavior: 'smooth' });
-      }
-    }, 4000);
-
-    return () => window.clearInterval(interval);
-  }, [isCarousel, paused, reduceMotion]);
-
   if (!categories.length) return null;
 
-  const scroll = (direction) => {
-    const track = trackRef.current;
-    if (!track) return;
-
-    const item = track.querySelector('[data-category-item]');
-    const step = item?.offsetWidth || track.clientWidth / 3;
-    track.scrollBy({ left: direction * step, behavior: 'smooth' });
-  };
-
   return (
-    <section className="container-page py-10">
-      <div className="flex items-end justify-between gap-4">
+    <section className="container-page py-10 md:py-12">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wide text-primary">Categorías</p>
-          <h2 className="mt-1 text-2xl font-extrabold">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-orange">
+            Categorías
+          </p>
+          <h2 className="mt-2 text-2xl font-black text-balance text-brand-ink md:text-3xl">
             {section.content?.title || 'Encontrá lo que buscás'}
           </h2>
           {section.content?.text ? (
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">{section.content.text}</p>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">
+              {section.content.text}
+            </p>
           ) : null}
         </div>
-        <div className="flex items-center gap-3">
-          <Link href="/productos" className="text-sm font-semibold text-primary hover:underline">
-            Ver todo
-          </Link>
-          {isCarousel ? (
-            <div className="hidden items-center gap-1 sm:flex">
-              <button
-                type="button"
-                onClick={() => scroll(-1)}
-                aria-label="Categorías anteriores"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background text-muted transition hover:border-primary hover:text-primary"
-              >
-                <ArrowIcon direction="left" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scroll(1)}
-                aria-label="Categorías siguientes"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background text-muted transition hover:border-primary hover:text-primary"
-              >
-                <ArrowIcon direction="right" />
-              </button>
-            </div>
-          ) : null}
-        </div>
+        <Link
+          href="/productos"
+          className="inline-flex w-fit items-center gap-1.5 rounded-full border border-brand-ink/10 bg-white px-4 py-2 text-xs font-extrabold text-brand-ink shadow-sm transition hover:border-brand-orange hover:text-brand-orange"
+        >
+          Ver todo el catálogo
+          <ArrowUpRightIcon className="h-4 w-4" />
+        </Link>
       </div>
 
-      {isCarousel ? (
-        <div
-          className="mt-4"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocusCapture={() => setPaused(true)}
-          onBlurCapture={() => setPaused(false)}
-          onPointerDown={() => setPaused(true)}
-          onPointerUp={() => setPaused(false)}
-        >
-          <div
-            ref={trackRef}
-            role="region"
-            aria-label="Carrusel de categorías"
-            className="flex snap-x snap-mandatory overflow-x-auto pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {categories.map((category) => (
-              <div
-                key={category.id}
-                data-category-item
-                className="w-1/3 shrink-0 snap-start px-1 sm:w-1/4 lg:w-1/6"
-              >
-                <CategoryCard category={category} />
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-          {categories.map((category) => (
-            <CategoryCard key={category.id} category={category} />
-          ))}
-        </div>
-      )}
+      <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+        {categories.map((category, index) => (
+          <CategoryCard key={category.id} category={category} index={index} />
+        ))}
+      </div>
     </section>
   );
 }

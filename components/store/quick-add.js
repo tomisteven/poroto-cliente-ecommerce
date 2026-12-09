@@ -7,10 +7,10 @@ export default function QuickAdd({ product, className = '' }) {
   const addUnit = useCartStore((state) => state.addUnit);
   const [added, setAdded] = useState(false);
 
-  if (product.type === 'bulk') {
+  if (product.type === 'bulk' || product.hasOptions) {
     return (
       <a href={`/producto/${product.slug}`} className={`btn-outline ${className}`}>
-        Elegir kilos
+        {product.type === 'bulk' ? 'Elegir kilos' : 'Elegir presentación'}
       </a>
     );
   }

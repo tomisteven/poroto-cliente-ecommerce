@@ -16,6 +16,7 @@ export default async function SiteFooter() {
   const site = settings?.site;
   const business = site?.business || {};
   const logo = settings?.theme?.logoLight;
+  const logoHeight = Math.min(Math.max(Number(settings?.theme?.logoHeight) || 48, 24), 72);
   const footerMenu = navigation?.menus?.find((menu) => menu.location === 'footer');
   const items = sortItems(footerMenu?.items);
   const socials = business.socials || {};
@@ -38,7 +39,8 @@ export default async function SiteFooter() {
               <img
                 src={logo.url}
                 alt={logo.alt || business.name || 'Logo'}
-                className="h-10 w-auto max-w-[180px] object-contain"
+                className="w-auto max-w-[240px] object-contain"
+                style={{ height: `${logoHeight}px` }}
                 loading="lazy"
               />
             ) : (

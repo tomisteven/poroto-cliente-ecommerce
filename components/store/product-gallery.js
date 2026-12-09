@@ -25,7 +25,7 @@ function GalleryArrow({ direction, onClick, label }) {
       type="button"
       onClick={onClick}
       aria-label={label}
-      className={`absolute top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 text-text shadow-sm backdrop-blur transition hover:border-primary hover:text-primary ${
+      className={`absolute top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-brand-ink/5 bg-white/95 text-brand-ink shadow-soft backdrop-blur transition hover:scale-105 hover:border-brand-orange hover:text-brand-orange ${
         direction === 'left' ? 'left-2 sm:left-3' : 'right-2 sm:right-3'
       }`}
     >
@@ -53,7 +53,7 @@ export default function ProductGallery({ images = [], name = 'Producto' }) {
 
   if (!total) {
     return (
-      <div className="flex aspect-square items-center justify-center rounded-card border border-border bg-surface text-6xl">
+      <div className="flex aspect-square items-center justify-center rounded-[1.5rem] bg-gradient-to-br from-brand-sun/30 via-brand-cream to-brand-rose/40 text-6xl">
         🐾
       </div>
     );
@@ -86,7 +86,7 @@ export default function ProductGallery({ images = [], name = 'Producto' }) {
   return (
     <div role="region" aria-roledescription="carrusel" aria-label={`Imágenes de ${name}`}>
       <div
-        className="group relative aspect-square overflow-hidden rounded-card border border-border bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="group relative aspect-square overflow-hidden rounded-[1.4rem] bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2"
         tabIndex={0}
         onKeyDown={(event) => {
           if (event.key === 'ArrowLeft') {
@@ -107,7 +107,7 @@ export default function ProductGallery({ images = [], name = 'Producto' }) {
             src={image.url}
             alt={index === safeActive ? image.alt || `${name} - imagen ${index + 1}` : ''}
             aria-hidden={index === safeActive ? undefined : 'true'}
-            className={`absolute inset-0 h-full w-full select-none object-contain p-2 transition duration-300 ease-out sm:p-4 ${
+            className={`absolute inset-0 h-full w-full select-none object-contain p-3 transition duration-300 ease-out sm:p-6 ${
               index === safeActive
                 ? 'z-10 scale-100 opacity-100'
                 : 'pointer-events-none z-0 scale-[0.985] opacity-0'
@@ -124,7 +124,7 @@ export default function ProductGallery({ images = [], name = 'Producto' }) {
             <GalleryArrow direction="left" onClick={previous} label="Imagen anterior" />
             <GalleryArrow direction="right" onClick={next} label="Imagen siguiente" />
             <span
-              className="absolute right-3 top-3 z-20 rounded-full border border-border bg-background/90 px-2.5 py-1 text-[11px] font-bold text-muted shadow-sm backdrop-blur"
+              className="absolute right-3 top-3 z-20 rounded-full bg-brand-sun px-2.5 py-1 text-[11px] font-extrabold text-brand-ink shadow-sm"
               aria-live="polite"
             >
               {safeActive + 1} / {total}
@@ -136,7 +136,7 @@ export default function ProductGallery({ images = [], name = 'Producto' }) {
       {total > 1 ? (
         <>
           <div
-            className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]"
+            className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1"
             aria-label="Miniaturas de imágenes"
           >
             {gallery.map((image, index) => (
@@ -149,16 +149,16 @@ export default function ProductGallery({ images = [], name = 'Producto' }) {
                 onClick={() => goTo(index)}
                 aria-label={`Ver imagen ${index + 1} de ${total}`}
                 aria-current={index === safeActive ? 'true' : undefined}
-                className={`relative aspect-square h-16 w-16 shrink-0 overflow-hidden rounded-base border-2 bg-surface transition sm:h-20 sm:w-20 ${
+                className={`relative aspect-square h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-white transition sm:h-20 sm:w-20 ${
                   index === safeActive
-                    ? 'border-primary ring-2 ring-primary/15'
-                    : 'border-border hover:border-primary/50'
+                    ? 'border-brand-orange ring-2 ring-brand-orange/20'
+                    : 'border-white shadow-sm hover:border-brand-orange/40'
                 }`}
               >
                 <img
                   src={image.url}
                   alt={image.alt || `${name} - imagen ${index + 1}`}
-                  className="h-full w-full object-contain p-1"
+                  className="h-full w-full object-contain p-1.5"
                   loading="lazy"
                   decoding="async"
                   draggable={false}
@@ -166,7 +166,7 @@ export default function ProductGallery({ images = [], name = 'Producto' }) {
               </button>
             ))}
           </div>
-          <p className="mt-2 text-center text-[11px] text-muted sm:hidden">
+          <p className="mt-2 text-center text-[11px] font-semibold text-muted/80 sm:hidden">
             Deslizá la imagen o tocá una miniatura para ver más.
           </p>
         </>

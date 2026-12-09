@@ -14,7 +14,8 @@ function whatsappLink(whatsapp) {
 
 export default async function HomePage() {
   const [settings, home] = await Promise.all([getPublicSettings(), getStoreHome()]);
-  const site = settings?.site;
+  const themeColors = settings?.theme?.colors || {};
+  const site = settings?.site ? { ...settings.site, themeColors } : { themeColors };
   const business = site?.business || {};
   const maintenance = site?.maintenance;
   const waLink = whatsappLink(site?.whatsapp);

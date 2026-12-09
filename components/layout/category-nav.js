@@ -21,7 +21,7 @@ function Chevron({ open }) {
   );
 }
 
-export default function CategoryNav({ categories = [], extraItems = [] }) {
+export default function CategoryNav({ categories = [], extraItems = [], embedded = false }) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef(null);
   const pathname = usePathname();
@@ -51,14 +51,23 @@ export default function CategoryNav({ categories = [], extraItems = [] }) {
     };
   }, [open]);
 
+  const linkClass = embedded
+    ? 'whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-brand-ink/70 transition hover:bg-brand-cream hover:text-brand-ink'
+    : 'whitespace-nowrap rounded-button px-3 py-2 text-sm font-semibold text-text transition hover:bg-surface hover:text-primary';
+  const strongLinkClass = embedded
+    ? 'whitespace-nowrap rounded-full px-3 py-2 text-sm font-extrabold text-brand-ink transition hover:bg-brand-cream hover:text-brand-orange'
+    : 'whitespace-nowrap rounded-button px-3 py-2 text-sm font-extrabold text-text transition hover:bg-surface hover:text-primary';
+
   return (
-    <div className="border-t border-border/70 bg-background">
-      <div ref={containerRef} className="container-page relative py-2">
-        <nav className="flex flex-wrap items-center gap-1" aria-label="Categorías y navegación">
-          <Link
-            href="/"
-            className="whitespace-nowrap rounded-button px-3 py-2 text-sm font-semibold text-text transition hover:bg-surface hover:text-primary"
-          >
+    <div className={embedded ? '' : 'border-t border-border/70 bg-background'}>
+      <div ref={containerRef} className={embedded ? 'relative' : 'container-page relative py-2'}>
+        <nav
+          className={`flex items-center gap-0.5 overflow-x-auto no-scrollbar lg:flex-wrap lg:overflow-visible ${
+            embedded ? 'py-1 lg:justify-center lg:py-0' : 'flex-wrap py-2'
+          }`}
+          aria-label="Categorías y navegación"
+        >
+          <Link href="/" className={linkClass}>
             Inicio
           </Link>
 
@@ -67,25 +76,21 @@ export default function CategoryNav({ categories = [], extraItems = [] }) {
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
             aria-controls="category-nav-panel"
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-button px-3 py-2 text-sm font-semibold transition ${
-              open ? 'bg-surface text-primary' : 'text-text hover:bg-surface hover:text-primary'
+            className={`inline-flex items-center gap-1.5 ${
+              open
+                ? `bg-brand-cream text-brand-ink ${linkClass}`
+                : linkClass
             }`}
           >
             Productos
             <Chevron open={open} />
           </button>
 
-          <Link
-            href="/productos?offers=true"
-            className="whitespace-nowrap rounded-button px-3 py-2 text-sm font-extrabold text-secondary transition hover:bg-secondary/10"
-          >
+          <Link href="/productos?offers=true" className={strongLinkClass}>
             Ofertas
           </Link>
 
-          <Link
-            href="/suscripcion"
-            className="whitespace-nowrap rounded-button px-3 py-2 text-sm font-extrabold text-primary transition hover:bg-primary/10"
-          >
+          <Link href="/suscripcion" className={strongLinkClass}>
             Suscripciones
           </Link>
 
@@ -95,7 +100,7 @@ export default function CategoryNav({ categories = [], extraItems = [] }) {
               href={item.url || '/'}
               target={item.openInNewTab ? '_blank' : undefined}
               rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
-              className="whitespace-nowrap rounded-button px-3 py-2 text-sm font-semibold text-text transition hover:bg-surface hover:text-primary"
+              className={linkClass}
             >
               {item.label}
             </Link>
@@ -105,16 +110,16 @@ export default function CategoryNav({ categories = [], extraItems = [] }) {
         {open ? (
           <div
             id="category-nav-panel"
-            className="z-50 mt-2 w-full rounded-card border border-border bg-background p-4 shadow-lg md:absolute md:left-0 md:top-full md:mt-0 md:w-[min(44rem,calc(100vw-2rem))] md:max-h-[70vh] md:overflow-y-auto"
+            className="absolute left-1/2 top-full z-50 mt-2 w-[min(44rem,calc(100vw-2rem))] -translate-x-1/2 rounded-[1.5rem] border border-brand-ink/10 bg-background p-4 shadow-lift md:max-h-[70vh] md:overflow-y-auto"
           >
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs font-bold uppercase tracking-wide text-primary">
+              <p className="text-xs font-bold uppercase tracking-wide text-brand-orange">
                 Todas las categorías
               </p>
               <Link
                 href="/productos"
                 onClick={() => setOpen(false)}
-                className="text-xs font-semibold text-primary hover:underline"
+                className="text-xs font-semibold text-brand-orange hover:underline"
               >
                 Ver todos los productos
               </Link>
@@ -126,7 +131,7 @@ export default function CategoryNav({ categories = [], extraItems = [] }) {
                   key={category.id || category.slug}
                   href={`/${category.slug}`}
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-text transition hover:bg-surface hover:text-primary"
+                  className="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-text transition hover:bg-brand-cream hover:text-brand-orange"
                 >
                   <span>{category.name}</span>
                   <span className="text-[11px] font-medium text-muted">{category.productCount}</span>

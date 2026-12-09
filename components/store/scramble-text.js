@@ -8,6 +8,7 @@ export default function ScrambleText({
   text = '',
   as: Tag = 'span',
   className = '',
+  style,
   duration = 900,
   delay = 0,
   chars = SCRAMBLE_CHARS,
@@ -86,7 +87,7 @@ export default function ScrambleText({
   }, [chars, delay, duration, text]);
 
   return (
-    <Tag ref={ref} className={className} aria-label={text}>
+    <Tag ref={ref} className={className} style={style} aria-label={text}>
       {output || '\u00A0'}
     </Tag>
   );

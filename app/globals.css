@@ -77,6 +77,34 @@ body {
   .surface-card {
     @apply rounded-card border border-border bg-background shadow-card;
   }
+
+  .home-canvas {
+    background-color: #fff8ec;
+  }
+
+  .grid-dots {
+    background-image: radial-gradient(circle at 1px 1px, rgba(23, 33, 43, 0.09) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
 }
 
 @keyframes brands-marquee {

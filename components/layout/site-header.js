@@ -37,6 +37,24 @@ function whatsappLink(whatsapp) {
   return `https://wa.me/${number}?text=${message}`;
 }
 
+function ArrowUpRightIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M7 17 17 7" />
+      <path d="M8 7h9v9" />
+    </svg>
+  );
+}
+
 export default async function SiteHeader() {
   const [settings, categoryData, navigation, bannerData] = await Promise.all([
     getPublicSettings(),
@@ -59,17 +77,14 @@ export default async function SiteHeader() {
   });
   const waLink = whatsappLink(site?.whatsapp);
   const logo = theme.logoLight;
+  const logoHeight = Math.min(Math.max(Number(theme.logoHeight) || 48, 24), 96);
   const checkoutMode = site?.checkout?.mode;
+  const mentionsTransfer = (value) =>
+    checkoutMode === 'whatsapp' && /transferencia/i.test(String(value || ''));
   const announcementBanners = (bannerData?.items || [])
     .filter((banner) => {
       if (!banner.title && !banner.text) return false;
-      if (
-        checkoutMode === 'whatsapp' &&
-        /transferencia/i.test(`${banner.title || ''} ${banner.text || ''}`)
-      ) {
-        return false;
-      }
-      return true;
+      return !mentionsTransfer(`${banner.title || ''} ${banner.text || ''}`);
     })
     .map((banner) => ({
       id: banner.id,
@@ -83,7 +98,7 @@ export default async function SiteHeader() {
       ? site?.globalTexts?.whatsappCheckout ||
         'Pedidos por WhatsApp · Coordinamos pago y entrega'
       : site?.globalTexts?.transferDiscount;
-  const announcementItems = announcementBanners.length
+  const baseAnnouncements = announcementBanners.length
     ? announcementBanners
     : fallbackAnnouncement
       ? [
@@ -94,21 +109,43 @@ export default async function SiteHeader() {
           },
         ]
       : [];
+  const customAnnouncements = (Array.isArray(site?.announcements) ? site.announcements : [])
+    .filter((item) => item?.isActive !== false && String(item?.text || '').trim())
+    .filter((item) => !mentionsTransfer(item.text))
+    .map((item, index) => ({
+      id: `custom-announcement-${index}`,
+      title: String(item.text).trim(),
+      text: '',
+      link: item.link || '',
+      duration: Math.min(Math.max(Number(item.duration) || 4, 1), 60),
+    }));
+  const seenAnnouncements = new Set();
+  const announcementItems = [...customAnnouncements, ...baseAnnouncements].filter((item) => {
+    const key = String(item.title || '').trim().toLowerCase();
+    if (!key || seenAnnouncements.has(key)) return false;
+    seenAnnouncements.add(key);
+    return true;
+  });
 
   return (
     <header className="sticky top-0 z-40">
       <AnnouncementCarousel items={announcementItems} />
 
-      <div className="border-b border-border bg-background/95 backdrop-blur">
-        <div className="container-page flex h-16 items-center justify-between gap-4">
-          <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Ir al inicio">
+      <div className="relative bg-background shadow-[0_20px_45px_-38px_rgba(23,33,43,0.55)]">
+        <div className="container-page flex flex-wrap items-center gap-x-4 py-1.5 lg:flex-nowrap lg:gap-x-6">
+          <Link
+            href="/"
+            className="order-1 flex shrink-0 items-center gap-2 py-1 lg:flex-1"
+            aria-label="Ir al inicio"
+          >
             {logo?.url ? (
               <Image
                 src={logo.url}
                 alt={logo.alt || business.name || 'Logo'}
-                width={160}
-                height={44}
-                className="h-10 w-auto"
+                width={360}
+                height={166}
+                className="h-[min(var(--logo-height),56px)] w-auto max-w-[260px] object-contain sm:h-[var(--logo-height)]"
+                style={{ '--logo-height': `${logoHeight}px` }}
                 priority
               />
             ) : (
@@ -118,8 +155,11 @@ export default async function SiteHeader() {
             )}
           </Link>
 
-          <div className="flex items-center gap-2">
-            <Link href="/cuenta" className="hidden h-10 items-center rounded-button border border-border bg-background px-3 text-sm font-semibold transition hover:border-primary hover:text-primary sm:inline-flex">
+          <div className="order-2 ml-auto flex items-center gap-2 lg:order-3 lg:ml-0 lg:flex-1 lg:justify-end">
+            <Link
+              href="/cuenta"
+              className="hidden h-10 items-center rounded-full px-3 text-sm font-semibold text-brand-ink/70 transition hover:text-brand-orange md:inline-flex"
+            >
               Mi cuenta
             </Link>
             <CartLink />
@@ -128,15 +168,21 @@ export default async function SiteHeader() {
                 href={waLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-primary hidden sm:inline-flex"
+                aria-label="Contactanos por WhatsApp"
+                className="group inline-flex items-center gap-2 rounded-full bg-brand-ink py-1.5 pl-2 pr-1.5 text-sm font-bold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-brand-ink/90 sm:pl-5 lg:pl-2 xl:pl-5"
               >
-                WhatsApp
+                <span className="hidden sm:inline lg:hidden xl:inline">Contactanos</span>
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-ink transition group-hover:bg-brand-sun">
+                  <ArrowUpRightIcon className="h-4 w-4" />
+                </span>
               </a>
             ) : null}
           </div>
-        </div>
 
-        <CategoryNav categories={categories} extraItems={extraItems} />
+          <div className="order-3 w-full border-t border-brand-ink/5 lg:order-2 lg:w-auto lg:flex-none lg:border-0">
+            <CategoryNav categories={categories} extraItems={extraItems} embedded />
+          </div>
+        </div>
       </div>
     </header>
   );

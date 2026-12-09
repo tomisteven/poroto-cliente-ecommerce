@@ -21,6 +21,26 @@ const COLOR_FIELDS = [
     hint: 'Se usa en ofertas, promociones y avisos importantes.',
   },
   {
+    key: 'heroTitle',
+    label: 'Portada: primera línea del título',
+    hint: 'Color de la primera línea del texto grande de la portada.',
+  },
+  {
+    key: 'heroTitleAccent',
+    label: 'Portada: segunda línea del título',
+    hint: 'Color de la segunda línea del título principal.',
+  },
+  {
+    key: 'heroSubtitle',
+    label: 'Portada: subtítulo',
+    hint: 'Color del texto que acompaña al título.',
+  },
+  {
+    key: 'heroEyebrow',
+    label: 'Portada: texto superior',
+    hint: 'Color de la frase chica que aparece arriba del título.',
+  },
+  {
     key: 'accent',
     label: 'Color informativo',
     hint: 'Para mensajes de información y detalles complementarios.',
@@ -289,6 +309,7 @@ function ThemeAssetField({ field, asset, onPick, onRemove }) {
 
 function ThemePreview({ value }) {
   const style = buildPreviewStyle(value.colors, value.radius);
+  const logoHeight = Math.min(Math.max(Number(value.logoHeight) || 48, 24), 96);
 
   return (
     <section className="surface-card overflow-hidden xl:sticky xl:top-24">
@@ -303,7 +324,8 @@ function ThemePreview({ value }) {
               <img
                 src={value.logoLight.url}
                 alt={value.logoLight.alt || 'Logo de la tienda'}
-                className="h-9 max-w-[150px] object-contain"
+                style={{ height: `${logoHeight}px` }}
+                className="w-auto max-w-[200px] object-contain"
               />
             ) : (
               <span className="text-base font-extrabold text-primary">Tu tienda</span>
@@ -344,6 +366,30 @@ function ThemePreview({ value }) {
             placeholder="Código postal"
           />
         </div>
+
+        <div className="mt-3 overflow-hidden rounded-card border border-border bg-[linear-gradient(135deg,#fff8ec,#ffffff)] p-4">
+          <p
+            className="text-[10px] font-extrabold uppercase tracking-[0.16em]"
+            style={{ color: 'var(--color-hero-eyebrow)' }}
+          >
+            Portada
+          </p>
+          <p
+            className="mt-1 text-xl font-black leading-tight"
+            style={{ color: 'var(--color-hero-title)' }}
+          >
+            Alimento de calidad
+          </p>
+          <p
+            className="text-xl font-black leading-tight"
+            style={{ color: 'var(--color-hero-title-accent)' }}
+          >
+            para tu mejor amigo
+          </p>
+          <p className="mt-1 text-xs" style={{ color: 'var(--color-hero-subtitle)' }}>
+            Comprá por kilo o en bolsa cerrada.
+          </p>
+        </div>
       </div>
     </section>
   );
@@ -353,9 +399,22 @@ export function validateThemeColors(colors = {}) {
   return Object.entries(colors).find(([, value]) => !isHexColor(value))?.[0] || '';
 }
 
+const LOGO_HEIGHT_PRESETS = [
+  { label: 'Chico', value: 32 },
+  { label: 'Mediano', value: 48 },
+  { label: 'Grande', value: 64 },
+  { label: 'Muy grande', value: 80 },
+];
+
 export default function ThemeEditor({ value, onChange }) {
   const colors = value.colors || {};
   const radius = value.radius || {};
+  const logoHeight = Math.min(Math.max(Number(value.logoHeight) || 48, 24), 96);
+
+  const setLogoHeight = (nextHeight) => {
+    const clamped = Math.min(Math.max(Number(nextHeight) || 48, 24), 96);
+    onChange({ ...value, logoHeight: clamped });
+  };
 
   const updateColors = (nextColors) => {
     onChange({ ...value, colors: { ...colors, ...nextColors } });
@@ -398,6 +457,68 @@ export default function ThemeEditor({ value, onChange }) {
                 onRemove={() => onChange({ ...value, [field.key]: null })}
               />
             ))}
+          </div>
+
+          <div className="mt-4 rounded-base border border-border bg-background p-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-bold text-text">Tamaño del logo</p>
+                <p className="mt-0.5 max-w-xl text-xs leading-5 text-muted">
+                  Elegí el alto del logo en el encabezado y el pie de página. El ancho se ajusta
+                  solo, sin deformar la imagen.
+                </p>
+              </div>
+              <span className="rounded-full bg-surface px-2.5 py-1 text-xs font-extrabold text-text">
+                {logoHeight} px
+              </span>
+            </div>
+
+            <input
+              type="range"
+              min={24}
+              max={96}
+              step={2}
+              value={logoHeight}
+              onChange={(event) => setLogoHeight(event.target.value)}
+              aria-label="Alto del logo en píxeles"
+              className="mt-4 w-full accent-primary"
+            />
+            <div className="mt-1 flex justify-between text-[11px] font-semibold text-muted">
+              <span>24 px</span>
+              <span>96 px</span>
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              {LOGO_HEIGHT_PRESETS.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => setLogoHeight(preset.value)}
+                  className={`rounded-base border px-3 py-1.5 text-xs font-bold transition ${
+                    logoHeight === preset.value
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border bg-background text-muted hover:border-primary/50 hover:text-primary'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-4 flex min-h-28 items-center justify-center overflow-hidden rounded-base border border-dashed border-border bg-surface p-4">
+              {value.logoLight?.url ? (
+                <img
+                  src={value.logoLight.url}
+                  alt={value.logoLight.alt || 'Vista previa del logo'}
+                  style={{ height: `${logoHeight}px` }}
+                  className="w-auto max-w-full object-contain"
+                />
+              ) : (
+                <span className="text-xs font-semibold text-muted">
+                  Subí un logo para ver la vista previa del tamaño.
+                </span>
+              )}
+            </div>
           </div>
         </section>
 

@@ -115,7 +115,7 @@ const BANNER_POSITION_LABELS = {
 };
 const BANNER_POSITION_HINTS = {
   hero: 'Banner grande de la portada. Podés usar imagen o video de fondo. Si cargás varios activos, rotan en carrusel.',
-  announcement: 'Mensaje corto en la barra superior. Si cargás varios, rotan automáticamente.',
+  announcement: 'Mensaje corto en la barra superior. Si cargás varios, rotan automáticamente. También podés cargar frases sueltas en Configuración → Anuncios.',
   category: 'Banner dentro de una categoría.',
   listing: 'Banner intermedio en listados o home.',
   cart: 'Mensaje dentro del carrito.',
@@ -213,7 +213,7 @@ function emptyForm(tab) {
     case 'faqs':
       return { question: '', answer: '', category: 'General', order: 0, isActive: true };
     case 'banners':
-      return { name: '', position: 'hero', title: '', subtitle: '', text: '', link: '', buttonText: '', order: 0, rotationSeconds: 5, darkOverlay: true, isActive: true, imageDesktop: null, imageMobile: null, videoDesktop: null, videoMobile: null, titleEffect: 'none', maskBackdrop: 'video', maskBackdropOpacity: 100, maskBackdropBlur: 24, maskBackdropFit: 'cover', maskBackdropColor: '#111111', maskGradientFrom: '#1f2937', maskGradientTo: '#000000', maskGradientAngle: 180, maskOverlayOpacity: 25, maskMediaOpacity: 100 };
+      return { name: '', position: 'hero', title: '', subtitle: '', text: '', link: '', buttonText: '', order: 0, rotationSeconds: 5, darkOverlay: true, isActive: true, imageDesktop: null, imageMobile: null, videoDesktop: null, videoMobile: null, titleEffect: 'none', maskBackdrop: 'video', maskBackdropOpacity: 100, maskBackdropBlur: 24, maskBackdropFit: 'cover', maskBackdropColor: '#111111', maskGradientFrom: '#1f2937', maskGradientTo: '#000000', maskGradientAngle: 180, maskOverlayOpacity: 25, maskMediaOpacity: 100, maskOutlineEnabled: true, maskOutlineColor: '#ffffff', maskOutlineWidth: 8 };
     case 'coupons':
       return { code: '', description: '', type: 'percent', value: 10, minPurchase: 0, maxUses: 0, perUserLimit: 0, appliesTo: 'all', isActive: true };
     case 'menus':
@@ -319,6 +319,9 @@ function toPayload(tab, form) {
         maskGradientAngle: Number(form.maskGradientAngle ?? 180),
         maskOverlayOpacity: Number(form.maskOverlayOpacity ?? 25),
         maskMediaOpacity: Number(form.maskMediaOpacity ?? 100),
+        maskOutlineEnabled: form.maskOutlineEnabled !== false,
+        maskOutlineColor: form.maskOutlineColor || '#ffffff',
+        maskOutlineWidth: Number(form.maskOutlineWidth ?? 8),
         darkOverlay: form.darkOverlay !== false,
       };
     case 'coupons':
@@ -1106,6 +1109,63 @@ export default function AdminContentPage() {
                       className="w-full accent-primary"
                     />
                   </Field>
+
+                  <div className="rounded-base border border-border bg-surface/60 p-3">
+                    <label className="flex items-center gap-2 text-sm font-semibold">
+                      <input
+                        type="checkbox"
+                        checked={form.maskOutlineEnabled !== false}
+                        onChange={(event) =>
+                          setField('maskOutlineEnabled', event.target.checked)
+                        }
+                      />
+                      Borde de las letras
+                    </label>
+                    <p className="mt-1 text-xs leading-5 text-muted">
+                      Agrega un contorno para separar las letras del fondo.
+                    </p>
+                    {form.maskOutlineEnabled !== false ? (
+                      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                        <Field label="Color del borde" htmlFor="mask-outline-color">
+                          <div className="flex items-center gap-3">
+                            <input
+                              id="mask-outline-color"
+                              type="color"
+                              value={form.maskOutlineColor || '#ffffff'}
+                              onChange={(event) =>
+                                setField('maskOutlineColor', event.target.value)
+                              }
+                              className="h-11 w-16 cursor-pointer rounded-base border border-border bg-background p-1"
+                            />
+                            <input
+                              value={form.maskOutlineColor || '#ffffff'}
+                              onChange={(event) =>
+                                setField('maskOutlineColor', event.target.value)
+                              }
+                              className="field-input"
+                            />
+                          </div>
+                        </Field>
+                        <Field
+                          label={`Grosor del borde: ${Number(form.maskOutlineWidth ?? 8)} px`}
+                          htmlFor="mask-outline-width"
+                        >
+                          <input
+                            id="mask-outline-width"
+                            type="range"
+                            min="0"
+                            max="40"
+                            step="1"
+                            value={form.maskOutlineWidth ?? 8}
+                            onChange={(event) =>
+                              setField('maskOutlineWidth', event.target.value)
+                            }
+                            className="w-full accent-primary"
+                          />
+                        </Field>
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
               ) : null}
             </div>

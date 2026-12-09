@@ -35,6 +35,7 @@ function emptyProduct() {
     offerEndsAt: '',
     pricePerKg: '',
     saleByKg: false,
+    options: [],
     stock: '0',
     stockKg: '0',
     minStock: '3',
@@ -86,6 +87,14 @@ function mapProduct(product) {
     offerEndsAt: toDateTimeLocal(product.offerEndsAt),
     pricePerKg: product.pricePerKg ?? '',
     saleByKg: Boolean(product.saleByKg),
+    options: (product.options || []).map((option) => ({
+      id: option.id || option._id || '',
+      label: option.label || '',
+      price: option.price ?? '',
+      stock: option.stock === null || option.stock === undefined ? '' : option.stock,
+      sku: option.sku || '',
+      isActive: option.isActive !== false,
+    })),
     stock: product.stock ?? 0,
     stockKg: product.stockKg ?? 0,
     minStock: product.minStock ?? 3,
@@ -454,6 +463,29 @@ export default function ProductForm({ productId }) {
     }));
   };
 
+  const addOption = () => {
+    setForm((current) => ({
+      ...current,
+      options: [...current.options, { id: '', label: '', price: '', stock: '', sku: '', isActive: true }],
+    }));
+  };
+
+  const setOption = (index, name, value) => {
+    setForm((current) => ({
+      ...current,
+      options: current.options.map((option, optionIndex) =>
+        optionIndex === index ? { ...option, [name]: value } : option
+      ),
+    }));
+  };
+
+  const removeOption = (index) => {
+    setForm((current) => ({
+      ...current,
+      options: current.options.filter((_, optionIndex) => optionIndex !== index),
+    }));
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setSaving(true);
@@ -492,6 +524,19 @@ export default function ProductForm({ productId }) {
         order: index,
         isPrimary: Boolean(image.isPrimary),
       })),
+      options: form.options
+        .map((option) => ({
+          ...(option.id ? { id: option.id } : {}),
+          label: String(option.label || '').trim(),
+          price: option.price === '' ? 0 : Number(option.price),
+          stock:
+            option.stock === '' || option.stock === null || option.stock === undefined
+              ? null
+              : Number(option.stock),
+          sku: option.sku || '',
+          isActive: option.isActive !== false,
+        }))
+        .filter((option) => option.label),
       faqs: form.faqs.filter((faq) => faq.question.trim() && faq.answer.trim()),
     };
 
@@ -538,8 +583,16 @@ export default function ProductForm({ productId }) {
     );
   }
 
+  const optionPrices = form.options
+    .map((option) => Number(option.price))
+    .filter((price) => Number.isFinite(price) && price > 0);
+  const hasOptionPrices = optionPrices.length > 0;
   const displayPrice =
-    form.type === 'bulk' ? form.pricePerKg : form.offerPrice || form.price;
+    form.type === 'bulk'
+      ? form.pricePerKg
+      : hasOptionPrices
+        ? Math.min(...optionPrices)
+        : form.offerPrice || form.price;
   const priceSuffix = form.type === 'bulk' ? ' / kg' : '';
   const normalPrice = Number(form.price) || 0;
   const offerPrice = Number(form.offerPrice) || 0;
@@ -722,7 +775,17 @@ export default function ProductForm({ productId }) {
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 {form.type === 'unit' ? (
                   <>
-                    <Field label="Precio" htmlFor="price" required error={fieldError('price')}>
+                    <Field
+                      label="Precio"
+                      htmlFor="price"
+                      required={!hasOptionPrices}
+                      hint={
+                        hasOptionPrices
+                          ? 'Opcional si cargás presentaciones con precio. El precio base se usa como referencia.'
+                          : undefined
+                      }
+                      error={fieldError('price')}
+                    >
                       <input
                         id="price"
                         type="number"
@@ -731,7 +794,7 @@ export default function ProductForm({ productId }) {
                         className="field-input"
                         value={form.price}
                         onChange={(event) => setField('price', event.target.value)}
-                        required
+                        required={!hasOptionPrices}
                       />
                     </Field>
                     <Field
@@ -954,6 +1017,117 @@ export default function ProductForm({ productId }) {
                       />
                     </Field>
                   </>
+                )}
+              </div>
+
+              <div className="mt-5 rounded-base border border-border bg-surface p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold">Presentaciones y pesos</p>
+                    <p className="mt-1 max-w-xl text-xs leading-5 text-muted">
+                      Cargá cada opción con su precio (por ejemplo 400 g, 1,5 kg y 7,5 kg) para no
+                      duplicar el producto. En los productos fraccionados la bolsa de 1 kg se agrega
+                      automáticamente.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-outline px-3 py-1.5 text-xs"
+                    onClick={addOption}
+                  >
+                    + Agregar presentación
+                  </button>
+                </div>
+
+                {form.options.length === 0 ? (
+                  <p className="mt-3 rounded-base border border-dashed border-border bg-background px-3 py-4 text-xs text-muted">
+                    Sin presentaciones. El producto se vende con el precio y el stock generales.
+                  </p>
+                ) : (
+                  <div className="mt-3 space-y-3">
+                    {form.options.map((option, index) => (
+                      <div
+                        key={index}
+                        className="rounded-base border border-border bg-background p-3"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-xs font-bold uppercase tracking-wide text-muted">
+                            Presentación {index + 1}
+                          </p>
+                          <button
+                            type="button"
+                            className="text-xs font-semibold text-error"
+                            onClick={() => removeOption(index)}
+                          >
+                            Quitar
+                          </button>
+                        </div>
+
+                        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                          <Field
+                            label="Peso o nombre"
+                            htmlFor={`option-label-${index}`}
+                            hint="Ej.: 400 g, 1,5 kg. Si ponés solo un número se toma como kg."
+                          >
+                            <input
+                              id={`option-label-${index}`}
+                              className="field-input"
+                              placeholder="400 g"
+                              value={option.label}
+                              onChange={(event) => setOption(index, 'label', event.target.value)}
+                              maxLength={60}
+                            />
+                          </Field>
+                          <Field label="Precio" htmlFor={`option-price-${index}`}>
+                            <input
+                              id={`option-price-${index}`}
+                              type="number"
+                              min="0"
+                              step="1"
+                              className="field-input"
+                              value={option.price}
+                              onChange={(event) => setOption(index, 'price', event.target.value)}
+                            />
+                          </Field>
+                          <Field
+                            label="Stock (opcional)"
+                            htmlFor={`option-stock-${index}`}
+                            hint="Si lo dejás vacío se usa el stock general del producto."
+                          >
+                            <input
+                              id={`option-stock-${index}`}
+                              type="number"
+                              min="0"
+                              step="1"
+                              className="field-input"
+                              value={option.stock}
+                              onChange={(event) => setOption(index, 'stock', event.target.value)}
+                            />
+                          </Field>
+                          <Field label="SKU (opcional)" htmlFor={`option-sku-${index}`}>
+                            <input
+                              id={`option-sku-${index}`}
+                              className="field-input"
+                              value={option.sku}
+                              onChange={(event) => setOption(index, 'sku', event.target.value)}
+                              maxLength={60}
+                            />
+                          </Field>
+                        </div>
+
+                        <label className="mt-2 flex items-center gap-2 text-xs font-semibold">
+                          <input
+                            type="checkbox"
+                            checked={option.isActive !== false}
+                            onChange={(event) =>
+                              setOption(index, 'isActive', event.target.checked)
+                            }
+                          />
+                          Mostrar esta presentación en la tienda
+                        </label>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
             </Section>

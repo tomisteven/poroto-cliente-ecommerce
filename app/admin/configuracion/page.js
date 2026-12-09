@@ -61,6 +61,7 @@ const SITE_SECTIONS = [
   ['shipping', 'Envíos'],
   ['payments', 'Pagos'],
   ['checkout', 'Checkout'],
+  ['announcements', 'Anuncios'],
   ['bulk', 'Fraccionado'],
   ['emails', 'Emails transaccionales'],
   ['seo', 'SEO'],
@@ -1114,6 +1115,129 @@ function WhatsappSection({ value, onChange }) {
   );
 }
 
+function AnnouncementsSection({ value, onChange }) {
+  const items = Array.isArray(value) ? value : [];
+
+  const add = () => onChange([...items, { text: '', link: '', duration: 4, isActive: true }]);
+  const remove = (index) => onChange(items.filter((_, i) => i !== index));
+  const update = (index, patch) =>
+    onChange(items.map((item, i) => (i === index ? { ...item, ...patch } : item)));
+  const move = (index, direction) => {
+    const target = index + direction;
+    if (target < 0 || target >= items.length) return;
+    const next = [...items];
+    [next[index], next[target]] = [next[target], next[index]];
+    onChange(next);
+  };
+
+  return (
+    <section className="surface-card p-5 space-y-4">
+      <div>
+        <h2 className="text-lg font-extrabold">Anuncios de la barra superior</h2>
+        <p className="mt-1 text-sm leading-6 text-muted">
+          Frases que rotan automáticamente en la franja naranja del comienzo de la tienda. Se
+          suman a los banners cargados en <strong>Contenido → Banners</strong> con la posición
+          “Barra superior (anuncios)”. Los anuncios que mencionen transferencia se ocultan cuando
+          el checkout está en modo WhatsApp.
+        </p>
+      </div>
+
+      {items.length ? (
+        <div className="space-y-3">
+          {items.map((item, index) => (
+            <div key={index} className="rounded-base border border-border p-3">
+              <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
+                <Field label={`Frase ${index + 1}`} hint="Máximo 160 caracteres.">
+                  <input
+                    className="field-input"
+                    value={item.text || ''}
+                    maxLength={160}
+                    placeholder="Ej: Envíos sin cargo en la zona"
+                    onChange={(event) => update(index, { text: event.target.value })}
+                  />
+                </Field>
+                <Field label="Duración (seg)">
+                  <input
+                    className="field-input"
+                    type="number"
+                    min="1"
+                    max="60"
+                    value={item.duration ?? 4}
+                    onChange={(event) =>
+                      update(index, { duration: toNumber(event.target.value, 4) })
+                    }
+                  />
+                </Field>
+              </div>
+
+              <div className="mt-3 grid items-end gap-3 sm:grid-cols-[1fr_auto]">
+                <Field label="Link (opcional)" hint="Ej: /productos o /como-comprar">
+                  <input
+                    className="field-input"
+                    value={item.link || ''}
+                    maxLength={300}
+                    onChange={(event) => update(index, { link: event.target.value })}
+                  />
+                </Field>
+                <label className="inline-flex items-center gap-2 pb-2.5 text-sm font-semibold">
+                  <input
+                    type="checkbox"
+                    checked={item.isActive !== false}
+                    onChange={(event) => update(index, { isActive: event.target.checked })}
+                    className="w-4 h-4 rounded border-border text-primary focus:ring-primary"
+                  />
+                  Activa
+                </label>
+              </div>
+
+              <div className="mt-3 flex items-center justify-between">
+                <div className="flex gap-1">
+                  <button
+                    type="button"
+                    onClick={() => move(index, -1)}
+                    disabled={index === 0}
+                    className="btn-outline px-2.5 py-1 text-xs disabled:opacity-40"
+                    aria-label="Subir frase"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => move(index, 1)}
+                    disabled={index === items.length - 1}
+                    className="btn-outline px-2.5 py-1 text-xs disabled:opacity-40"
+                    aria-label="Bajar frase"
+                  >
+                    ↓
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => remove(index)}
+                  className="rounded px-2 py-1 text-error hover:bg-error/5"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="rounded-base border border-dashed border-border p-4 text-sm text-muted">
+          Todavía no agregaste frases propias. Mientras tanto se muestran los banners de la barra
+          superior.
+        </p>
+      )}
+
+      <div className="flex justify-end">
+        <button type="button" onClick={add} className="btn-outline px-3 py-1.5 text-xs">
+          + Agregar frase
+        </button>
+      </div>
+    </section>
+  );
+}
+
 function GlobalTextsSection({ value, onChange }) {
   const g = value || {};
 
@@ -1173,6 +1297,7 @@ const SECTION_COMPONENTS = {
   shipping: ShippingSection,
   payments: PaymentsSection,
   checkout: CheckoutSection,
+  announcements: AnnouncementsSection,
   bulk: BulkSection,
   emails: EmailsSection,
   seo: SeoSection,
@@ -1204,7 +1329,7 @@ export default function AdminSettingsPage() {
         setSite(siteData);
         setTheme(themeData);
         setSiteForm(siteData || {});
-        setThemeForm(themeData || {});
+        setThemeForm({ logoHeight: 48, ...(themeData || {}) });
       })
       .catch((requestError) => {
         if (active) setError(requestError.message);
@@ -1260,7 +1385,7 @@ export default function AdminSettingsPage() {
       });
       const published = await apiFetch('/api/admin/settings/theme/publish', { method: 'POST' });
       setTheme(published || data);
-      setThemeForm(published || data);
+      setThemeForm({ logoHeight: 48, ...(published || data || {}) });
       setNotice('Tema guardado y publicado. Ya se ve en la tienda.');
     } catch (requestError) {
       setError(requestError.message);
@@ -1313,7 +1438,7 @@ export default function AdminSettingsPage() {
 
       {mainTab === 'site' ? (
         <div className="space-y-4">
-          <div className="flex gap-1 border-b border-border mb-4">
+          <div className="mb-4 flex flex-wrap gap-1 border-b border-border">
             <button
               key="all"
               type="button"
