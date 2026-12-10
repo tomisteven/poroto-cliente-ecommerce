@@ -18,7 +18,7 @@ export async function generateMetadata() {
       'Suscripción a gusto del cliente | Alimento y cuidado a domicilio',
     description:
       plan?.seo?.metaDescription ||
-      'Armá tu suscripción con los productos de la tienda, las cantidades y la frecuencia que quieras. 25% de descuento por ser recurrente.',
+      'Armá tu suscripción con los productos de la tienda, las cantidades y el día de entrega. 25% de descuento todos los meses. Precio mensual.',
     alternates: { canonical: '/suscripcion/personalizada' },
   };
 }
@@ -177,8 +177,8 @@ function CustomVisual({ discountPercent = 25 }) {
               tone: 'bg-brand-mint text-brand-teal',
             },
             {
-              title: 'Definís la frecuencia',
-              text: 'Cada 1, 2, 4, 6 u 8 semanas.',
+              title: 'Elegís el día de entrega',
+              text: 'Lunes o viernes. El precio es mensual.',
               icon: <PawIcon className="h-4 w-4" />,
               tone: 'bg-brand-lilac text-brand-purple',
             },
@@ -207,7 +207,7 @@ function CustomVisual({ discountPercent = 25 }) {
               <p className="mt-1 text-3xl font-black leading-none">{discountPercent}% OFF</p>
             </div>
             <span className="rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold text-white/75">
-              en cada entrega
+              todos los meses
             </span>
           </div>
         </div>
@@ -290,14 +290,16 @@ export default async function CustomSubscriptionPage() {
               </h1>
 
               <p className="mt-5 max-w-xl text-base leading-7 text-brand-ink/65 sm:text-lg">
-                Elegí los productos de la tienda, las cantidades y la frecuencia. Al ser recurrente,
-                aplicamos un <strong className="text-brand-ink">{discountPercent}% de descuento</strong>{' '}
-                sobre el subtotal.
+                Elegí los productos de la tienda, las cantidades y el día de entrega. Al ser
+                recurrente, aplicamos un{' '}
+                <strong className="text-brand-ink">{discountPercent}% de descuento</strong> sobre el
+                subtotal. El total que ves es mensual.
               </p>
 
               <div className="mt-5 flex flex-wrap gap-2">
                 {[
-                  `${discountPercent}% OFF recurrente`,
+                  `${discountPercent}% OFF todos los meses`,
+                  'Precio mensual',
                   'Sin permanencia',
                   'Entrega coordinada',
                 ].map((label) => (
@@ -435,11 +437,12 @@ export default async function CustomSubscriptionPage() {
               Armá tu caja
             </p>
             <h2 className="mt-2 text-3xl font-black tracking-[-0.02em] text-brand-ink md:text-4xl">
-              Elegí productos, cantidades y frecuencia
+              Elegí productos, cantidades y ritmo de entrega
             </h2>
             <p className="mt-3 text-sm leading-6 text-brand-ink/55">
-              El descuento del {discountPercent}% se aplica por ser una suscripción recurrente. El
-              total final puede ajustarse si cambia el costo de envío o el precio de algún producto.
+              El descuento del {discountPercent}% se aplica todos los meses sobre el subtotal de
+              productos. El total que ves es mensual y puede ajustarse si cambia el costo de envío o
+              el precio de algún producto.
             </p>
           </div>
 

@@ -52,7 +52,6 @@ export default function CustomSubscriptionWizard({
   const [frequencyWeeks, setFrequencyWeeks] = useState(
     plan?.frequencies?.includes(4) ? 4 : plan?.frequencies?.[0] || 4
   );
-  const [billingCycle, setBillingCycle] = useState('monthly');
   const [preferredDeliveryDay, setPreferredDeliveryDay] = useState(
     subscriptionSettings.deliveryDays?.[0] || 'Lunes'
   );
@@ -94,29 +93,21 @@ export default function CustomSubscriptionWizard({
   const freeShippingMin = Number(subscriptionSettings.freeShippingMin) || 0;
   const shippingFee = Number(subscriptionSettings.shippingFee) || 0;
   const discountedSubtotal = Math.max(subtotal - discount, 0);
-  const shippingFree = freeShippingMin > 0 && discountedSubtotal >= freeShippingMin;
-  const shippingCost = shippingFree ? 0 : shippingFee;
-  const shipping = { freeShippingApplied: shippingFree, cost: shippingCost };
+  const hasProducts = selected.length > 0;
+  const shippingFree = hasProducts && freeShippingMin > 0 && discountedSubtotal >= freeShippingMin;
+  const shippingCost = hasProducts && !shippingFree ? shippingFee : 0;
+  const shipping = {
+    freeShippingApplied: shippingFree,
+    cost: shippingCost,
+    pending: !hasProducts,
+  };
   const estimatedTotal = Math.max(subtotal - discount + shippingCost, 0);
 
   const billingWeeks = Math.max(Number(frequencyWeeks) || 1, 1);
-  const now = new Date();
-  const weekYear = now.getFullYear();
-  const weekMonth = now.getMonth();
-  const weekDay = now.getDay();
-  const daysInMonth = new Date(weekYear, weekMonth + 1, 0).getDate();
-  let weeksInMonth = 0;
-  for (let day = 1; day <= daysInMonth; day += 1) {
-    if (new Date(weekYear, weekMonth, day).getDay() === weekDay) weeksInMonth += 1;
-  }
-  weeksInMonth = Math.max(weeksInMonth, 1);
+  const monthlyFactor = 4 / billingWeeks;
   const regularCycleTotal = subtotal + shippingCost;
-  const weeklyAmount = Math.round(estimatedTotal / billingWeeks);
-  const monthlyAmount = Math.round((estimatedTotal / billingWeeks) * weeksInMonth);
-  const regularWeeklyAmount = Math.round(regularCycleTotal / billingWeeks);
-  const regularMonthlyAmount = Math.round(
-    (regularCycleTotal / billingWeeks) * weeksInMonth
-  );
+  const monthlyAmount = Math.round(estimatedTotal * monthlyFactor);
+  const regularMonthlyAmount = Math.round(regularCycleTotal * monthlyFactor);
   const monthlySavings = Math.max(regularMonthlyAmount - monthlyAmount, 0);
 
   useEffect(() => {
@@ -205,7 +196,7 @@ export default function CustomSubscriptionWizard({
           contact,
           address,
           frequencyWeeks,
-          billingCycle,
+          billingCycle: 'monthly',
           preferredDeliveryDay,
           items: selected.map((item) => ({
             productId: item.productId,
@@ -245,14 +236,8 @@ export default function CustomSubscriptionWizard({
       : Number(totals.shipping) > 0
         ? formatCurrency(totals.shipping)
         : 'Sin costo';
-    const paymentLabel =
-      billing.cycle === 'weekly'
-        ? `Semanal · ${formatCurrency(billing.weeklyAmount)}`
-        : `Mensual · ${formatCurrency(billing.monthlyAmount)}`;
-    const paymentNote =
-      billing.cycle === 'weekly'
-        ? 'por semana'
-        : `total del mes (${formatNumber(billing.weeksInMonth || 0, { maximumFractionDigits: 1 })} semanas)`;
+    const paymentLabel = `Mensual · ${formatCurrency(billing.monthlyAmount)}`;
+    const paymentNote = 'total del mes (4 semanas)';
     const monthlySavingsCreated = Math.max(
       (Number(billing.regularMonthlyAmount) || 0) - (Number(billing.monthlyAmount) || 0),
       0
@@ -278,14 +263,15 @@ export default function CustomSubscriptionWizard({
           </p>
           <div className="mt-5 rounded-base bg-surface p-4 text-left text-sm">
             <p><strong>Referencia:</strong> {created.subscription.id}</p>
-            <p className="mt-1"><strong>Frecuencia de entrega:</strong> cada {created.subscription.frequencyWeeks} semana{Number(created.subscription.frequencyWeeks) === 1 ? '' : 's'}</p>
+            <p className="mt-1"><strong>Frecuencia de entrega:</strong> {Number(created.subscription.frequencyWeeks) === 4 ? 'mensual (cada 4 semanas)' : `cada ${created.subscription.frequencyWeeks} semana${Number(created.subscription.frequencyWeeks) === 1 ? '' : 's'}`}</p>
             <p className="mt-1"><strong>Forma de pago:</strong> {paymentLabel} {paymentNote}</p>
             <p className="mt-1"><strong>Subtotal:</strong> {formatCurrency(totals.subtotal)}</p>
             <p className="mt-1 text-success">
               <strong>Descuento recurrente ({discountPercent}%):</strong> -{formatCurrency(totals.discount)}
             </p>
             <p className="mt-1"><strong>Envío:</strong> {shippingLabel}</p>
-            <p className="mt-2 text-lg font-extrabold"><strong>Total por ciclo:</strong> {formatCurrency(totals.total)}</p>
+            <p className="mt-2 text-lg font-extrabold"><strong>Total de la entrega:</strong> {formatCurrency(totals.total)}</p>
+            <p className="text-lg font-extrabold text-primary"><strong>Total mensual:</strong> {formatCurrency(billing.monthlyAmount || totals.total)}</p>
             <div className="mt-3 rounded-base border border-border bg-background p-3">
               <p><strong>Sin suscripción pagarías:</strong> {formatCurrency(billing.regularMonthlyAmount || 0)} por mes</p>
               <p className="text-success"><strong>Con suscripción:</strong> {formatCurrency(billing.monthlyAmount || 0)} por mes</p>
@@ -465,7 +451,7 @@ export default function CustomSubscriptionWizard({
 
         <section className="surface-card p-5">
           <p className="text-xs font-bold uppercase tracking-wide text-primary">Paso 2</p>
-          <h2 className="mt-1 text-xl font-extrabold">Elegí la frecuencia</h2>
+          <h2 className="mt-1 text-xl font-extrabold">Elegí el ritmo de entrega</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {(plan?.frequencies?.length ? plan.frequencies : [1, 2, 4, 6, 8]).map((frequency) => (
               <button
@@ -478,10 +464,15 @@ export default function CustomSubscriptionWizard({
                     : 'border-border bg-background text-text hover:border-primary'
                 }`}
               >
-                Cada {frequency} semana{frequency === 1 ? '' : 's'}
+                {Number(frequency) === 4
+                  ? 'Mensual (cada 4 semanas)'
+                  : `Cada ${frequency} semana${frequency === 1 ? '' : 's'}`}
               </button>
             ))}
           </div>
+          <p className="mt-2 text-[11px] text-muted">
+            El precio del resumen es el total mensual, equivalente a 4 semanas.
+          </p>
 
           <div className="mt-4">
             <label className="field-label" htmlFor="custom-delivery-day">Día de entrega</label>
@@ -504,48 +495,33 @@ export default function CustomSubscriptionWizard({
           </div>
 
           <div className="mt-5 border-t border-border pt-4">
-            <p className="text-sm font-bold">Forma de pago</p>
-            <p className="mt-1 text-xs leading-5 text-muted">
-              El pago semanal o mensual distribuye el valor del ciclo. La entrega se sigue haciendo
-              cada {frequencyWeeks} semana{frequencyWeeks === 1 ? '' : 's'}.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => setBillingCycle('weekly')}
-                className={`rounded-button border px-4 py-2 text-sm font-bold transition ${
-                  billingCycle === 'weekly'
-                    ? 'border-primary bg-primary text-primary-contrast'
-                    : 'border-border bg-background text-text hover:border-primary'
-                }`}
-              >
-                Pagar semanalmente
-              </button>
-              <button
-                type="button"
-                onClick={() => setBillingCycle('monthly')}
-                className={`rounded-button border px-4 py-2 text-sm font-bold transition ${
-                  billingCycle === 'monthly'
-                    ? 'border-primary bg-primary text-primary-contrast'
-                    : 'border-border bg-background text-text hover:border-primary'
-                }`}
-              >
-                Pagar mensualmente
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-bold">Resumen mensual</p>
+              <span className="rounded-full bg-primary px-2.5 py-1 text-[10px] font-extrabold text-primary-contrast">
+                {discountPercent}% OFF
+              </span>
             </div>
+            <p className="mt-1 text-xs leading-5 text-muted">
+              El precio que ves es el total del mes. La entrega se hace cada {frequencyWeeks} semana
+              {frequencyWeeks === 1 ? '' : 's'}.
+            </p>
 
-            <div className="mt-4 grid gap-2 sm:grid-cols-2">
-              <div className={`rounded-base border p-3 ${billingCycle === 'weekly' ? 'border-primary bg-primary/5' : 'border-border'}`}>
-                <p className="text-xs font-bold uppercase tracking-wide text-muted">Semanal</p>
-                <p className="mt-1 text-lg font-extrabold">{formatCurrency(weeklyAmount)}</p>
-                <p className="text-[11px] text-muted">por semana</p>
-              </div>
-              <div className={`rounded-base border p-3 ${billingCycle === 'monthly' ? 'border-primary bg-primary/5' : 'border-border'}`}>
-                <p className="text-xs font-bold uppercase tracking-wide text-muted">Mensual</p>
-                <p className="mt-1 text-lg font-extrabold">{formatCurrency(monthlyAmount)}</p>
-                <p className="text-[11px] text-muted">
-                  total del mes · {formatNumber(weeksInMonth, { maximumFractionDigits: 1 })} semanas
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <div className="rounded-base border border-border p-3">
+                <p className="text-xs font-bold uppercase tracking-wide text-muted">
+                  Precio de la entrega
                 </p>
+                <p className="mt-1 text-lg font-extrabold">{formatCurrency(estimatedTotal)}</p>
+                <p className="text-[11px] text-muted">
+                  cada {frequencyWeeks} semana{frequencyWeeks === 1 ? '' : 's'}
+                </p>
+              </div>
+              <div className="rounded-base border border-primary/20 bg-primary/5 p-3">
+                <p className="text-xs font-bold uppercase tracking-wide text-primary">
+                  Total mensual
+                </p>
+                <p className="mt-1 text-lg font-extrabold">{formatCurrency(monthlyAmount)}</p>
+                <p className="text-[11px] text-muted">equivalente a 4 semanas</p>
               </div>
             </div>
 
@@ -559,13 +535,12 @@ export default function CustomSubscriptionWizard({
                 <strong>{formatCurrency(monthlyAmount)} / mes</strong>
               </div>
               <div className="mt-1 flex justify-between gap-3">
-                <span className="text-muted">Ahorro mensual estimado</span>
-                <strong>{formatCurrency(monthlySavings)}</strong>
+                <span className="text-muted">Ahorrás</span>
+                <strong className="text-success">{formatCurrency(monthlySavings)} / mes</strong>
               </div>
               <p className="mt-2 text-[11px] leading-4 text-muted">
-                El cálculo mensual usa las semanas del mes actual según el día de hoy. El pago
-                semanal equivale al valor del ciclo dividido por {billingWeeks} semana
-                {billingWeeks === 1 ? '' : 's'}.
+                El {discountPercent}% se aplica sobre el subtotal de productos. El envío se suma
+                aparte.
               </p>
             </div>
           </div>
@@ -789,14 +764,26 @@ export default function CustomSubscriptionWizard({
           <div className="flex justify-between">
             <span className="text-muted">Envío</span>
             <strong>
-              {shipping.freeShippingApplied ? 'Sin costo' : formatCurrency(shipping.cost)}
+              {shipping.pending
+                ? 'A calcular'
+                : shipping.freeShippingApplied
+                  ? 'Sin costo'
+                  : formatCurrency(shipping.cost)}
             </strong>
           </div>
-          <div className="flex justify-between border-t border-border pt-3 text-lg font-extrabold">
-            <span>Total del ciclo</span>
-            <span>{formatCurrency(estimatedTotal)}</span>
+          <div className="flex justify-between border-t border-border pt-3 text-sm">
+            <span className="text-muted">Precio de la entrega</span>
+            <strong>{formatCurrency(estimatedTotal)}</strong>
           </div>
-          {!shipping.freeShippingApplied && freeShippingMin > 0 ? (
+          <div className="flex justify-between text-lg font-extrabold">
+            <span>Total mensual</span>
+            <span>{formatCurrency(monthlyAmount)}</span>
+          </div>
+          <p className="text-right text-[11px] leading-4 text-muted">
+            Entrega cada {billingWeeks} semana{billingWeeks === 1 ? '' : 's'} · total equivalente a 4
+            semanas.
+          </p>
+          {!shipping.pending && !shipping.freeShippingApplied && freeShippingMin > 0 ? (
             <p className="text-right text-[11px] leading-4 text-muted">
               Te faltan {formatCurrency(Math.max(freeShippingMin - discountedSubtotal, 0))} para
               envío gratis.
@@ -805,7 +792,13 @@ export default function CustomSubscriptionWizard({
         </div>
 
         <div className="mt-3 rounded-base border border-border p-3 text-xs">
-          <div className="flex justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-bold text-primary">Descuento recurrente</span>
+            <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-extrabold text-primary-contrast">
+              {discountPercent}% OFF
+            </span>
+          </div>
+          <div className="mt-2 flex justify-between gap-2">
             <span className="text-muted">Sin suscripción pagarías</span>
             <strong>{formatCurrency(regularMonthlyAmount)} / mes</strong>
           </div>
@@ -814,21 +807,12 @@ export default function CustomSubscriptionWizard({
             <strong>{formatCurrency(monthlyAmount)} / mes</strong>
           </div>
           <div className="mt-1 flex justify-between gap-2">
-            <span className="text-muted">Ahorro mensual estimado</span>
-            <strong>{formatCurrency(monthlySavings)}</strong>
+            <span className="text-muted">Ahorrás</span>
+            <strong className="text-success">{formatCurrency(monthlySavings)} / mes</strong>
           </div>
-          <div className="mt-2 flex justify-between gap-2 border-t border-border pt-2">
-            <span className="text-muted">Forma de pago elegida</span>
-            <strong>
-              {billingCycle === 'monthly'
-                ? `Mensual (total del mes) · ${formatCurrency(monthlyAmount)}`
-                : `Semanal · ${formatCurrency(weeklyAmount)}`}
-            </strong>
-          </div>
-          <p className="mt-1 text-[11px] leading-4 text-muted">
-            {billingCycle === 'monthly'
-              ? `Calculado con ${formatNumber(weeksInMonth, { maximumFractionDigits: 1 })} semanas de este mes.`
-              : 'El pago semanal se calcula sobre el valor del ciclo.'}
+          <p className="mt-2 flex justify-between gap-2 border-t border-border pt-2">
+            <span className="text-muted">Entrega</span>
+            <strong>cada {billingWeeks} semana{billingWeeks === 1 ? '' : 's'}</strong>
           </p>
         </div>
 
@@ -842,8 +826,9 @@ export default function CustomSubscriptionWizard({
           {loading ? 'Creando suscripción...' : 'Confirmar suscripción'}
         </button>
         <p className="mt-3 text-xs leading-5 text-muted">
-          El descuento del {discountPercent}% se aplica por ser una suscripción recurrente. El total final
-          puede ajustarse si cambia el costo de envío o el precio de algún producto.
+          El descuento del {discountPercent}% se aplica todos los meses sobre el subtotal de
+          productos. El total es mensual y puede ajustarse si cambia el costo de envío o el precio de
+          algún producto.
         </p>
       </aside>
     </form>

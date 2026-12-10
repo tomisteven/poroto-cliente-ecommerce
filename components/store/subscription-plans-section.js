@@ -47,12 +47,26 @@ function planPrice(plan) {
 }
 
 function frequencyLabel(plan) {
+  if (isMonthlyPlan(plan)) return 'Entrega mensual';
   const frequencies = (plan.frequencies || []).map(Number).filter(Boolean).sort((a, b) => a - b);
   if (!frequencies.length) return 'Frecuencia a elección';
   if (frequencies.length === 1) {
     return `Cada ${frequencies[0]} semana${frequencies[0] === 1 ? '' : 's'}`;
   }
   return `Cada ${frequencies.slice(0, -1).join(', ')} u ${frequencies.at(-1)} semanas`;
+}
+
+function isMonthlyPlan(plan) {
+  const frequencies = (plan.frequencies || []).map(Number).filter(Boolean);
+  return !frequencies.length || (frequencies.length === 1 && frequencies[0] === 4);
+}
+
+function pricePeriodLabel(plan) {
+  return isMonthlyPlan(plan) ? 'por mes' : 'por entrega';
+}
+
+function levelLabel(level) {
+  return { basico: 'Básico', premium: 'Premium', completo: 'Completo' }[level] || '';
 }
 
 function planItems(plan) {
@@ -73,11 +87,18 @@ function SubscriptionPlanCard({ plan, index = 0 }) {
         <span
           className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide ${palette.badge}`}
         >
-          ↻ Suscripción
+          {plan.category?.name || 'Suscripción'}
         </span>
-        {plan.isFeatured ? (
-          <span className="text-[10px] font-extrabold uppercase tracking-wide">Más elegido</span>
-        ) : null}
+        <div className="flex items-center gap-2">
+          {plan.level ? (
+            <span className="text-[10px] font-extrabold uppercase tracking-wide">
+              {levelLabel(plan.level)}
+            </span>
+          ) : null}
+          {plan.isFeatured ? (
+            <span className="text-[10px] font-extrabold uppercase tracking-wide">Más elegido</span>
+          ) : null}
+        </div>
       </div>
 
       <div className="flex flex-1 flex-col p-4">
@@ -107,7 +128,7 @@ function SubscriptionPlanCard({ plan, index = 0 }) {
           <p className="text-xl font-black text-brand-ink">{planPrice(plan)}</p>
           <p className="text-[11px] text-brand-ink/55">
             {Number(plan.price) > 0 || plan.priceVariants?.length
-              ? 'por ciclo de entrega'
+              ? pricePeriodLabel(plan)
               : 'Te cotizamos según los productos'}
           </p>
         </div>
@@ -218,11 +239,11 @@ export default function SubscriptionPlansSection({ section, plans = [], settings
         >
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-sun">
-              {Number(customPlan.discountPercent) || 25}% OFF recurrente
+              {Number(customPlan.discountPercent) || 25}% OFF todos los meses
             </p>
             <h3 className="mt-1 text-lg font-black">{customPlan.name}</h3>
             <p className="mt-1 text-sm leading-6 text-white/75">
-              Elegí vos los productos, las cantidades y la frecuencia.
+              Elegí los productos, las cantidades y el ritmo de entrega. El total es mensual.
             </p>
           </div>
           <span className="shrink-0 self-start rounded-full bg-brand-sun px-4 py-2 text-xs font-extrabold text-brand-ink transition group-hover:gap-3 sm:self-auto">

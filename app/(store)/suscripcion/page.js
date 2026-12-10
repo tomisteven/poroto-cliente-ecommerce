@@ -6,9 +6,9 @@ import { getPublicSettings } from '@/lib/settings';
 import { getStoreSubscriptions } from '@/lib/storefront';
 
 export const metadata = {
-  title: 'Suscripciones de alimento y arena para gatos a domicilio',
+  title: 'Suscripciones mensuales de piedras y alimento para mascotas',
   description:
-    'Club de reposición para perros y gatos: alimento balanceado a domicilio, piedras sanitarias y snacks cada 1, 2, 4, 6 u 8 semanas. Pausá, saltá o cancelá cuando quieras.',
+    'Planes mensuales de piedras sanitarias, piedras + comida y completo + accesorios. Armá tu caja a tu medida con 25% OFF. Pausá, saltá o cancelá cuando quieras.',
   keywords: [
     'arena para gatos a domicilio',
     'alimento balanceado a domicilio',
@@ -20,9 +20,9 @@ export const metadata = {
     canonical: '/suscripcion',
   },
   openGraph: {
-    title: 'Suscripciones de alimento y arena para gatos a domicilio',
+    title: 'Suscripciones mensuales de piedras y alimento para mascotas',
     description:
-      'Recibí alimento, piedras sanitarias y snacks en la puerta de tu casa, con la frecuencia que elijas.',
+      'Piedras sanitarias, piedras + comida o una caja a tu medida con 25% OFF. Precio mensual y entrega coordinada.',
     url: '/suscripcion',
     type: 'website',
   },
@@ -34,27 +34,32 @@ const FAQS = [
   {
     question: '¿Qué incluye una suscripción?',
     answer:
-      'Cada plan combina alimento, piedras sanitarias y snacks o juguetes. Podés elegir el plan que mejor se adapte a tu mascota y ajustar los productos con nosotros antes de la primera entrega.',
+      'Podés elegir entre piedras sanitarias, piedras + comida o completo + accesorios. La caja a tu medida te permite armar tu propia combinación de productos, cantidades y frecuencia.',
   },
   {
     question: '¿Cada cuánto recibo mi reposición?',
     answer:
-      'Las frecuencias disponibles son cada 1, 2, 4, 6 u 8 semanas. Si tu mascota consume más o menos de lo previsto, podés cambiarla hasta 48 horas antes del armado.',
+      'La entrega es mensual, cada 4 semanas. Elegís lunes o viernes y coordinamos la primera entrega. Si necesitás otro ritmo, lo charlamos por WhatsApp.',
   },
   {
     question: '¿Cómo se cobra la suscripción?',
     answer:
-      'El cobro es anticipado, entre 3 y 5 días antes del armado de cada ciclo. El precio se calcula con la lista vigente ese día y te avisamos si cambia más de lo previsto.',
+      'El cobro es mensual y anticipado, entre 3 y 5 días antes del armado de cada entrega. El precio se calcula con la lista vigente ese día y te avisamos si cambia más de lo previsto.',
   },
   {
     question: '¿Puedo pausar, saltear o cancelar?',
     answer:
-      'Sí. Podés pausar, saltear un envío, cambiar la frecuencia o cancelar sin penalidad hasta 48 horas antes del armado. La baja también es simple y visible desde tu cuenta.',
+      'Sí. Podés pausar, saltear una entrega, cambiar el día o cancelar sin penalidad hasta 48 horas antes del armado. La baja también es simple y visible desde tu cuenta.',
+  },
+  {
+    question: '¿Cómo se aplica el 25% OFF?',
+    answer:
+      'El 25% de descuento se aplica todos los meses sobre el subtotal de productos de la suscripción a tu medida. Los planes fijos ya tienen su precio mensual final y no acumulan otro descuento.',
   },
   {
     question: '¿El envío tiene costo?',
     answer:
-      'El envío es gratis dentro del radio configurado por el petshop. Si estás más lejos, cotizamos el costo según la distancia antes de confirmar cada entrega.',
+      'El envío tiene un costo de referencia de $1.500 y es gratis desde $30.000 después del descuento. Algunos planes ya incluyen el envío sin cargo.',
   },
   {
     question: '¿El plan Fundadores sigue disponible?',
@@ -67,8 +72,6 @@ const FAQS = [
       'No. Es un servicio de cuidado y nutrición: te ayudamos a reponer los productos que ya usa tu mascota, pero no realizamos diagnósticos ni indicaciones clínicas.',
   },
 ];
-
-const DEFAULT_FREQUENCIES = [1, 2, 4, 6, 8];
 
 const PLAN_PALETTES = [
   {
@@ -98,6 +101,70 @@ const PLAN_PALETTES = [
   },
 ];
 
+const CATEGORY_THEMES = {
+  piedras: {
+    icon: SparklesIcon,
+    paletteIndex: 1,
+    kicker: 'Solo arenas',
+    description:
+      'Piedras y maderitas sanitarias para mantener el arenero siempre limpio, sin comida.',
+    tone: 'border-brand-teal/15 bg-brand-mint/55',
+    iconTone: 'bg-brand-teal text-white',
+    chip: 'bg-white/85 text-brand-teal',
+  },
+  'piedras-comida': {
+    icon: BagIcon,
+    paletteIndex: 0,
+    kicker: 'Comida + arenas',
+    description:
+      'El alimento de tu gato y la reposición del arenero en un mismo plan mensual.',
+    tone: 'border-brand-orange/20 bg-brand-sun/45',
+    iconTone: 'bg-brand-orange text-white',
+    chip: 'bg-white/85 text-brand-orange',
+  },
+  'completo-accesorios': {
+    icon: HomeIcon,
+    paletteIndex: 2,
+    kicker: 'El plan más completo',
+    description:
+      'Comida, piedras, accesorios y litera para que no tengas que pensar en nada.',
+    tone: 'border-brand-purple/15 bg-brand-lilac/55',
+    iconTone: 'bg-brand-purple text-white',
+    chip: 'bg-white/85 text-brand-purple',
+  },
+  otros: {
+    icon: PawIcon,
+    paletteIndex: 4,
+    kicker: 'Otros planes',
+    description: 'Opciones adicionales del club de reposición.',
+    tone: 'border-brand-ink/10 bg-brand-cream',
+    iconTone: 'bg-brand-ink text-white',
+    chip: 'bg-white/85 text-brand-ink',
+  },
+};
+
+function categoryTheme(category) {
+  return CATEGORY_THEMES[category?.slug] || CATEGORY_THEMES.otros;
+}
+
+function planIsMonthly(plan) {
+  const frequencies = (plan.frequencies || []).map(Number).filter(Boolean);
+  return !frequencies.length || (frequencies.length === 1 && frequencies[0] === 4);
+}
+
+function pricePeriodLabel(plan) {
+  return planIsMonthly(plan) ? 'por mes' : 'por entrega';
+}
+
+function planStartingPrice(plan) {
+  const fixed = Number(plan.price) || 0;
+  if (fixed > 0) return fixed;
+  const variantPrices = (plan.priceVariants || [])
+    .map((variant) => Number(variant.price) || 0)
+    .filter((value) => value > 0);
+  return variantPrices.length ? Math.min(...variantPrices) : 0;
+}
+
 function whatsappLink(whatsapp, message) {
   if (!whatsapp?.enabled || !whatsapp?.number) return null;
   const number = String(whatsapp.number).replace(/\D/g, '');
@@ -117,6 +184,7 @@ function priceLabel(plan) {
 }
 
 function frequencyLabel(plan) {
+  if (planIsMonthly(plan)) return 'Entrega mensual';
   const frequencies = (plan.frequencies || []).map(Number).filter(Boolean).sort((a, b) => a - b);
   if (!frequencies.length) return 'Frecuencia a elección';
   if (frequencies.length === 1) {
@@ -334,8 +402,10 @@ function RefreshIcon({ className = 'h-5 w-5' }) {
 }
 
 function PlanIcon({ plan, className = 'h-5 w-5' }) {
-  const slug = String(plan.slug || '');
+  const slug = String(plan.category?.slug || plan.slug || '');
+  if (slug.includes('piedras-comida')) return <BagIcon className={className} />;
   if (slug.includes('piedras')) return <SparklesIcon className={className} />;
+  if (slug.includes('completo')) return <HomeIcon className={className} />;
   if (plan.type === 'multi_mascota') return <HomeIcon className={className} />;
   if (plan.type === 'completo_gato' || plan.type === 'completo_perro') {
     return <PawIcon className={className} />;
@@ -358,10 +428,9 @@ function PawPattern() {
 }
 
 function HeroVisual({ settings = {}, comingSoon = false }) {
-  const frequencies = (settings.frequencies?.length ? settings.frequencies : DEFAULT_FREQUENCIES)
-    .map(Number)
-    .filter(Boolean);
-  const activeFrequency = frequencies.includes(4) ? 4 : frequencies[0] || 4;
+  const deliveryDays = (
+    settings.deliveryDays?.length ? settings.deliveryDays : ['Lunes', 'Viernes']
+  ).filter(Boolean);
   const freeRadius = Number(settings.freeShippingRadiusKm) || 0;
 
   return (
@@ -381,7 +450,7 @@ function HeroVisual({ settings = {}, comingSoon = false }) {
             Tu caja de reposición
           </p>
           <span className="rounded-full bg-brand-cream px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-brand-ink/55">
-            {comingSoon ? settings.comingSoonBadge || 'Próximamente' : 'A tu medida'}
+            {comingSoon ? settings.comingSoonBadge || 'Próximamente' : 'Precio mensual'}
           </span>
         </div>
 
@@ -401,7 +470,7 @@ function HeroVisual({ settings = {}, comingSoon = false }) {
             },
             {
               title: 'Snacks y juguetes',
-              text: 'Un extra para variar cada ciclo.',
+              text: 'Un extra para variar cada mes.',
               icon: <PawIcon className="h-4 w-4" />,
               tone: 'bg-brand-lilac text-brand-purple',
             },
@@ -424,26 +493,22 @@ function HeroVisual({ settings = {}, comingSoon = false }) {
         <div className="mt-3 rounded-2xl bg-brand-cream/55 p-3">
           <div className="flex items-center justify-between gap-2">
             <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/45">
-              Frecuencia
+              Entrega mensual
             </p>
-            <p className="text-[10px] font-bold text-brand-ink/40">Elegís vos</p>
+            <p className="text-[10px] font-bold text-brand-ink/40">Elegís el día</p>
           </div>
           <div className="mt-2 flex gap-1.5">
-            {frequencies.map((frequency) => (
+            {deliveryDays.map((day) => (
               <span
-                key={frequency}
-                className={`flex-1 rounded-full py-1.5 text-center text-xs font-extrabold ${
-                  frequency === activeFrequency
-                    ? 'bg-brand-ink text-white'
-                    : 'bg-white text-brand-ink/45'
-                }`}
+                key={day}
+                className="flex-1 rounded-full bg-white py-1.5 text-center text-xs font-extrabold text-brand-ink/60"
               >
-                {frequency}
+                {day}
               </span>
             ))}
           </div>
           <p className="mt-1.5 text-center text-[9px] font-bold uppercase tracking-[0.16em] text-brand-ink/35">
-            semanas
+            una entrega por mes
           </p>
         </div>
 
@@ -466,8 +531,8 @@ function HeroVisual({ settings = {}, comingSoon = false }) {
   );
 }
 
-function PlanCard({ plan, index, comingSoon, site }) {
-  const palette = PLAN_PALETTES[index % PLAN_PALETTES.length];
+function PlanCard({ plan, index, comingSoon, site, tone }) {
+  const palette = tone || PLAN_PALETTES[index % PLAN_PALETTES.length];
   const items = planItems(plan);
   const discount = Number(plan.discountPercent) || 0;
   const planWhatsapp = whatsappLink(
@@ -488,6 +553,11 @@ function PlanCard({ plan, index, comingSoon, site }) {
           <PlanIcon plan={plan} className="h-5 w-5" />
         </span>
         <div className="flex max-w-[70%] flex-wrap justify-end gap-1.5">
+          {plan.level ? (
+            <span className={`rounded-full px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wide ${palette.icon}`}>
+              {levelLabel(plan.level)}
+            </span>
+          ) : null}
           {plan.isFeatured ? (
             <span className="rounded-full bg-brand-ink px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wide text-white">
               Recomendado
@@ -507,12 +577,10 @@ function PlanCard({ plan, index, comingSoon, site }) {
       </div>
 
       <div className="flex flex-1 flex-col p-5 pt-4">
-        {plan.category?.name || plan.level ? (
-          <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-[0.12em] text-brand-ink/35">
-            {plan.category?.name ? <span>{plan.category.name}</span> : null}
-            {plan.category?.name && plan.level ? <span>·</span> : null}
-            {plan.level ? <span>{levelLabel(plan.level)}</span> : null}
-          </div>
+        {plan.category?.name ? (
+          <p className="mb-2 text-[9px] font-extrabold uppercase tracking-[0.12em] text-brand-ink/35">
+            {plan.category.name}
+          </p>
         ) : null}
         <h3 className="text-xl font-black leading-6 text-brand-ink">{plan.name}</h3>
         <p className="mt-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/40">
@@ -526,7 +594,7 @@ function PlanCard({ plan, index, comingSoon, site }) {
           <p className="text-2xl font-black leading-none text-brand-ink">{priceLabel(plan)}</p>
           <p className="mt-1 text-[11px] leading-4 text-brand-ink/50">
             {Number(plan.price) > 0 || plan.priceVariants?.length
-              ? 'por ciclo de entrega'
+              ? pricePeriodLabel(plan)
               : 'Te cotizamos según los productos que elijas'}
           </p>
         </div>
@@ -589,26 +657,40 @@ function CustomPlanBanner({ plan }) {
   return (
     <Link
       href="/suscripcion/personalizada"
-      className="group mt-5 flex flex-col gap-4 overflow-hidden rounded-[1.8rem] border border-brand-purple/15 bg-brand-lilac/65 p-5 transition hover:-translate-y-0.5 hover:shadow-soft sm:flex-row sm:items-center sm:justify-between sm:p-6"
+      className="group relative mt-8 block overflow-hidden rounded-[2rem] bg-brand-ink p-6 text-white shadow-lift transition hover:-translate-y-0.5 sm:p-8"
     >
-      <div className="flex items-start gap-4">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-purple text-white">
-          <SparklesIcon className="h-5 w-5" />
-        </span>
-        <div>
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-purple">
-            {discount}% OFF recurrente · 100% a tu medida
-          </p>
-          <h3 className="mt-1 text-xl font-black text-brand-ink">{plan.name}</h3>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-brand-ink/60">
-            {plan.description}
+      <div
+        className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-brand-purple/40 blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-brand-teal/25 blur-3xl"
+        aria-hidden="true"
+      />
+      <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+        <div className="max-w-2xl">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-brand-sun px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-brand-ink">
+              {discount}% OFF
+            </span>
+            <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white/70">
+              En cada entrega mensual
+            </span>
+          </div>
+          <h3 className="mt-3 text-2xl font-black leading-tight text-white sm:text-3xl">
+            Armá tu caja a tu medida
+          </h3>
+          <p className="mt-2 text-sm leading-6 text-white/65">
+            Elegís productos, cantidades y ritmo de entrega. El descuento del {discount}% se aplica
+            todos
+            los meses sobre el subtotal.
           </p>
         </div>
+        <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-brand-sun px-5 py-3 text-sm font-extrabold text-brand-ink transition group-hover:bg-white md:self-auto">
+          Armar mi caja
+          <ArrowUpRightIcon className="h-4 w-4" />
+        </span>
       </div>
-      <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-white px-4 py-2.5 text-xs font-extrabold text-brand-purple shadow-sm transition group-hover:bg-brand-purple group-hover:text-white sm:self-auto">
-        Ver la propuesta
-        <ArrowUpRightIcon className="h-3.5 w-3.5" />
-      </span>
     </Link>
   );
 }
@@ -624,6 +706,30 @@ export default async function SubscriptionsPage() {
   const plans = (subscriptionsData?.plans || []).filter((plan) => plan.isActive !== false);
   const customPlan = plans.find((plan) => plan.isCustom);
   const standardPlans = plans.filter((plan) => !plan.isCustom);
+  const groupsByCategory = new Map();
+  for (const plan of standardPlans) {
+    const key = plan.category?.slug || 'otros';
+    if (!groupsByCategory.has(key)) {
+      groupsByCategory.set(key, {
+        key,
+        name: plan.category?.name || 'Otros planes',
+        description: plan.category?.description || '',
+        order: Number(plan.category?.order) || 999,
+        plans: [],
+      });
+    }
+    groupsByCategory.get(key).plans.push(plan);
+  }
+  const categoryGroups = [...groupsByCategory.values()]
+    .map((group) => {
+      const prices = group.plans.map(planStartingPrice).filter((price) => price > 0);
+      return {
+        ...group,
+        theme: categoryTheme({ slug: group.key }),
+        from: prices.length ? Math.min(...prices) : 0,
+      };
+    })
+    .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
   const settings = subscriptionsData?.settings || {};
   const faqJsonLd = buildFaqJsonLd([{ category: 'Suscripciones', items: FAQS }]);
   const generalWhatsapp = whatsappLink(
@@ -637,10 +743,6 @@ export default async function SubscriptionsPage() {
   const foundersRemaining = Number(settings.foundersRemaining) || 0;
   const showFounders = Boolean(settings.foundersEnabled);
   const comingSoon = Boolean(settings.comingSoon);
-  const frequencies = (settings.frequencies?.length ? settings.frequencies : DEFAULT_FREQUENCIES)
-    .map(Number)
-    .filter(Boolean);
-  const activeFrequency = frequencies.includes(4) ? 4 : frequencies[0] || 4;
   const freeRadius = Number(settings.freeShippingRadiusKm) || 0;
   const cutoffHours = Number(settings.cutoffHours) || 0;
   const foundersWhatsapp = whatsappLink(
@@ -683,8 +785,8 @@ export default async function SubscriptionsPage() {
               </h1>
 
               <p className="mt-5 max-w-xl text-base leading-7 text-brand-ink/65 sm:text-lg">
-                Suscripción de alimento balanceado, piedras sanitarias y snacks para perros y gatos.
-                Elegís el plan y la frecuencia; nosotros coordinamos la entrega.
+                Elegí entre piedras sanitarias, piedras + comida o una caja 100% a tu medida.
+                Precio mensual, entrega coordinada y 25% OFF en la suscripción personalizada.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -742,10 +844,14 @@ export default async function SubscriptionsPage() {
                 </span>
                 <span className="inline-flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" aria-hidden="true" />
-                  Pausá o saltá cuando quieras
+                  Precio mensual
                 </span>
                 <span className="inline-flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-brand-purple" aria-hidden="true" />
+                  25% OFF a tu medida
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand-teal" aria-hidden="true" />
                   Envío coordinado
                 </span>
               </div>
@@ -804,15 +910,23 @@ export default async function SubscriptionsPage() {
       <section id="planes" className="container-page scroll-mt-24 py-12 md:py-16">
         <header className="max-w-3xl">
           <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
-            {comingSoon ? 'Vista previa de planes' : 'Nuestros planes'}
+            {comingSoon ? 'Vista previa de planes' : 'Planes mensuales'}
           </p>
           <h2 className="mt-2 text-3xl font-black tracking-[-0.02em] text-brand-ink md:text-4xl">
-            Elegí cómo querés reponer
+            Elegí tu categoría y tu nivel
           </h2>
           <p className="mt-3 text-sm leading-6 text-brand-ink/55">
-            Todos los planes incluyen entrega coordinada y la posibilidad de pausar, saltear o
-            cancelar antes del cierre de cada ciclo.
+            Piedras sanitarias, piedras + comida o completo + accesorios. Todos los planes tienen
+            precio mensual, entrega coordinada y sin permanencia.
           </p>
+          <div className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-full border border-brand-purple/15 bg-white/80 px-3 py-2 shadow-sm">
+            <span className="rounded-full bg-brand-purple px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white">
+              25% OFF
+            </span>
+            <span className="text-[11px] font-bold text-brand-ink/65">
+              en la suscripción a tu medida, todos los meses
+            </span>
+          </div>
         </header>
 
         {comingSoon ? (
@@ -863,16 +977,59 @@ export default async function SubscriptionsPage() {
           </div>
         ) : (
           <>
-            <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {standardPlans.map((plan, index) => (
-                <PlanCard
-                  key={plan.id || plan.slug}
-                  plan={plan}
-                  index={index}
-                  comingSoon={comingSoon}
-                  site={site}
-                />
-              ))}
+            <div className="mt-10 space-y-12">
+              {categoryGroups.map((group) => {
+                const CategoryIcon = group.theme.icon;
+                return (
+                  <section key={group.key} aria-labelledby={`category-${group.key}`}>
+                    <div className={`rounded-[1.8rem] border p-5 sm:p-6 ${group.theme.tone}`}>
+                      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex items-start gap-4">
+                          <span
+                            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${group.theme.iconTone}`}
+                          >
+                            <CategoryIcon className="h-5 w-5" />
+                          </span>
+                          <div>
+                            <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-ink/45">
+                              {group.theme.kicker}
+                            </p>
+                            <h3
+                              id={`category-${group.key}`}
+                              className="mt-1 text-2xl font-black tracking-[-0.01em] text-brand-ink"
+                            >
+                              {group.name}
+                            </h3>
+                            <p className="mt-1 max-w-2xl text-sm leading-6 text-brand-ink/60">
+                              {group.description || group.theme.description}
+                            </p>
+                          </div>
+                        </div>
+                        {group.from > 0 ? (
+                          <span
+                            className={`inline-flex shrink-0 items-center gap-2 self-start rounded-full px-4 py-2 text-xs font-extrabold shadow-sm sm:self-auto ${group.theme.chip}`}
+                          >
+                            Desde {formatCurrency(group.from)} / mes
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                      {group.plans.map((plan) => (
+                        <PlanCard
+                          key={plan.id || plan.slug}
+                          plan={plan}
+                          index={0}
+                          tone={PLAN_PALETTES[group.theme.paletteIndex]}
+                          comingSoon={comingSoon}
+                          site={site}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
             </div>
             {customPlan ? <CustomPlanBanner plan={customPlan} /> : null}
           </>
@@ -897,8 +1054,8 @@ export default async function SubscriptionsPage() {
             {[
               {
                 step: '1',
-                title: 'Elegí tu plan',
-                text: 'Esencial, Completo Gato, Completo Perro o Multi-mascota.',
+                title: 'Elegí tu categoría',
+                text: 'Piedras sanitarias, Piedras + comida o Completo + accesorios. También podés armar tu caja a medida.',
                 tone: 'bg-brand-sun text-brand-ink',
                 icon: <BagIcon className="h-5 w-5" />,
               },
@@ -919,7 +1076,7 @@ export default async function SubscriptionsPage() {
               {
                 step: '4',
                 title: 'Recibí y ajustá',
-                text: 'Pausá, saltá o cambiá la frecuencia cuando lo necesites.',
+                text: 'Pausá, saltá o cambiá el día de entrega cuando lo necesites.',
                 tone: 'bg-brand-rose text-brand-coral',
                 icon: <RefreshIcon className="h-5 w-5" />,
               },
@@ -957,31 +1114,25 @@ export default async function SubscriptionsPage() {
             />
             <div className="relative">
               <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-sun">
-                Elegí tu ritmo
+                Entrega mensual
               </p>
               <h2 className="mt-2 max-w-md text-2xl font-black leading-tight md:text-3xl">
-                Vos decidís cada cuánto recibirlo
+                Una entrega por mes, el día que elijas
               </h2>
               <p className="mt-3 max-w-md text-sm leading-6 text-white/60">
-                No todos los hogares consumen al mismo ritmo. Elegí la frecuencia que mejor se adapte
-                a tu mascota y cambiala cuando quieras.
+                La suscripción es mensual. Elegís lunes o viernes y coordinamos la entrega en tu
+                domicilio. El precio que ves es el total del mes.
               </p>
 
-              <div className="mt-6 grid grid-cols-5 gap-1.5">
-                {frequencies.map((frequency) => (
-                  <div
-                    key={frequency}
-                    className={`rounded-2xl px-1 py-3 text-center ${
-                      frequency === activeFrequency ? 'bg-brand-sun text-brand-ink' : 'bg-white/10'
-                    }`}
-                  >
-                    <p className="text-2xl font-black leading-none">{frequency}</p>
-                    <p
-                      className={`mt-1 text-[9px] font-bold uppercase tracking-wide ${
-                        frequency === activeFrequency ? 'text-brand-ink/60' : 'text-white/45'
-                      }`}
-                    >
-                      semana{frequency === 1 ? '' : 's'}
+              <div className="mt-6 grid grid-cols-2 gap-2">
+                {(settings.deliveryDays?.length
+                  ? settings.deliveryDays
+                  : ['Lunes', 'Viernes']
+                ).map((day) => (
+                  <div key={day} className="rounded-2xl bg-white/10 px-3 py-4 text-center">
+                    <p className="text-lg font-black leading-none">{day}</p>
+                    <p className="mt-1.5 text-[9px] font-bold uppercase tracking-wide text-white/45">
+                      Día de entrega
                     </p>
                   </div>
                 ))}
@@ -990,7 +1141,7 @@ export default async function SubscriptionsPage() {
               <div className="mt-5 flex items-start gap-2 rounded-2xl border border-white/10 bg-white/5 p-3 text-xs leading-5 text-white/60">
                 <RefreshIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-sun" />
                 <span>
-                  Podés pausar, saltear o cambiar la frecuencia hasta{' '}
+                  Podés pausar, saltear o cambiar el día hasta{' '}
                   {cutoffHours > 0 ? `${cutoffHours} horas` : '48 horas'} antes del armado.
                 </span>
               </div>

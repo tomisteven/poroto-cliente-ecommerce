@@ -445,7 +445,7 @@ export default function SubscriptionPlanForm({
             <Field
               label="Precio de la suscripción"
               htmlFor="plan-price"
-              hint="Precio final por ciclo. Si es 0, se usa la variante elegida o se calcula desde los productos."
+              hint="Precio final mensual. Si es 0, se usa la variante elegida o se calcula desde los productos."
             >
               <input
                 id="plan-price"
@@ -469,7 +469,7 @@ export default function SubscriptionPlanForm({
                 onChange={(event) => setField('discountPercent', event.target.value)}
               />
             </Field>
-            <Field label="Costo estimado del ciclo" htmlFor="plan-cost-estimate" hint="Se usa si los productos todavía no tienen costo cargado.">
+            <Field label="Costo estimado mensual" htmlFor="plan-cost-estimate" hint="Se usa si los productos todavía no tienen costo cargado.">
               <input
                 id="plan-cost-estimate"
                 type="number"
