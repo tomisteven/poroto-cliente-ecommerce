@@ -39,6 +39,47 @@ function normalizeWhatsApp(value) {
   return digits;
 }
 
+function QuantityControl({ item, onChange, onRemove }) {
+  const isKg = item.mode === 'kilo';
+  return (
+    <div className="rounded-2xl border border-primary/25 bg-primary/5 p-2">
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => onChange(-1)}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-xl font-black text-text shadow-sm transition hover:bg-surface"
+          aria-label={isKg ? 'Restar kilos' : 'Restar una unidad'}
+        >
+          −
+        </button>
+        <div className="min-w-0 text-center">
+          <p className="text-sm font-extrabold text-text">
+            {isKg
+              ? `${formatNumber(item.kg, { maximumFractionDigits: 2 })} kg`
+              : `${item.quantity} u.`}
+          </p>
+          <p className="text-[10px] font-bold uppercase tracking-wide text-muted">En tu caja</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => onChange(1)}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-xl font-black text-text shadow-sm transition hover:bg-surface"
+          aria-label={isKg ? 'Sumar kilos' : 'Sumar una unidad'}
+        >
+          +
+        </button>
+      </div>
+      <button
+        type="button"
+        onClick={onRemove}
+        className="mt-1.5 w-full text-center text-[11px] font-semibold text-muted transition hover:text-error"
+      >
+        Quitar
+      </button>
+    </div>
+  );
+}
+
 export default function CustomSubscriptionWizard({
   plan,
   catalog = [],
@@ -47,7 +88,7 @@ export default function CustomSubscriptionWizard({
 }) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
-  const [visibleCount, setVisibleCount] = useState(24);
+  const [visibleCount, setVisibleCount] = useState(12);
   const [selected, setSelected] = useState([]);
   const [frequencyWeeks, setFrequencyWeeks] = useState(
     plan?.frequencies?.includes(4) ? 4 : plan?.frequencies?.[0] || 4
@@ -111,7 +152,7 @@ export default function CustomSubscriptionWizard({
   const monthlySavings = Math.max(regularMonthlyAmount - monthlyAmount, 0);
 
   useEffect(() => {
-    setVisibleCount(24);
+    setVisibleCount(12);
   }, [search, category]);
 
   const addProduct = (product, requestedMode) => {
@@ -157,9 +198,24 @@ export default function CustomSubscriptionWizard({
     });
   };
 
-  const updateSelected = (key, field, value) => {
+  const changeSelectedQuantity = (key, delta) => {
     setSelected((current) =>
-      current.map((item) => (item.key === key ? { ...item, [field]: value } : item))
+      current
+        .map((item) => {
+          if (item.key !== key) return item;
+          if (item.mode === 'kilo') {
+            const step = Number(item.bulkStepKg) || 0.5;
+            const nextKg = Math.round(((Number(item.kg) || 0) + delta * step) * 1000) / 1000;
+            return { ...item, kg: Math.max(nextKg, 0) };
+          }
+          return {
+            ...item,
+            quantity: Math.max((Number(item.quantity) || 0) + delta, 0),
+          };
+        })
+        .filter((item) =>
+          item.mode === 'kilo' ? Number(item.kg) > 0 : Number(item.quantity) > 0
+        )
     );
   };
 
@@ -301,30 +357,30 @@ export default function CustomSubscriptionWizard({
   return (
     <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[1fr_380px]">
       <div className="space-y-5">
-        <section className="surface-card p-5">
+        <section className="surface-card p-6 sm:p-7">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-primary">Paso 1</p>
-              <h2 className="mt-1 text-xl font-extrabold">Elegí tus productos</h2>
-              <p className="mt-1 text-sm text-muted">
+              <p className="text-xs font-bold uppercase tracking-wide text-primary">Paso 1 de 3</p>
+              <h2 className="mt-1 text-2xl font-extrabold sm:text-3xl">Elegí tus productos</h2>
+              <p className="mt-1 max-w-2xl text-sm leading-6 text-muted sm:text-base">
                 Sumá lo que consumís siempre. Podés combinar alimentos, piedras y accesorios.
               </p>
             </div>
-            <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-              {discountPercent}% OFF recurrente
+            <span className="rounded-full bg-primary px-3 py-1.5 text-xs font-extrabold text-primary-contrast">
+              {discountPercent}% OFF todos los meses
             </span>
           </div>
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_220px]">
+          <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_240px]">
             <input
-              className="field-input"
+              className="field-input h-12 text-base"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Buscar alimento, piedras, juguetes..."
               aria-label="Buscar productos"
             />
             <select
-              className="field-input"
+              className="field-input h-12 text-base"
               value={category}
               onChange={(event) => setCategory(event.target.value)}
               aria-label="Filtrar por categoría"
@@ -337,102 +393,160 @@ export default function CustomSubscriptionWizard({
           </div>
 
           {!filteredProducts.length ? (
-            <p className="mt-5 rounded-base bg-surface p-5 text-sm text-muted">
-              No encontramos productos con esa búsqueda.
-            </p>
+            <div className="mt-5 rounded-2xl border border-border bg-surface p-6 text-sm text-muted">
+              No encontramos productos con esa búsqueda. Probá con otra palabra o cambiá la
+              categoría.
+            </div>
           ) : (
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {visibleProducts.map((product) => {
-                const unitSelected = selected.find(
-                  (item) => item.key === `${product.id}:unit`
-                );
-                const kgSelected = selected.find(
-                  (item) => item.key === `${product.id}:kilo`
-                );
-                const canSellUnit = product.type === 'unit' && Number(product.stock) > 0;
-                const canSellKg =
-                  product.saleByKg &&
-                  Number(product.pricePerKg) > 0 &&
-                  Number(product.stockKg) > 0;
-                const isBulk = product.type === 'bulk';
+            <div className="mt-5 overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface px-4 py-3 sm:px-5">
+                <p className="text-xs font-bold uppercase tracking-wide text-muted">
+                  Mostrando {visibleProducts.length} de {filteredProducts.length} productos
+                </p>
+                <p className="text-xs leading-5 text-muted">
+                  Tocá <strong className="text-text">Agregar</strong> y ajustá la cantidad con + y −.
+                </p>
+              </div>
 
-                return (
-                  <article key={product.id} className="flex gap-3 rounded-base border border-border p-3">
-                    {product.image?.url ? (
-                      <img
-                        src={product.image.url}
-                        alt={product.image.alt || product.name}
-                        className="h-16 w-16 shrink-0 rounded-base border border-border object-cover"
-                      />
-                    ) : (
-                      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-base bg-surface text-2xl">🐾</span>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <p className="line-clamp-2 text-sm font-bold leading-5">{product.name}</p>
-                      <p className="mt-0.5 text-xs text-muted">
-                        {isBulk
-                          ? `${formatCurrency(product.price)} / kg · mín. ${formatNumber(product.bulkMinKg, { maximumFractionDigits: 3 })} kg`
-                          : `${formatCurrency(product.price)} por unidad${
-                              product.saleByKg && product.pricePerKg
-                                ? ` · ${formatCurrency(product.pricePerKg)} / kg`
-                                : ''
+              <div className="divide-y divide-border">
+                {visibleProducts.map((product) => {
+                  const unitItem = selected.find(
+                    (item) => item.key === `${product.id}:unit`
+                  );
+                  const kgItem = selected.find(
+                    (item) => item.key === `${product.id}:kilo`
+                  );
+                  const canSellUnit = product.type === 'unit' && Number(product.stock) > 0;
+                  const canSellKg =
+                    product.saleByKg &&
+                    Number(product.pricePerKg) > 0 &&
+                    Number(product.stockKg) > 0;
+                  const isBulk = product.type === 'bulk';
+                  const priceLine = isBulk
+                    ? `${formatCurrency(product.pricePerKg || product.price)} / kg · mínimo ${formatNumber(
+                        product.bulkMinKg || 0.5,
+                        { maximumFractionDigits: 2 }
+                      )} kg`
+                    : `${formatCurrency(product.price)} por unidad${
+                        product.saleByKg && product.pricePerKg
+                          ? ` · ${formatCurrency(product.pricePerKg)} / kg`
+                          : ''
+                      }`;
+                  const stockLine = !product.inStock
+                    ? 'Sin stock'
+                    : isBulk
+                      ? `Disponible: ${formatNumber(product.stock, {
+                          maximumFractionDigits: 2,
+                        })} kg`
+                      : [
+                          Number(product.stock) > 0
+                            ? `${formatNumber(product.stock, {
+                                maximumFractionDigits: 2,
+                              })} unidades`
+                            : null,
+                          product.saleByKg && Number(product.stockKg) > 0
+                            ? `${formatNumber(product.stockKg, {
+                                maximumFractionDigits: 2,
+                              })} kg`
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ');
+
+                  return (
+                    <article
+                      key={product.id}
+                      className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5"
+                    >
+                      <div className="flex min-w-0 flex-1 items-start gap-4">
+                        {product.image?.url ? (
+                          <img
+                            src={product.image.url}
+                            alt={product.image.alt || product.name}
+                            className="h-20 w-20 shrink-0 rounded-2xl border border-border object-cover sm:h-24 sm:w-24"
+                          />
+                        ) : (
+                          <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-surface text-3xl sm:h-24 sm:w-24">
+                            🐾
+                          </span>
+                        )}
+                        <div className="min-w-0">
+                          {product.category?.name ? (
+                            <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-muted">
+                              {product.category.name}
+                            </p>
+                          ) : null}
+                          <h3 className="mt-1 break-words text-base font-black leading-6 text-text sm:text-lg">
+                            {product.name}
+                          </h3>
+                          <p className="mt-1 text-sm leading-6 text-muted">{priceLine}</p>
+                          <p
+                            className={`mt-1 text-xs font-semibold ${
+                              product.inStock ? 'text-success' : 'text-error'
                             }`}
-                      </p>
-                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                        <span className={`text-[11px] font-semibold ${product.inStock ? 'text-success' : 'text-error'}`}>
-                          {!product.inStock
-                            ? 'Sin stock'
-                            : isBulk
-                              ? `Stock: ${formatNumber(product.stock, { maximumFractionDigits: 2 })} kg`
-                              : [
-                                  Number(product.stock) > 0
-                                    ? `${formatNumber(product.stock, { maximumFractionDigits: 2 })} u.`
-                                    : null,
-                                  product.saleByKg && Number(product.stockKg) > 0
-                                    ? `${formatNumber(product.stockKg, { maximumFractionDigits: 2 })} kg`
-                                    : null,
-                                ]
-                                  .filter(Boolean)
-                                  .join(' · ')}
-                        </span>
-                        <div className="flex flex-wrap gap-1">
-                          {isBulk ? (
-                            <button
-                              type="button"
-                              className="btn-outline px-2.5 py-1.5 text-[11px]"
-                              onClick={() => addProduct(product, 'kilo')}
-                              disabled={!canSellKg}
-                            >
-                              {kgSelected ? '+ kg' : 'Agregar kg'}
-                            </button>
-                          ) : (
-                            <>
-                              <button
-                                type="button"
-                                className="btn-outline px-2.5 py-1.5 text-[11px]"
-                                onClick={() => addProduct(product, 'unit')}
-                                disabled={!canSellUnit}
-                              >
-                                {unitSelected ? '+ unidad' : 'Unidad'}
-                              </button>
-                              {product.saleByKg ? (
-                                <button
-                                  type="button"
-                                  className="btn-outline px-2.5 py-1.5 text-[11px]"
-                                  onClick={() => addProduct(product, 'kilo')}
-                                  disabled={!canSellKg}
-                                >
-                                  {kgSelected ? '+ kg' : 'Por kg'}
-                                </button>
-                              ) : null}
-                            </>
-                          )}
+                          >
+                            {stockLine}
+                          </p>
                         </div>
                       </div>
-                    </div>
-                  </article>
-                );
-              })}
+
+                      <div className="flex w-full shrink-0 flex-col gap-2 sm:w-[230px]">
+                        {canSellUnit ? (
+                          unitItem ? (
+                            <QuantityControl
+                              item={unitItem}
+                              onChange={(delta) =>
+                                changeSelectedQuantity(unitItem.key, delta)
+                              }
+                              onRemove={() => removeSelected(unitItem.key)}
+                            />
+                          ) : (
+                            <button
+                              type="button"
+                              className="btn-primary w-full py-3 text-sm"
+                              onClick={() => addProduct(product, 'unit')}
+                            >
+                              Agregar unidad
+                            </button>
+                          )
+                        ) : null}
+
+                        {canSellKg ? (
+                          kgItem ? (
+                            <QuantityControl
+                              item={kgItem}
+                              onChange={(delta) => changeSelectedQuantity(kgItem.key, delta)}
+                              onRemove={() => removeSelected(kgItem.key)}
+                            />
+                          ) : (
+                            <button
+                              type="button"
+                              className={
+                                canSellUnit
+                                  ? 'btn-outline w-full py-2.5 text-xs'
+                                  : 'btn-primary w-full py-3 text-sm'
+                              }
+                              onClick={() => addProduct(product, 'kilo')}
+                            >
+                              Agregar por kg
+                            </button>
+                          )
+                        ) : null}
+
+                        {!canSellUnit && !canSellKg ? (
+                          <button
+                            type="button"
+                            disabled
+                            className="btn-outline w-full cursor-not-allowed py-3 text-sm opacity-60"
+                          >
+                            Sin stock
+                          </button>
+                        ) : null}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
             </div>
           )}
 
@@ -440,10 +554,10 @@ export default function CustomSubscriptionWizard({
             <div className="mt-4 text-center">
               <button
                 type="button"
-                className="btn-outline px-4 py-2 text-xs"
-                onClick={() => setVisibleCount((value) => value + 24)}
+                className="btn-outline px-5 py-3 text-sm"
+                onClick={() => setVisibleCount((value) => value + 12)}
               >
-                Mostrar más productos
+                Ver más productos ({filteredProducts.length - visibleCount} restantes)
               </button>
             </div>
           ) : null}
@@ -710,7 +824,14 @@ export default function CustomSubscriptionWizard({
       </div>
 
       <aside className="surface-card h-fit p-5 lg:sticky lg:top-28">
-        <h2 className="text-lg font-extrabold">Tu suscripción</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-lg font-extrabold">Tu caja</h2>
+          {selected.length ? (
+            <span className="rounded-full bg-surface px-2.5 py-1 text-[10px] font-bold text-muted">
+              {selected.length} producto{selected.length === 1 ? '' : 's'}
+            </span>
+          ) : null}
+        </div>
         <div className="mt-4 space-y-3">
           {!selected.length ? (
             <p className="rounded-base bg-surface p-4 text-sm text-muted">
@@ -718,34 +839,17 @@ export default function CustomSubscriptionWizard({
             </p>
           ) : (
             selected.map((item) => (
-              <div key={item.key} className="border-b border-border pb-3 last:border-0 last:pb-0">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-sm font-bold leading-5">{item.name}</p>
-                  <button
-                    type="button"
-                    className="text-[11px] font-semibold text-error"
-                    onClick={() => removeSelected(item.key)}
-                  >
-                    Quitar
-                  </button>
+              <div key={item.key} className="rounded-2xl border border-border p-3">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 text-sm font-bold leading-5">{item.name}</p>
+                  <strong className="shrink-0 text-sm">{formatCurrency(itemSubtotal(item))}</strong>
                 </div>
-                <div className="mt-2 flex items-center gap-2">
-                  <input
-                    type="number"
-                    min={item.mode === 'kilo' ? 0.1 : 1}
-                    step={item.mode === 'kilo' ? item.bulkStepKg || 0.5 : 1}
-                    className="field-input h-9 w-24 py-1 text-xs"
-                    value={item.mode === 'kilo' ? item.kg : item.quantity}
-                    onChange={(event) =>
-                      updateSelected(
-                        item.key,
-                        item.mode === 'kilo' ? 'kg' : 'quantity',
-                        event.target.value
-                      )
-                    }
+                <div className="mt-2">
+                  <QuantityControl
+                    item={item}
+                    onChange={(delta) => changeSelectedQuantity(item.key, delta)}
+                    onRemove={() => removeSelected(item.key)}
                   />
-                  <span className="text-xs text-muted">{item.mode === 'kilo' ? 'kg' : 'unidad(es)'}</span>
-                  <span className="ml-auto text-sm font-bold">{formatCurrency(itemSubtotal(item))}</span>
                 </div>
               </div>
             ))
@@ -798,18 +902,26 @@ export default function CustomSubscriptionWizard({
               {discountPercent}% OFF
             </span>
           </div>
-          <div className="mt-2 flex justify-between gap-2">
-            <span className="text-muted">Sin suscripción pagarías</span>
-            <strong>{formatCurrency(regularMonthlyAmount)} / mes</strong>
-          </div>
-          <div className="mt-1 flex justify-between gap-2 text-success">
-            <span>Con suscripción</span>
-            <strong>{formatCurrency(monthlyAmount)} / mes</strong>
-          </div>
-          <div className="mt-1 flex justify-between gap-2">
-            <span className="text-muted">Ahorrás</span>
-            <strong className="text-success">{formatCurrency(monthlySavings)} / mes</strong>
-          </div>
+          {selected.length ? (
+            <>
+              <div className="mt-2 flex justify-between gap-2">
+                <span className="text-muted">Sin suscripción pagarías</span>
+                <strong>{formatCurrency(regularMonthlyAmount)} / mes</strong>
+              </div>
+              <div className="mt-1 flex justify-between gap-2 text-success">
+                <span>Con suscripción</span>
+                <strong>{formatCurrency(monthlyAmount)} / mes</strong>
+              </div>
+              <div className="mt-1 flex justify-between gap-2">
+                <span className="text-muted">Ahorrás</span>
+                <strong className="text-success">{formatCurrency(monthlySavings)} / mes</strong>
+              </div>
+            </>
+          ) : (
+            <p className="mt-2 text-muted">
+              Agregá productos para ver el descuento y el ahorro mensual.
+            </p>
+          )}
           <p className="mt-2 flex justify-between gap-2 border-t border-border pt-2">
             <span className="text-muted">Entrega</span>
             <strong>cada {billingWeeks} semana{billingWeeks === 1 ? '' : 's'}</strong>
