@@ -68,6 +68,36 @@ const FAQS = [
   },
 ];
 
+const DEFAULT_FREQUENCIES = [1, 2, 4, 6, 8];
+
+const PLAN_PALETTES = [
+  {
+    icon: 'bg-brand-sun text-brand-ink',
+    price: 'bg-brand-cream',
+    bullet: 'text-brand-orange',
+  },
+  {
+    icon: 'bg-brand-mint text-brand-teal',
+    price: 'bg-brand-mint/60',
+    bullet: 'text-brand-teal',
+  },
+  {
+    icon: 'bg-brand-lilac text-brand-purple',
+    price: 'bg-brand-lilac/60',
+    bullet: 'text-brand-purple',
+  },
+  {
+    icon: 'bg-brand-rose text-brand-coral',
+    price: 'bg-brand-rose/60',
+    bullet: 'text-brand-coral',
+  },
+  {
+    icon: 'bg-brand-cream text-brand-clay',
+    price: 'bg-brand-cream',
+    bullet: 'text-brand-clay',
+  },
+];
+
 function whatsappLink(whatsapp, message) {
   if (!whatsapp?.enabled || !whatsapp?.number) return null;
   const number = String(whatsapp.number).replace(/\D/g, '');
@@ -81,62 +111,508 @@ function priceLabel(plan) {
 function frequencyLabel(plan) {
   const frequencies = (plan.frequencies || []).map(Number).filter(Boolean).sort((a, b) => a - b);
   if (!frequencies.length) return 'Frecuencia a elección';
-  if (frequencies.length === 1) return `Cada ${frequencies[0]} semana${frequencies[0] === 1 ? '' : 's'}`;
+  if (frequencies.length === 1) {
+    return `Cada ${frequencies[0]} semana${frequencies[0] === 1 ? '' : 's'}`;
+  }
   return `Cada ${frequencies.slice(0, -1).join(', ')} u ${frequencies.at(-1)} semanas`;
 }
 
-function ComingSoonPanel({ settings = {}, whatsapp = null }) {
+function planItems(plan) {
+  const included = (plan.includedItems || []).filter(Boolean);
+  if (included.length) return included;
+  return (plan.templateItems || []).map((item) => item.label).filter(Boolean);
+}
+
+function joinList(values, fallback) {
+  const list = (values || []).filter(Boolean);
+  return list.length ? list.join(' · ') : fallback;
+}
+
+function ArrowUpRightIcon({ className = 'h-4 w-4' }) {
   return (
-    <div className="relative overflow-hidden rounded-card border border-primary/25 bg-text p-7 text-white shadow-card md:p-10">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M7 17 17 7" />
+      <path d="M8 7h9v9" />
+    </svg>
+  );
+}
+
+function CheckIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="m5 12 4.5 4.5L19 7" />
+    </svg>
+  );
+}
+
+function BagIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M5.5 8h13l-1 12h-11l-1-12Z" />
+      <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+      <path d="M9 12h6" />
+    </svg>
+  );
+}
+
+function SparklesIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
+      <path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" />
+    </svg>
+  );
+}
+
+function PawIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <circle cx="7" cy="8" r="1.7" />
+      <circle cx="12" cy="6.5" r="1.7" />
+      <circle cx="17" cy="8" r="1.7" />
+      <path d="M12 11c-3.2 0-6 2.5-6 5.2 0 1.6 1.4 2.4 2.9 2 1-.3 2-.9 3.1-.9s2.1.6 3.1.9c1.5.4 2.9-.4 2.9-2C18 13.5 15.2 11 12 11Z" />
+    </svg>
+  );
+}
+
+function HomeIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="m3 11 9-8 9 8" />
+      <path d="M5 10v10h14V10" />
+    </svg>
+  );
+}
+
+function TruckIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M3 7h11v9H3z" />
+      <path d="M14 10h4l3 3v3h-7z" />
+      <circle cx="7" cy="18" r="1.6" />
+      <circle cx="18" cy="18" r="1.6" />
+    </svg>
+  );
+}
+
+function CalendarIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="3" y="5" width="18" height="16" rx="3" />
+      <path d="M8 3v4M16 3v4M3 10h18" />
+    </svg>
+  );
+}
+
+function ClockIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  );
+}
+
+function LocationIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10Z" />
+      <circle cx="12" cy="11" r="2.2" />
+    </svg>
+  );
+}
+
+function RefreshIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M20 11a8 8 0 0 0-14.9-4M4 5v5h5" />
+      <path d="M4 13a8 8 0 0 0 14.9 4M20 19v-5h-5" />
+    </svg>
+  );
+}
+
+function PlanIcon({ plan, className = 'h-5 w-5' }) {
+  const slug = String(plan.slug || '');
+  if (slug.includes('piedras')) return <SparklesIcon className={className} />;
+  if (plan.type === 'multi_mascota') return <HomeIcon className={className} />;
+  if (plan.type === 'completo_gato' || plan.type === 'completo_perro') {
+    return <PawIcon className={className} />;
+  }
+  return <BagIcon className={className} />;
+}
+
+function PawPattern() {
+  return (
+    <div
+      className="pointer-events-none absolute inset-0 opacity-[0.045]"
+      style={{
+        backgroundImage:
+          "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 24 24' fill='%2317212b'%3E%3Ccircle cx='7' cy='8' r='1.7'/%3E%3Ccircle cx='12' cy='6.5' r='1.7'/%3E%3Ccircle cx='17' cy='8' r='1.7'/%3E%3Cpath d='M12 11c-3.2 0-6 2.5-6 5.2 0 1.6 1.4 2.4 2.9 2 1-.3 2-.9 3.1-.9s2.1.6 3.1.9c1.5.4 2.9-.4 2.9-2C18 13.5 15.2 11 12 11Z'/%3E%3C/svg%3E\")",
+        backgroundSize: '96px 96px',
+      }}
+      aria-hidden="true"
+    />
+  );
+}
+
+function HeroVisual({ settings = {}, comingSoon = false }) {
+  const frequencies = (settings.frequencies?.length ? settings.frequencies : DEFAULT_FREQUENCIES)
+    .map(Number)
+    .filter(Boolean);
+  const activeFrequency = frequencies.includes(4) ? 4 : frequencies[0] || 4;
+  const freeRadius = Number(settings.freeShippingRadiusKm) || 0;
+
+  return (
+    <div className="relative mx-auto w-full max-w-[440px]">
       <div
-        className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/20 blur-3xl"
+        className="absolute -inset-3 rotate-2 rounded-[2.9rem] bg-brand-sun/65 sm:-inset-4"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-secondary/20 blur-3xl"
+        className="pointer-events-none absolute -inset-1 -rotate-1 rounded-[2.7rem] border border-brand-teal/25"
         aria-hidden="true"
       />
-      <div className="relative max-w-3xl">
-        <span className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-4 py-1.5 text-xs font-extrabold uppercase tracking-[0.16em] text-primary">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" aria-hidden="true" />
-          {settings.comingSoonBadge || 'Próximamente'}
-        </span>
-        <h2 className="mt-5 text-3xl font-extrabold leading-tight md:text-5xl">
-          {settings.comingSoonTitle || 'Estamos preparando el club de suscripciones'}
-        </h2>
-        <p className="mt-4 max-w-2xl text-sm leading-7 text-white/75 md:text-base">
-          {settings.comingSoonText ||
-            'Muy pronto vas a poder elegir tu plan, armar tu caja y recibir tu reposición en la puerta de tu casa.'}
-        </p>
-        <div className="mt-7 flex flex-wrap gap-2">
-          {whatsapp ? (
-            <a
-              href={whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn bg-primary text-primary-contrast hover:brightness-95"
-            >
-              Quiero que me avisen
-            </a>
-          ) : (
-            <Link href="/contacto" className="btn bg-primary text-primary-contrast hover:brightness-95">
-              Quiero que me avisen
-            </Link>
-          )}
-          <Link
-            href="/productos"
-            className="btn border border-white/25 text-white hover:bg-white/10"
-          >
-            Mientras tanto, ver productos
-          </Link>
+
+      <div className="relative rounded-[2.2rem] border-[6px] border-white bg-white p-4 shadow-lift sm:p-5">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange">
+            Tu caja de reposición
+          </p>
+          <span className="rounded-full bg-brand-cream px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-brand-ink/55">
+            {comingSoon ? settings.comingSoonBadge || 'Próximamente' : 'A tu medida'}
+          </span>
         </div>
-        <div className="mt-7 grid gap-2 text-xs text-white/65 sm:grid-cols-3">
-          <p className="rounded-base border border-white/10 bg-white/5 px-3 py-2">Planes a medida</p>
-          <p className="rounded-base border border-white/10 bg-white/5 px-3 py-2">25% de descuento recurrente</p>
-          <p className="rounded-base border border-white/10 bg-white/5 px-3 py-2">Envío coordinado</p>
+
+        <div className="mt-4 space-y-2">
+          {[
+            {
+              title: 'Alimento balanceado',
+              text: 'Por kilo o en bolsa cerrada.',
+              icon: <BagIcon className="h-5 w-5" />,
+              tone: 'bg-brand-sun/70 text-brand-ink',
+            },
+            {
+              title: 'Piedras sanitarias',
+              text: 'Para que el arenero nunca falte.',
+              icon: <SparklesIcon className="h-5 w-5" />,
+              tone: 'bg-brand-mint text-brand-teal',
+            },
+            {
+              title: 'Snacks y juguetes',
+              text: 'Un extra para variar cada ciclo.',
+              icon: <PawIcon className="h-4 w-4" />,
+              tone: 'bg-brand-lilac text-brand-purple',
+            },
+          ].map((item) => (
+            <div
+              key={item.title}
+              className="flex items-center gap-3 rounded-2xl border border-brand-ink/5 bg-brand-cream/55 px-3 py-2.5"
+            >
+              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.tone}`}>
+                {item.icon}
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-black text-brand-ink">{item.title}</p>
+                <p className="mt-0.5 text-[11px] leading-4 text-brand-ink/50">{item.text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-3 rounded-2xl bg-brand-cream/55 p-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/45">
+              Frecuencia
+            </p>
+            <p className="text-[10px] font-bold text-brand-ink/40">Elegís vos</p>
+          </div>
+          <div className="mt-2 flex gap-1.5">
+            {frequencies.map((frequency) => (
+              <span
+                key={frequency}
+                className={`flex-1 rounded-full py-1.5 text-center text-xs font-extrabold ${
+                  frequency === activeFrequency
+                    ? 'bg-brand-ink text-white'
+                    : 'bg-white text-brand-ink/45'
+                }`}
+              >
+                {frequency}
+              </span>
+            ))}
+          </div>
+          <p className="mt-1.5 text-center text-[9px] font-bold uppercase tracking-[0.16em] text-brand-ink/35">
+            semanas
+          </p>
+        </div>
+
+        <div className="mt-3 flex items-center gap-3 rounded-2xl bg-brand-ink px-4 py-3 text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-brand-sun">
+            <TruckIcon className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-white/45">
+              Entrega
+            </p>
+            <p className="text-xs font-black">Coordinada a domicilio</p>
+          </div>
+          <span className="ml-auto shrink-0 text-right text-[10px] font-bold leading-4 text-brand-sun">
+            {freeRadius > 0 ? `Gratis hasta ${freeRadius} km` : 'A coordinar'}
+          </span>
         </div>
       </div>
     </div>
+  );
+}
+
+function PlanCard({ plan, index, comingSoon, site }) {
+  const palette = PLAN_PALETTES[index % PLAN_PALETTES.length];
+  const items = planItems(plan);
+  const discount = Number(plan.discountPercent) || 0;
+  const planWhatsapp = whatsappLink(
+    site.whatsapp,
+    comingSoon
+      ? `Hola, quiero que me avisen cuando esté disponible el plan ${plan.name} del club de suscripciones.`
+      : `Hola, quiero suscribirme al plan ${plan.name}.`
+  );
+  const ctaLabel = comingSoon ? 'Quiero que me avisen' : 'Quiero este plan';
+
+  return (
+    <article
+      className={`flex h-full flex-col overflow-hidden rounded-[1.7rem] border bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift ${
+        plan.isFeatured ? 'border-brand-orange/35 ring-2 ring-brand-orange/10' : 'border-brand-ink/5'
+      }`}
+    >
+      <div className="flex items-start justify-between gap-3 p-5 pb-0">
+        <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${palette.icon}`}>
+          <PlanIcon plan={plan} className="h-5 w-5" />
+        </span>
+        <div className="flex max-w-[70%] flex-wrap justify-end gap-1.5">
+          {plan.isFeatured ? (
+            <span className="rounded-full bg-brand-ink px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wide text-white">
+              Recomendado
+            </span>
+          ) : null}
+          {discount > 0 ? (
+            <span className="rounded-full bg-brand-mint px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wide text-brand-teal">
+              {discount}% OFF
+            </span>
+          ) : null}
+          {comingSoon ? (
+            <span className="rounded-full bg-brand-cream px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wide text-brand-ink/45">
+              Próximamente
+            </span>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col p-5 pt-4">
+        <h3 className="text-xl font-black leading-6 text-brand-ink">{plan.name}</h3>
+        <p className="mt-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/40">
+          {frequencyLabel(plan)}
+        </p>
+        <p className="mt-3 line-clamp-2 min-h-10 text-sm leading-6 text-brand-ink/60">
+          {plan.description}
+        </p>
+
+        <div className={`mt-4 rounded-2xl px-4 py-3 ${palette.price}`}>
+          <p className="text-2xl font-black leading-none text-brand-ink">{priceLabel(plan)}</p>
+          <p className="mt-1 text-[11px] leading-4 text-brand-ink/50">
+            {Number(plan.price) > 0
+              ? 'por ciclo de entrega'
+              : 'Te cotizamos según los productos que elijas'}
+          </p>
+        </div>
+
+        {items.length ? (
+          <ul className="mt-4 flex-1 space-y-1.5 text-xs leading-5 text-brand-ink/70">
+            {items.slice(0, 4).map((item) => (
+              <li key={item} className="flex gap-2">
+                <CheckIcon className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${palette.bullet}`} />
+                <span>{item}</span>
+              </li>
+            ))}
+            {items.length > 4 ? (
+              <li className="pl-5 text-[11px] font-bold text-brand-ink/40">
+                +{items.length - 4} beneficios más
+              </li>
+            ) : null}
+          </ul>
+        ) : null}
+
+        <div className="mt-auto pt-5">
+          {planWhatsapp ? (
+            <a
+              href={planWhatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-orange"
+            >
+              {ctaLabel}
+              <ArrowUpRightIcon className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </a>
+          ) : (
+            <Link
+              href="/contacto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-orange"
+            >
+              {ctaLabel}
+              <ArrowUpRightIcon className="h-3.5 w-3.5" />
+            </Link>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function CustomPlanCard({ plan }) {
+  const items = planItems(plan);
+  const discount = Number(plan.discountPercent) || 25;
+
+  return (
+    <article className="flex h-full flex-col overflow-hidden rounded-[1.7rem] border border-brand-purple/20 bg-brand-lilac/45 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift">
+      <div className="flex items-start justify-between gap-3 p-5 pb-0">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-purple text-white">
+          <SparklesIcon className="h-5 w-5" />
+        </span>
+        <div className="flex max-w-[70%] flex-wrap justify-end gap-1.5">
+          <span className="rounded-full bg-brand-purple px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wide text-white">
+            {discount}% OFF
+          </span>
+          <span className="rounded-full bg-white/70 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wide text-brand-purple">
+            A tu medida
+          </span>
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col p-5 pt-4">
+        <h3 className="text-xl font-black leading-6 text-brand-ink">{plan.name}</h3>
+        <p className="mt-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-purple/60">
+          Elegís productos y frecuencia
+        </p>
+        <p className="mt-3 line-clamp-2 min-h-10 text-sm leading-6 text-brand-ink/60">
+          {plan.description}
+        </p>
+
+        <div className="mt-4 rounded-2xl bg-white/70 px-4 py-3">
+          <p className="text-2xl font-black leading-none text-brand-ink">A cotizar</p>
+          <p className="mt-1 text-[11px] leading-4 text-brand-ink/50">
+            Armás tu caja y te pasamos el total
+          </p>
+        </div>
+
+        {items.length ? (
+          <ul className="mt-4 flex-1 space-y-1.5 text-xs leading-5 text-brand-ink/70">
+            {items.slice(0, 4).map((item) => (
+              <li key={item} className="flex gap-2">
+                <CheckIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-purple" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        <div className="mt-auto pt-5">
+          <Link
+            href="/suscripcion/personalizada"
+            className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-purple px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-ink"
+          >
+            Ver la propuesta
+            <ArrowUpRightIcon className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -157,160 +633,223 @@ export default async function SubscriptionsPage() {
     site.whatsapp,
     'Hola, quiero información sobre las suscripciones de Poroto Petshop.'
   );
-  const foundersRemaining = Number(settings.foundersRemaining) || 0;
-  const showFounders = Boolean(settings.foundersEnabled);
-  const comingSoon = Boolean(settings.comingSoon);
   const comingSoonWhatsapp = whatsappLink(
     site.whatsapp,
     'Hola, quiero que me avisen cuando esté disponible el club de suscripciones.'
   );
+  const foundersRemaining = Number(settings.foundersRemaining) || 0;
+  const showFounders = Boolean(settings.foundersEnabled);
+  const comingSoon = Boolean(settings.comingSoon);
+  const frequencies = (settings.frequencies?.length ? settings.frequencies : DEFAULT_FREQUENCIES)
+    .map(Number)
+    .filter(Boolean);
+  const activeFrequency = frequencies.includes(4) ? 4 : frequencies[0] || 4;
+  const freeRadius = Number(settings.freeShippingRadiusKm) || 0;
+  const cutoffHours = Number(settings.cutoffHours) || 0;
+  const foundersWhatsapp = whatsappLink(
+    site.whatsapp,
+    'Hola, quiero reservar un cupo del Plan Fundadores de suscripciones.'
+  );
+  const heroPrimaryHref = comingSoon ? comingSoonWhatsapp || '/contacto' : '#planes';
+  const heroPrimaryLabel = comingSoon ? 'Quiero que me avisen' : 'Ver planes';
 
   return (
-    <div className="bg-background">
+    <div className="bg-brand-cream">
       <JsonLd data={faqJsonLd} />
 
-      <section className="relative overflow-hidden bg-primary text-primary-contrast">
-        <div className="container-page grid gap-10 py-14 md:grid-cols-[1.15fr_0.85fr] md:items-center md:py-20">
-          <div className="animate-fade-up">
-            <p className="inline-flex rounded-button bg-black/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wide">
-              Club de reposición
-            </p>
-            <h1 className="mt-5 max-w-3xl text-4xl font-extrabold leading-tight md:text-6xl">
-              Tu alimento y la arena de tu gato, siempre a mano.
-            </h1>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-primary-contrast/80 md:text-lg">
-              Suscripción de alimento balanceado a domicilio, arena para gatos y snacks para perros.
-              Elegís el plan y la frecuencia; nosotros coordinamos la entrega y vos te olvidás de
-              volver a pedir.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              {comingSoon ? (
-                <>
-                  <span className="btn cursor-default border border-white/30 bg-white/15 text-white">
-                    {settings.comingSoonBadge || 'Próximamente'}
-                  </span>
-                  {comingSoonWhatsapp ? (
+      <section className="relative overflow-hidden bg-brand-cream">
+        <PawPattern />
+        <div
+          className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-sun/30 blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -right-16 top-16 h-80 w-80 rounded-full bg-brand-coral/10 blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-brand-teal/10 blur-3xl"
+          aria-hidden="true"
+        />
+
+        <div className="container-page relative">
+          <div className="grid gap-10 py-10 sm:py-14 lg:grid-cols-[1.04fr_0.96fr] lg:items-center lg:py-16">
+            <div className="min-w-0">
+              <p className="inline-flex items-center gap-2 rounded-full border border-brand-ink/10 bg-white/80 px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-ink/65 shadow-sm backdrop-blur sm:text-[11px]">
+                <span className="h-1.5 w-1.5 rounded-full bg-brand-teal" aria-hidden="true" />
+                Club de reposición
+              </p>
+
+              <h1 className="mt-5 text-[2.35rem] font-black leading-[0.98] tracking-[-0.03em] text-brand-ink sm:text-5xl lg:text-[3.5rem] xl:text-[4rem]">
+                Tu alimento y la arena
+                <span className="block text-brand-orange">siempre a mano.</span>
+              </h1>
+
+              <p className="mt-5 max-w-xl text-base leading-7 text-brand-ink/65 sm:text-lg">
+                Suscripción de alimento balanceado, piedras sanitarias y snacks para perros y gatos.
+                Elegís el plan y la frecuencia; nosotros coordinamos la entrega.
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                {comingSoon ? (
+                  comingSoonWhatsapp ? (
                     <a
                       href={comingSoonWhatsapp}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn bg-white text-primary hover:brightness-95"
+                      className="group inline-flex items-center gap-3 rounded-full bg-brand-ink py-1.5 pl-6 pr-1.5 text-sm font-bold text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-ink/90"
                     >
                       Quiero que me avisen
-                    </a>
-                  ) : (
-                    <Link href="/contacto" className="btn bg-white text-primary hover:brightness-95">
-                      Quiero que me avisen
-                    </Link>
-                  )}
-                </>
-              ) : (
-                <>
-                  <a href="#planes" className="btn bg-white text-primary hover:brightness-95">
-                    Ver planes
-                  </a>
-                  <Link
-                    href="/suscripcion/personalizada"
-                    className="btn bg-primary-contrast text-white hover:brightness-110"
-                  >
-                    Armar mi suscripción
-                  </Link>
-                  {generalWhatsapp ? (
-                    <a
-                      href={generalWhatsapp}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn border border-primary-contrast/30 text-primary-contrast hover:bg-black/10"
-                    >
-                      Quiero suscribirme
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-sun text-brand-ink transition group-hover:bg-white">
+                        <ArrowUpRightIcon className="h-4 w-4" />
+                      </span>
                     </a>
                   ) : (
                     <Link
                       href="/contacto"
-                      className="btn border border-primary-contrast/30 text-primary-contrast hover:bg-black/10"
+                      className="group inline-flex items-center gap-3 rounded-full bg-brand-ink py-1.5 pl-6 pr-1.5 text-sm font-bold text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-ink/90"
                     >
-                      Quiero suscribirme
+                      Quiero que me avisen
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-sun text-brand-ink">
+                        <ArrowUpRightIcon className="h-4 w-4" />
+                      </span>
                     </Link>
-                  )}
-                </>
-              )}
-            </div>
-            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-primary-contrast/80">
-              <span>✓ Sin permanencia</span>
-              <span>✓ Pausá o saltá cuando quieras</span>
-              <span>✓ Envío coordinado</span>
-            </div>
-          </div>
+                  )
+                ) : (
+                  <a
+                    href={heroPrimaryHref}
+                    className="group inline-flex items-center gap-3 rounded-full bg-brand-ink py-1.5 pl-6 pr-1.5 text-sm font-bold text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-ink/90"
+                  >
+                    {heroPrimaryLabel}
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-sun text-brand-ink transition group-hover:bg-white">
+                      <ArrowUpRightIcon className="h-4 w-4" />
+                    </span>
+                  </a>
+                )}
 
-          <div className="rounded-card border border-primary-contrast/15 bg-white/70 p-5 shadow-card backdrop-blur md:p-6">
-            <p className="text-xs font-bold uppercase tracking-wide text-primary">Pensado para tu rutina</p>
-            <div className="mt-4 grid gap-3">
-              {[
-                ['Alimento', 'Balanceado, por kilo o en bolsa cerrada.'],
-                ['Piedras sanitarias', 'Para que el arenero nunca falte.'],
-                ['Snacks y juguetes', 'Un extra para variar cada ciclo.'],
-                ['Entrega coordinada', 'Elegís día y ventana horaria.'],
-              ].map(([title, text]) => (
-                <div key={title} className="rounded-base bg-white/80 p-3">
-                  <p className="text-sm font-extrabold">{title}</p>
-                  <p className="mt-0.5 text-xs leading-5 text-primary-contrast/70">{text}</p>
-                </div>
-              ))}
+                <a
+                  href="#como-funciona"
+                  className="group inline-flex items-center gap-2 rounded-full border border-brand-ink/10 bg-white/70 px-5 py-3 text-sm font-bold text-brand-ink/65 backdrop-blur transition hover:border-brand-ink/20 hover:text-brand-ink"
+                >
+                  Ver cómo funciona
+                  <span className="text-brand-orange transition group-hover:translate-x-0.5" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+              </div>
+
+              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-bold text-brand-ink/55">
+                <span className="inline-flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand-teal" aria-hidden="true" />
+                  Sin permanencia
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" aria-hidden="true" />
+                  Pausá o saltá cuando quieras
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand-purple" aria-hidden="true" />
+                  Envío coordinado
+                </span>
+              </div>
             </div>
+
+            <HeroVisual settings={settings} comingSoon={comingSoon} />
           </div>
         </div>
       </section>
 
-      {showFounders && !comingSoon ? (
-        <section className="container-page pt-8">
-          <div className="flex flex-col gap-4 rounded-card border border-secondary/30 bg-secondary/10 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-secondary">Plan Fundadores</p>
-              <h2 className="mt-1 text-xl font-extrabold">
-                {foundersRemaining > 0
-                  ? `Quedan ${foundersRemaining} cupos con beneficio de por vida`
-                  : 'Cupo de Fundadores completo'}
-              </h2>
-              <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">
-                {settings.foundersBenefit ||
-                  'Los primeros suscriptores se quedan con un beneficio exclusivo de por vida.'}
-              </p>
+      {showFounders ? (
+        <section className="container-page pt-2 sm:pt-4">
+          <div className="relative overflow-hidden rounded-[1.8rem] border border-brand-ink/5 bg-brand-sun p-5 shadow-soft sm:p-7">
+            <div
+              className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-white/35 blur-3xl"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute -bottom-20 left-1/4 h-48 w-48 rounded-full bg-brand-orange/20 blur-3xl"
+              aria-hidden="true"
+            />
+            <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+              <div className="max-w-2xl">
+                <span className="inline-flex items-center gap-2 rounded-full bg-brand-ink px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white">
+                  <PawIcon className="h-3 w-3 text-brand-sun" />
+                  Plan Fundadores
+                </span>
+                <h2 className="mt-3 text-2xl font-black leading-tight text-brand-ink md:text-3xl">
+                  {foundersRemaining > 0
+                    ? `Quedan ${foundersRemaining} cupos con beneficio de por vida`
+                    : 'Cupo de Fundadores completo'}
+                </h2>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-brand-ink/65">
+                  {settings.foundersBenefit ||
+                    'Los primeros suscriptores se quedan con un beneficio exclusivo de por vida.'}
+                </p>
+              </div>
+              {foundersWhatsapp && foundersRemaining > 0 ? (
+                <a
+                  href={foundersWhatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex shrink-0 items-center gap-3 rounded-full bg-brand-ink py-1.5 pl-6 pr-1.5 text-sm font-bold text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-ink/90"
+                >
+                  Reservar mi cupo
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-ink transition group-hover:bg-brand-sun">
+                    <ArrowUpRightIcon className="h-4 w-4" />
+                  </span>
+                </a>
+              ) : null}
             </div>
-            {generalWhatsapp && foundersRemaining > 0 ? (
-              <a
-                href={whatsappLink(
-                  site.whatsapp,
-                  'Hola, quiero reservar un cupo del Plan Fundadores de suscripciones.'
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary shrink-0"
-              >
-                Reservar mi cupo
-              </a>
-            ) : null}
           </div>
         </section>
       ) : null}
 
       <section id="planes" className="container-page scroll-mt-24 py-12 md:py-16">
-        {comingSoon ? (
-          <ComingSoonPanel settings={settings} whatsapp={comingSoonWhatsapp} />
-        ) : (
-          <>
         <header className="max-w-3xl">
-          <p className="text-xs font-bold uppercase tracking-wide text-primary">Nuestros planes</p>
-          <h2 className="mt-1 text-3xl font-extrabold md:text-4xl">Elegí cómo querés reponer</h2>
-          <p className="mt-2 text-sm leading-6 text-muted">
-            Todos los planes incluyen entrega a domicilio coordinada y la posibilidad de pausar,
-            saltear o cancelar antes del cierre de cada ciclo.
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
+            {comingSoon ? 'Vista previa de planes' : 'Nuestros planes'}
+          </p>
+          <h2 className="mt-2 text-3xl font-black tracking-[-0.02em] text-brand-ink md:text-4xl">
+            Elegí cómo querés reponer
+          </h2>
+          <p className="mt-3 text-sm leading-6 text-brand-ink/55">
+            Todos los planes incluyen entrega coordinada y la posibilidad de pausar, saltear o
+            cancelar antes del cierre de cada ciclo.
           </p>
         </header>
 
-        {!plans.length ? (
-          <div className="surface-card mt-8 p-8 text-center">
-            <h3 className="text-xl font-extrabold">Estamos preparando los planes</h3>
-            <p className="mt-2 text-sm text-muted">
+        {comingSoon ? (
+          <div className="mt-6 flex flex-col gap-4 rounded-[1.6rem] border border-brand-sun/60 bg-brand-sun/25 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange">
+                {settings.comingSoonBadge || 'Próximamente'}
+              </p>
+              <p className="mt-1 text-sm font-black text-brand-ink">
+                {settings.comingSoonTitle || 'Estamos preparando el club de suscripciones'}
+              </p>
+              <p className="mt-1 text-xs leading-5 text-brand-ink/60">
+                {settings.comingSoonText ||
+                  'Muy pronto vas a poder elegir tu plan, armar tu caja y recibir tu reposición en casa.'}
+              </p>
+            </div>
+            {comingSoonWhatsapp ? (
+              <a
+                href={comingSoonWhatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-orange"
+              >
+                Quiero que me avisen
+                <ArrowUpRightIcon className="h-3.5 w-3.5" />
+              </a>
+            ) : null}
+          </div>
+        ) : null}
+
+        {!standardPlans.length ? (
+          <div className="mt-8 rounded-[1.6rem] border border-brand-ink/5 bg-white p-8 text-center shadow-soft">
+            <h3 className="text-xl font-black text-brand-ink">Estamos preparando los planes</h3>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-brand-ink/55">
               Escribinos y te contamos las opciones disponibles para tu mascota.
             </p>
             {generalWhatsapp ? (
@@ -318,167 +857,88 @@ export default async function SubscriptionsPage() {
                 href={generalWhatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-primary mt-5"
+                className="mt-5 inline-flex items-center gap-2 rounded-full bg-brand-ink px-5 py-3 text-sm font-bold text-white"
               >
                 Consultar por WhatsApp
+                <ArrowUpRightIcon className="h-4 w-4" />
               </a>
             ) : null}
           </div>
         ) : (
-          <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-            {standardPlans.map((plan) => {
-              const discountValue =
-                Number(plan.price) > 0 ? 0 : Number(plan.discountPercent) || 0;
-              const included = (plan.includedItems || []).filter(Boolean);
-              const items = included.length
-                ? included
-                : (plan.templateItems || []).map((item) => item.label).filter(Boolean);
-              const planWhatsapp = whatsappLink(
-                site.whatsapp,
-                `Hola, quiero suscribirme al plan ${plan.name}.`
-              );
-
-              return (
-                <article
-                  key={plan.id || plan.slug}
-                  className={`surface-card flex flex-col overflow-hidden p-5 transition hover:-translate-y-1 hover:shadow-lg ${
-                    plan.isFeatured ? 'border-primary ring-2 ring-primary/20' : ''
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {plan.isFeatured ? (
-                          <span className="rounded-button bg-primary px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-primary-contrast">
-                            Más elegido
-                          </span>
-                        ) : null}
-                        {discountValue > 0 ? (
-                          <span className="rounded-button bg-success/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-success">
-                            {discountValue}% off
-                          </span>
-                        ) : null}
-                      </div>
-                      <h3 className="mt-2 text-xl font-extrabold">{plan.name}</h3>
-                    </div>
-                    {plan.image?.url ? (
-                      <img
-                        src={plan.image.url}
-                        alt={plan.image.alt || plan.name}
-                        className="h-14 w-14 shrink-0 rounded-base border border-border object-cover"
-                      />
-                    ) : null}
-                  </div>
-
-                  <p className="mt-2 min-h-12 text-sm leading-6 text-muted">{plan.description}</p>
-
-                  <div className="mt-4 rounded-base bg-surface p-3">
-                    <p className="text-2xl font-extrabold text-text">{priceLabel(plan)}</p>
-                    <p className="text-xs text-muted">
-                      {Number(plan.price) > 0 ? 'por ciclo de entrega' : 'Te cotizamos según los productos'}
-                    </p>
-                  </div>
-
-                  {items.length ? (
-                    <div className="mt-4">
-                      <p className="text-xs font-bold uppercase tracking-wide text-muted">Incluye</p>
-                      <ul className="mt-2 space-y-1.5 text-sm">
-                        {items.map((item) => (
-                          <li key={item} className="flex gap-2">
-                            <span className="mt-0.5 text-success">✓</span>
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : null}
-
-                  <div className="mt-4 border-t border-border pt-3 text-xs text-muted">
-                    <p>{frequencyLabel(plan)}</p>
-                    {settings.freeShippingRadiusKm > 0 ? (
-                      <p className="mt-1">Envío gratis hasta {settings.freeShippingRadiusKm} km.</p>
-                    ) : null}
-                    {settings.cutoffHours > 0 ? (
-                      <p className="mt-1">Cambios hasta {settings.cutoffHours} hs antes del armado.</p>
-                    ) : null}
-                  </div>
-
-                  <div className="mt-auto pt-5">
-                    {planWhatsapp ? (
-                      <a
-                        href={planWhatsapp}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-primary w-full"
-                      >
-                        Quiero este plan
-                      </a>
-                    ) : (
-                      <Link href="/contacto" className="btn-primary w-full">
-                        Quiero este plan
-                      </Link>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
+          <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {standardPlans.map((plan, index) => (
+              <PlanCard
+                key={plan.id || plan.slug}
+                plan={plan}
+                index={index}
+                comingSoon={comingSoon}
+                site={site}
+              />
+            ))}
+            {customPlan ? <CustomPlanCard plan={customPlan} /> : null}
           </div>
-        )}
-          </>
         )}
       </section>
 
-      {customPlan && !comingSoon ? (
-        <section className="container-page py-10">
-          <div className="flex flex-col gap-6 rounded-card bg-text p-7 text-white md:flex-row md:items-center md:justify-between md:p-10">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-primary">
-                {Number(customPlan.discountPercent) || 25}% OFF recurrente
-              </p>
-              <h2 className="mt-1 text-2xl font-extrabold md:text-3xl">{customPlan.name}</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-white/75">
-                {customPlan.description}
-              </p>
-              {(customPlan.includedItems || []).length ? (
-                <ul className="mt-4 grid gap-1.5 text-xs text-white/80 sm:grid-cols-2">
-                  {customPlan.includedItems.map((item) => (
-                    <li key={item} className="flex gap-2">
-                      <span className="text-primary">✓</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
-            <Link
-              href="/suscripcion/personalizada"
-              className="btn shrink-0 bg-primary text-primary-contrast hover:brightness-95"
-            >
-              Armar mi suscripción
-            </Link>
-          </div>
-        </section>
-      ) : null}
-
-      <section className="bg-surface py-12 md:py-16">
+      <section id="como-funciona" className="scroll-mt-24 border-y border-brand-ink/5 bg-white/65 py-12 md:py-16">
         <div className="container-page">
           <header className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-wide text-primary">Cómo funciona</p>
-            <h2 className="mt-1 text-3xl font-extrabold md:text-4xl">Reponer es simple</h2>
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
+              Cómo funciona
+            </p>
+            <h2 className="mt-2 text-3xl font-black tracking-[-0.02em] text-brand-ink md:text-4xl">
+              Reponer es simple
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-brand-ink/55">
+              Cuatro pasos para que nunca falte lo que tu mascota necesita.
+            </p>
           </header>
+
           <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[
-              ['1', 'Elegí tu plan', 'Esencial, Completo Gato, Completo Perro o Multi-mascota.'],
-              ['2', 'Contanos de tu mascota', 'Edad, peso, marca actual y restricciones para armar la caja.'],
-              ['3', 'Coordinamos la entrega', 'Elegís día, ventana horaria y dirección dentro de la zona.'],
-              ['4', 'Recibí y ajustá', 'Pausá, saltá o cambiá la frecuencia cuando lo necesites.'],
-            ].map(([step, title, text]) => (
-              <article key={step} className="surface-card p-5">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-extrabold text-primary-contrast">
-                  {step}
-                </span>
-                <h3 className="mt-3 text-lg font-extrabold">{title}</h3>
-                <p className="mt-1 text-sm leading-6 text-muted">{text}</p>
+              {
+                step: '1',
+                title: 'Elegí tu plan',
+                text: 'Esencial, Completo Gato, Completo Perro o Multi-mascota.',
+                tone: 'bg-brand-sun text-brand-ink',
+                icon: <BagIcon className="h-5 w-5" />,
+              },
+              {
+                step: '2',
+                title: 'Armá tu caja',
+                text: 'Contanos edad, peso, marca actual y restricciones de tu mascota.',
+                tone: 'bg-brand-mint text-brand-teal',
+                icon: <PawIcon className="h-4 w-4" />,
+              },
+              {
+                step: '3',
+                title: 'Coordinamos la entrega',
+                text: 'Elegís día, ventana horaria y dirección dentro de la zona.',
+                tone: 'bg-brand-lilac text-brand-purple',
+                icon: <TruckIcon className="h-5 w-5" />,
+              },
+              {
+                step: '4',
+                title: 'Recibí y ajustá',
+                text: 'Pausá, saltá o cambiá la frecuencia cuando lo necesites.',
+                tone: 'bg-brand-rose text-brand-coral',
+                icon: <RefreshIcon className="h-5 w-5" />,
+              },
+            ].map((item) => (
+              <article
+                key={item.step}
+                className="rounded-[1.6rem] border border-brand-ink/5 bg-white p-5 shadow-soft"
+              >
+                <div className="flex items-center justify-between">
+                  <span className={`flex h-11 w-11 items-center justify-center rounded-2xl ${item.tone}`}>
+                    {item.icon}
+                  </span>
+                  <span className="text-3xl font-black leading-none text-brand-ink/10">
+                    0{item.step}
+                  </span>
+                </div>
+                <h3 className="mt-4 text-lg font-black leading-6 text-brand-ink">{item.title}</h3>
+                <p className="mt-1.5 text-sm leading-6 text-brand-ink/55">{item.text}</p>
               </article>
             ))}
           </div>
@@ -486,64 +946,162 @@ export default async function SubscriptionsPage() {
       </section>
 
       <section className="container-page py-12 md:py-16">
-        <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="rounded-card bg-primary p-6 text-primary-contrast md:p-8">
-            <h2 className="text-3xl font-extrabold">Elegí tu ritmo</h2>
-            <p className="mt-2 text-sm leading-6 text-primary-contrast/80">
-              No todos los hogares consumen al mismo ritmo. Por eso podés elegir la frecuencia que
-              mejor se adapte a tu mascota.
-            </p>
-            <div className="mt-6 grid grid-cols-3 gap-2 text-center sm:grid-cols-5">
-              {[1, 2, 4, 6, 8].map((frequency) => (
-                <div key={frequency} className="rounded-base bg-white/70 p-3">
-                  <p className="text-2xl font-extrabold">{frequency}</p>
-                  <p className="text-[11px] font-semibold text-primary-contrast/70">
-                    semana{frequency === 1 ? '' : 's'}
-                  </p>
-                </div>
-              ))}
+        <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="relative overflow-hidden rounded-[1.9rem] bg-brand-ink p-6 text-white shadow-lift md:p-8">
+            <div
+              className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-brand-sun/20 blur-3xl"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-brand-teal/20 blur-3xl"
+              aria-hidden="true"
+            />
+            <div className="relative">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-sun">
+                Elegí tu ritmo
+              </p>
+              <h2 className="mt-2 max-w-md text-2xl font-black leading-tight md:text-3xl">
+                Vos decidís cada cuánto recibirlo
+              </h2>
+              <p className="mt-3 max-w-md text-sm leading-6 text-white/60">
+                No todos los hogares consumen al mismo ritmo. Elegí la frecuencia que mejor se adapte
+                a tu mascota y cambiala cuando quieras.
+              </p>
+
+              <div className="mt-6 grid grid-cols-5 gap-1.5">
+                {frequencies.map((frequency) => (
+                  <div
+                    key={frequency}
+                    className={`rounded-2xl px-1 py-3 text-center ${
+                      frequency === activeFrequency ? 'bg-brand-sun text-brand-ink' : 'bg-white/10'
+                    }`}
+                  >
+                    <p className="text-2xl font-black leading-none">{frequency}</p>
+                    <p
+                      className={`mt-1 text-[9px] font-bold uppercase tracking-wide ${
+                        frequency === activeFrequency ? 'text-brand-ink/60' : 'text-white/45'
+                      }`}
+                    >
+                      semana{frequency === 1 ? '' : 's'}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-5 flex items-start gap-2 rounded-2xl border border-white/10 bg-white/5 p-3 text-xs leading-5 text-white/60">
+                <RefreshIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-sun" />
+                <span>
+                  Podés pausar, saltear o cambiar la frecuencia hasta{' '}
+                  {cutoffHours > 0 ? `${cutoffHours} horas` : '48 horas'} antes del armado.
+                </span>
+              </div>
             </div>
-            <p className="mt-5 text-xs leading-5 text-primary-contrast/70">
-              El cobro es anticipado y se realiza entre {settings.billingLeadDays || 4} días antes del
-              armado. Si el total cambia más del {settings.priceChangeThresholdPercent || 5}%, te
-              avisamos con {settings.priceChangeNoticeDays || 7} días de anticipación.
-            </p>
           </div>
 
-          <div className="surface-card p-6 md:p-8">
-            <h2 className="text-3xl font-extrabold">Pensado para cuidar tu rutina</h2>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <div className="rounded-[1.9rem] border border-brand-ink/5 bg-white p-6 shadow-soft md:p-8">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
+              Entregas y cambios
+            </p>
+            <h2 className="mt-2 text-2xl font-black leading-tight text-brand-ink md:text-3xl">
+              Nos adaptamos a tu casa
+            </h2>
+
+            <div className="mt-6 space-y-2.5">
               {[
-                ['Sin permanencia', 'Podés cancelar sin penalidad antes del cierre del ciclo.'],
-                ['Cambios simples', 'Frecuencia, ítems o dirección hasta 48 hs antes del armado.'],
-                ['Envío coordinado', 'Dentro del radio de envío gratis o cotizado por distancia.'],
-                ['Atención directa', 'Te acompañamos por WhatsApp para ajustar tu plan.'],
-              ].map(([title, text]) => (
-                <div key={title} className="rounded-base border border-border p-4">
-                  <h3 className="text-sm font-extrabold">{title}</h3>
-                  <p className="mt-1 text-xs leading-5 text-muted">{text}</p>
+                {
+                  icon: <CalendarIcon className="h-4 w-4" />,
+                  label: 'Días de entrega',
+                  value: joinList(settings.deliveryDays, 'Lunes a sábado'),
+                  tone: 'bg-brand-sun/60 text-brand-ink',
+                },
+                {
+                  icon: <ClockIcon className="h-4 w-4" />,
+                  label: 'Horarios',
+                  value: joinList(settings.deliveryWindows, '10:00 a 19:00'),
+                  tone: 'bg-brand-mint text-brand-teal',
+                },
+                {
+                  icon: <LocationIcon className="h-4 w-4" />,
+                  label: 'Zonas',
+                  value: joinList(settings.deliveryZones, 'Caballito, CABA y GBA'),
+                  tone: 'bg-brand-lilac text-brand-purple',
+                },
+                {
+                  icon: <TruckIcon className="h-4 w-4" />,
+                  label: 'Envío',
+                  value: freeRadius > 0 ? `Gratis hasta ${freeRadius} km` : 'Coordinado con tu pedido',
+                  tone: 'bg-brand-rose text-brand-coral',
+                },
+                {
+                  icon: <RefreshIcon className="h-4 w-4" />,
+                  label: 'Cambios',
+                  value:
+                    cutoffHours > 0
+                      ? `Hasta ${cutoffHours} horas antes del armado`
+                      : 'Coordinados por WhatsApp',
+                  tone: 'bg-brand-cream text-brand-clay',
+                },
+              ].map((row) => (
+                <div
+                  key={row.label}
+                  className="flex items-center gap-3 rounded-2xl border border-brand-ink/5 bg-brand-cream/45 px-3 py-2.5"
+                >
+                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${row.tone}`}>
+                    {row.icon}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/40">
+                      {row.label}
+                    </p>
+                    <p className="mt-0.5 text-xs font-bold leading-5 text-brand-ink/75">{row.value}</p>
+                  </div>
                 </div>
               ))}
-            </div>
-            <div className="mt-5 rounded-base bg-surface p-4 text-xs leading-5 text-muted">
-              El servicio de suscripción es de cuidado y nutrición. No reemplaza una consulta
-              veterinaria ni incluye diagnósticos o tratamientos.
             </div>
           </div>
         </div>
       </section>
 
-      <section className="bg-surface py-12 md:py-16">
-        <div className="container-page max-w-4xl">
-          <header>
-            <p className="text-xs font-bold uppercase tracking-wide text-primary">Preguntas frecuentes</p>
-            <h2 className="mt-1 text-3xl font-extrabold md:text-4xl">Todo sobre tu suscripción</h2>
-          </header>
-          <div className="mt-6 space-y-2">
+      <section className="bg-white/65 py-12 md:py-16">
+        <div className="container-page grid gap-8 lg:grid-cols-[0.82fr_1.18fr]">
+          <div>
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
+              Preguntas frecuentes
+            </p>
+            <h2 className="mt-2 text-3xl font-black tracking-[-0.02em] text-brand-ink md:text-4xl">
+              Todo sobre tu suscripción
+            </h2>
+            <p className="mt-3 max-w-sm text-sm leading-6 text-brand-ink/55">
+              Si te queda alguna duda, escribinos y te respondemos por WhatsApp.
+            </p>
+            {generalWhatsapp ? (
+              <a
+                href={generalWhatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex items-center gap-2 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-orange"
+              >
+                Hablar por WhatsApp
+                <ArrowUpRightIcon className="h-3.5 w-3.5" />
+              </a>
+            ) : null}
+          </div>
+
+          <div className="space-y-2.5">
             {FAQS.map((faq) => (
-              <details key={faq.question} className="surface-card p-4">
-                <summary className="cursor-pointer font-bold">{faq.question}</summary>
-                <p className="mt-2 text-sm leading-6 text-muted">{faq.answer}</p>
+              <details
+                key={faq.question}
+                className="group rounded-[1.2rem] border border-brand-ink/5 bg-white px-5 py-4 shadow-soft"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-black text-brand-ink [&::-webkit-details-marker]:hidden">
+                  {faq.question}
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-cream text-base font-black text-brand-orange transition group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-3 border-t border-brand-ink/5 pt-3 text-sm leading-6 text-brand-ink/55">
+                  {faq.answer}
+                </p>
               </details>
             ))}
           </div>
@@ -551,66 +1109,87 @@ export default async function SubscriptionsPage() {
       </section>
 
       <section className="container-page py-12 md:py-16">
-        <div className="flex flex-col gap-5 rounded-card bg-text p-7 text-white md:flex-row md:items-center md:justify-between md:p-10">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-primary">
-              {comingSoon ? settings.comingSoonBadge || 'Próximamente' : 'Empezá hoy'}
-            </p>
-            <h2 className="mt-1 text-3xl font-extrabold">
-              {comingSoon
-                ? 'Muy pronto vas a poder sumarte.'
-                : 'Que nunca falte alimento ni arena para gatos.'}
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
-              {comingSoon
-                ? settings.comingSoonText ||
-                  'Dejanos tus datos y te avisamos cuando el club esté disponible.'
-                : 'Contanos qué usa tu mascota y armamos tu plan. También podés consultarnos por el Plan Fundadores si todavía quedan cupos.'}
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-2">
-            {comingSoon ? (
-              comingSoonWhatsapp ? (
+        <div className="relative overflow-hidden rounded-[2rem] bg-brand-sun p-7 shadow-lift md:p-10">
+          <div
+            className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/35 blur-3xl"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-brand-orange/20 blur-3xl"
+            aria-hidden="true"
+          />
+          <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-ink/55">
+                {comingSoon ? settings.comingSoonBadge || 'Próximamente' : 'Empezá hoy'}
+              </p>
+              <h2 className="mt-2 text-3xl font-black leading-tight text-brand-ink md:text-4xl">
+                {comingSoon
+                  ? 'Muy pronto vas a poder sumarte.'
+                  : 'Que nunca falte alimento ni arena.'}
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-brand-ink/60">
+                {comingSoon
+                  ? settings.comingSoonText ||
+                    'Dejanos tus datos y te avisamos cuando el club esté disponible.'
+                  : 'Contanos qué usa tu mascota y armamos tu plan. También podés consultarnos por el Plan Fundadores si todavía quedan cupos.'}
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              {comingSoon ? (
+                comingSoonWhatsapp ? (
+                  <a
+                    href={comingSoonWhatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-brand-ink px-5 py-3 text-sm font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-brand-ink/90"
+                  >
+                    Quiero que me avisen
+                    <ArrowUpRightIcon className="h-4 w-4" />
+                  </a>
+                ) : (
+                  <Link
+                    href="/contacto"
+                    className="inline-flex items-center gap-2 rounded-full bg-brand-ink px-5 py-3 text-sm font-extrabold text-white"
+                  >
+                    Quiero que me avisen
+                  </Link>
+                )
+              ) : generalWhatsapp ? (
                 <a
-                  href={comingSoonWhatsapp}
+                  href={generalWhatsapp}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn bg-primary text-primary-contrast hover:brightness-95"
+                  className="inline-flex items-center gap-2 rounded-full bg-brand-ink px-5 py-3 text-sm font-extrabold text-white"
                 >
-                  Quiero que me avisen
+                  Hablar por WhatsApp
+                  <ArrowUpRightIcon className="h-4 w-4" />
                 </a>
               ) : (
-                <Link href="/contacto" className="btn bg-primary text-primary-contrast hover:brightness-95">
-                  Quiero que me avisen
+                <Link
+                  href="/contacto"
+                  className="inline-flex items-center gap-2 rounded-full bg-brand-ink px-5 py-3 text-sm font-extrabold text-white"
+                >
+                  Contactanos
                 </Link>
-              )
-            ) : generalWhatsapp ? (
-              <a
-                href={generalWhatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn bg-primary text-primary-contrast hover:brightness-95"
+              )}
+              <Link
+                href="/productos"
+                className="inline-flex items-center rounded-full border border-brand-ink/15 bg-white/60 px-5 py-3 text-sm font-extrabold text-brand-ink transition hover:bg-white"
               >
-                Hablar por WhatsApp
-              </a>
-            ) : (
-              <Link href="/contacto" className="btn bg-primary text-primary-contrast hover:brightness-95">
-                Contactanos
+                Ver productos
               </Link>
-            )}
-            <Link
-              href="/terminos-y-condiciones"
-              className="btn border border-white/30 text-white hover:bg-white/10"
-            >
-              Términos y condiciones
-            </Link>
+            </div>
           </div>
         </div>
-        {business.name ? (
-          <p className="mt-4 text-center text-xs text-muted">
-            {business.name} · {business.city || 'Buenos Aires'}
+        <div className="mt-5 flex flex-col items-center justify-between gap-2 text-center text-xs text-brand-ink/40 sm:flex-row sm:text-left">
+          <p>
+            {business.name || 'Poroto Petshop'} · {business.city || 'Buenos Aires'}
           </p>
-        ) : null}
+          <Link href="/terminos-y-condiciones" className="font-semibold hover:text-brand-orange">
+            Términos y condiciones
+          </Link>
+        </div>
       </section>
     </div>
   );
