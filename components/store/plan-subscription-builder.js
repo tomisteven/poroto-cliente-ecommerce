@@ -221,6 +221,7 @@ export default function PlanSubscriptionBuilder({
     event.preventDefault();
     setError('');
     setLoading(true);
+    const whatsappTab = window.open('', '_blank');
     try {
       const data = await apiFetch(`/api/storefront/subscriptions/plans/${encodeURIComponent(plan.slug)}`, {
         method: 'POST',
@@ -244,8 +245,18 @@ export default function PlanSubscriptionBuilder({
         },
       });
       setCreated(data);
+      if (data.whatsapp?.url) {
+        if (whatsappTab && !whatsappTab.closed) {
+          whatsappTab.location.href = data.whatsapp.url;
+        } else {
+          window.open(data.whatsapp.url, '_blank', 'noopener,noreferrer');
+        }
+      } else if (whatsappTab) {
+        whatsappTab.close();
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (requestError) {
+      if (whatsappTab) whatsappTab.close();
       setError(requestError.message);
     } finally {
       setLoading(false);
@@ -257,7 +268,7 @@ export default function PlanSubscriptionBuilder({
     const message = encodeURIComponent(
       `Hola, acabo de crear la suscripción ${created.subscription.planName}. Referencia: ${created.subscription.id}. Quiero coordinar el pago y la primera entrega.`
     );
-    const whatsappUrl = number ? `https://wa.me/${number}?text=${message}` : null;
+    const whatsappUrl = created.whatsapp?.url || (number ? `https://wa.me/${number}?text=${message}` : null);
 
     return (
       <div className="container-page pb-16">
@@ -267,7 +278,8 @@ export default function PlanSubscriptionBuilder({
           </span>
           <h1 className="mt-4 text-3xl font-black text-brand-ink">Tu suscripción quedó creada</h1>
           <p className="mt-2 text-sm leading-6 text-brand-ink/55">
-            Ya recibimos tu pedido. Te contactamos para coordinar el pago y la primera entrega.
+            Ya recibimos tu pedido. Abrimos WhatsApp para que nos envíes el detalle y coordinemos
+            el pago y la primera entrega. Si no se abrió, tocá el botón.
           </p>
           <div className="mt-6 rounded-2xl bg-brand-cream p-4 text-left text-sm text-brand-ink/70">
             <p><strong>Plan:</strong> {created.subscription.planName}</p>
@@ -284,7 +296,7 @@ export default function PlanSubscriptionBuilder({
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center rounded-full bg-brand-ink px-5 py-3 text-sm font-extrabold text-white"
               >
-                Coordinar por WhatsApp
+                Enviar suscripción por WhatsApp
               </a>
             ) : null}
             <Link

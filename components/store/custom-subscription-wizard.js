@@ -197,6 +197,7 @@ export default function CustomSubscriptionWizard({
     }
 
     setLoading(true);
+    const whatsappTab = window.open('', '_blank');
     try {
       const data = await apiFetch('/api/storefront/subscriptions/custom', {
         method: 'POST',
@@ -217,8 +218,18 @@ export default function CustomSubscriptionWizard({
         },
       });
       setCreated(data);
+      if (data.whatsapp?.url) {
+        if (whatsappTab && !whatsappTab.closed) {
+          whatsappTab.location.href = data.whatsapp.url;
+        } else {
+          window.open(data.whatsapp.url, '_blank', 'noopener,noreferrer');
+        }
+      } else if (whatsappTab) {
+        whatsappTab.close();
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (requestError) {
+      if (whatsappTab) whatsappTab.close();
       setError(requestError.message);
     } finally {
       setLoading(false);
@@ -252,9 +263,9 @@ export default function CustomSubscriptionWizard({
     const message = encodeURIComponent(
       `Hola, acabo de crear mi suscripción a gusto del cliente. Referencia: ${created.subscription.id}. Quiero coordinar el pago y la primera entrega.`
     );
-    const whatsappUrl = whatsappNumber
+    const whatsappUrl = created.whatsapp?.url || (whatsappNumber
       ? `https://wa.me/${whatsappNumber}?text=${message}`
-      : null;
+      : null);
 
     return (
       <div className="mx-auto max-w-2xl space-y-4">
@@ -262,7 +273,8 @@ export default function CustomSubscriptionWizard({
           <p className="text-4xl">🎉</p>
           <h2 className="mt-3 text-2xl font-extrabold">¡Tu suscripción quedó creada!</h2>
           <p className="mt-2 text-sm leading-6 text-muted">
-            Ya la recibimos. Te vamos a contactar para coordinar el pago y la primera entrega.
+            Ya la recibimos. Abrimos WhatsApp para que nos envíes el detalle y coordinemos el pago
+            y la primera entrega. Si no se abrió, tocá el botón.
           </p>
           <div className="mt-5 rounded-base bg-surface p-4 text-left text-sm">
             <p><strong>Referencia:</strong> {created.subscription.id}</p>
@@ -288,7 +300,7 @@ export default function CustomSubscriptionWizard({
                 rel="noopener noreferrer"
                 className="btn-primary w-full"
               >
-                Coordinar por WhatsApp
+                Enviar suscripción por WhatsApp
               </a>
             ) : null}
             <Link href="/productos" className="btn-outline w-full">
