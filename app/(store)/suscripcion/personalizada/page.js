@@ -444,7 +444,12 @@ export default async function CustomSubscriptionPage() {
           </div>
 
           <div className="mt-7">
-            <CustomSubscriptionWizard plan={plan} catalog={catalog} settings={site} />
+            <CustomSubscriptionWizard
+              plan={plan}
+              catalog={catalog}
+              settings={site}
+              subscriptionSettings={subscriptionSettings}
+            />
           </div>
 
           {whatsapp ? (

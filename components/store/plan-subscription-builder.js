@@ -1,0 +1,727 @@
+'use client';
+
+import Link from 'next/link';
+import { useMemo, useState } from 'react';
+import { apiFetch } from '@/lib/api';
+import { formatCurrency, formatNumber } from '@/lib/format';
+
+const initialContact = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  phone: '',
+  dni: '',
+};
+
+const initialAddress = {
+  street: '',
+  number: '',
+  floor: '',
+  city: '',
+  province: '',
+  postalCode: '',
+  references: '',
+};
+
+function normalizeWhatsApp(value) {
+  let digits = String(value || '').replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  if (digits.startsWith('0')) digits = digits.replace(/^0+/, '');
+  if (digits.length === 10) digits = `549${digits}`;
+  return digits;
+}
+
+function extraSubtotal(extra) {
+  if (extra.modality === 'kilo') {
+    return Math.round((Number(extra.pricePerKg) || 0) * (Number(extra.kg) || 0));
+  }
+  return Math.round((Number(extra.unitPrice) || 0) * (Number(extra.quantity) || 0));
+}
+
+function extraWeightKg(extra) {
+  if (extra.modality === 'kilo') return Number(extra.kg) || 0;
+  return (Number(extra.weightKg) || 0) * (Number(extra.quantity) || 0);
+}
+
+function PlanNotice({ plan, site, subscriptionSettings }) {
+  const waitlist = normalizeWhatsApp(site?.whatsapp?.number || site?.business?.whatsapp);
+  const link = waitlist
+    ? `https://wa.me/${waitlist}?text=${encodeURIComponent(
+        `Hola, quiero que me avisen cuando esté disponible el plan ${plan.name}.`
+      )}`
+    : '/contacto';
+
+  return (
+    <div className="container-page pb-16">
+      <div className="rounded-[2rem] border border-brand-purple/15 bg-white p-7 shadow-soft sm:p-9">
+        <span className="inline-flex items-center gap-2 rounded-full bg-brand-purple/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-purple">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-purple" aria-hidden="true" />
+          {subscriptionSettings.comingSoonBadge || 'Próximamente'}
+        </span>
+        <h2 className="mt-4 text-2xl font-black leading-tight text-brand-ink sm:text-3xl">
+          {subscriptionSettings.comingSoonTitle || 'Estamos preparando el club de suscripciones'}
+        </h2>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-brand-ink/55">
+          {subscriptionSettings.comingSoonText ||
+            'Muy pronto vas a poder elegir este plan y recibir tu reposición en casa.'}
+        </p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {waitlist ? (
+            <a
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-brand-ink px-5 py-3 text-sm font-extrabold text-white transition hover:bg-brand-purple"
+            >
+              Quiero que me avisen
+              <span aria-hidden="true">↗</span>
+            </a>
+          ) : (
+            <Link href="/contacto" className="rounded-full bg-brand-ink px-5 py-3 text-sm font-extrabold text-white">
+              Quiero que me avisen
+            </Link>
+          )}
+          <Link
+            href="/suscripcion#planes"
+            className="rounded-full border border-brand-ink/10 bg-brand-cream/60 px-5 py-3 text-sm font-extrabold text-brand-ink/70"
+          >
+            Ver todos los planes
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function PlanSubscriptionBuilder({
+  plan,
+  site = {},
+  subscriptionSettings = {},
+  catalog = [],
+  comingSoon = false,
+}) {
+  const variants = useMemo(
+    () => (Array.isArray(plan.priceVariants) ? plan.priceVariants : []),
+    [plan.priceVariants]
+  );
+  const defaultVariant = useMemo(
+    () =>
+      variants.reduce(
+        (best, variant) =>
+          !best || Number(variant.price) < Number(best.price) ? variant : best,
+        null
+      ),
+    [variants]
+  );
+  const [variantKey, setVariantKey] = useState(defaultVariant?.key || '');
+  const [extras, setExtras] = useState([]);
+  const [search, setSearch] = useState('');
+  const [visibleCount, setVisibleCount] = useState(12);
+  const [frequencyWeeks, setFrequencyWeeks] = useState(
+    Number(plan.frequencies?.[0]) || Number(plan.deliveryFrequencyWeeks) || 4
+  );
+  const [deliveryDay, setDeliveryDay] = useState(
+    subscriptionSettings.deliveryDays?.[0] || 'Lunes'
+  );
+  const [contact, setContact] = useState(initialContact);
+  const [address, setAddress] = useState(initialAddress);
+  const [notes, setNotes] = useState('');
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [consentAccepted, setConsentAccepted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [created, setCreated] = useState(null);
+
+  const variant = variants.find((item) => item.key === variantKey) || variants[0] || null;
+  const basePrice = Number(variant?.price) || Number(plan.price) || 0;
+  const extrasTotal = extras.reduce((sum, item) => sum + extraSubtotal(item), 0);
+  const discountPercent = Number(plan.discountPercent) || 0;
+  const discount = Math.round(((basePrice + extrasTotal) * discountPercent) / 100);
+  const discountedSubtotal = Math.max(basePrice + extrasTotal - discount, 0);
+  const freeShippingMin = Number(subscriptionSettings.freeShippingMin) || 0;
+  const shippingFee = Number(subscriptionSettings.shippingFee) || 0;
+  const shippingFree =
+    Boolean(plan.freeShipping) || (freeShippingMin > 0 && discountedSubtotal >= freeShippingMin);
+  const shipping = shippingFree ? 0 : shippingFee;
+  const total = discountedSubtotal + shipping;
+  const weightKg = extras.reduce((sum, item) => sum + extraWeightKg(item), 0);
+
+  const variantProductIds = useMemo(
+    () =>
+      new Set(
+        variants.map((item) => String(item.product?.id || item.product || '')).filter(Boolean)
+      ),
+    [variants]
+  );
+
+  const availableExtras = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return catalog
+      .filter((product) => product.inStock && product.price > 0)
+      .filter((product) => !variantProductIds.has(String(product.id)))
+      .filter((product) => {
+        if (!term) return true;
+        return `${product.name} ${product.shortDescription || ''}`.toLowerCase().includes(term);
+      })
+      .slice(0, visibleCount);
+  }, [catalog, search, visibleCount, variantProductIds]);
+
+  const addExtra = (product) => {
+    const isKilo = product.type === 'bulk' || (!product.price && product.pricePerKg > 0);
+    const key = `${product.id}:${isKilo ? 'kilo' : 'unit'}`;
+    setExtras((current) => {
+      const existing = current.find((item) => item.key === key);
+      if (existing) {
+        return current.map((item) => {
+          if (item.key !== key) return item;
+          if (item.modality === 'kilo') {
+            const step = Number(product.bulkStepKg) || 0.5;
+            return { ...item, kg: Math.round((item.kg + step) * 1000) / 1000 };
+          }
+          return { ...item, quantity: item.quantity + 1 };
+        });
+      }
+      return [
+        ...current,
+        {
+          key,
+          productId: product.id,
+          name: product.name,
+          modality: isKilo ? 'kilo' : 'unit',
+          quantity: isKilo ? 0 : 1,
+          kg: isKilo ? Number(product.bulkMinKg) || 0.5 : 0,
+          unitPrice: isKilo ? 0 : Number(product.price) || 0,
+          pricePerKg: isKilo ? Number(product.pricePerKg) || 0 : 0,
+          weightKg: Number(product.weightKg) || 0,
+          stepKg: Number(product.bulkStepKg) || 0.5,
+        },
+      ];
+    });
+  };
+
+  const changeExtra = (key, delta) => {
+    setExtras((current) =>
+      current
+        .map((item) => {
+          if (item.key !== key) return item;
+          if (item.modality === 'kilo') {
+            const next = Math.round((Number(item.kg) + delta * (item.stepKg || 0.5)) * 1000) / 1000;
+            return { ...item, kg: next };
+          }
+          return { ...item, quantity: Number(item.quantity) + delta };
+        })
+        .filter((item) =>
+          item.modality === 'kilo' ? Number(item.kg) > 0 : Number(item.quantity) > 0
+        )
+    );
+  };
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      const data = await apiFetch(`/api/storefront/subscriptions/plans/${encodeURIComponent(plan.slug)}`, {
+        method: 'POST',
+        body: {
+          variantKey,
+          extras: extras.map((item) => ({
+            productId: item.productId,
+            modality: item.modality,
+            quantity: item.modality === 'kilo' ? Number(item.kg) : Number(item.quantity),
+            amount: 0,
+          })),
+          contact,
+          address,
+          frequencyWeeks: Number(frequencyWeeks),
+          billingCycle: 'monthly',
+          preferredDeliveryDay: deliveryDay,
+          notes,
+          termsAccepted,
+          consentAccepted,
+          paymentMethod: 'transferencia',
+        },
+      });
+      setCreated(data);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (created?.subscription) {
+    const number = normalizeWhatsApp(site.whatsapp?.number || site.business?.whatsapp);
+    const message = encodeURIComponent(
+      `Hola, acabo de crear la suscripción ${created.subscription.planName}. Referencia: ${created.subscription.id}. Quiero coordinar el pago y la primera entrega.`
+    );
+    const whatsappUrl = number ? `https://wa.me/${number}?text=${message}` : null;
+
+    return (
+      <div className="container-page pb-16">
+        <div className="mx-auto max-w-2xl rounded-[2rem] border border-brand-ink/5 bg-white p-8 text-center shadow-soft">
+          <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-brand-mint text-brand-teal">
+            ✓
+          </span>
+          <h1 className="mt-4 text-3xl font-black text-brand-ink">Tu suscripción quedó creada</h1>
+          <p className="mt-2 text-sm leading-6 text-brand-ink/55">
+            Ya recibimos tu pedido. Te contactamos para coordinar el pago y la primera entrega.
+          </p>
+          <div className="mt-6 rounded-2xl bg-brand-cream p-4 text-left text-sm text-brand-ink/70">
+            <p><strong>Plan:</strong> {created.subscription.planName}</p>
+            <p className="mt-1"><strong>Referencia:</strong> {created.subscription.id}</p>
+            <p className="mt-1"><strong>Frecuencia:</strong> cada {created.subscription.frequencyWeeks} semanas</p>
+            <p className="mt-1"><strong>Día de entrega:</strong> {created.subscription.preferredDeliveryDay || deliveryDay}</p>
+            <p className="mt-1"><strong>Total del ciclo:</strong> {formatCurrency(created.subscription.totals?.total || total)}</p>
+          </div>
+          <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
+            {whatsappUrl ? (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center rounded-full bg-brand-ink px-5 py-3 text-sm font-extrabold text-white"
+              >
+                Coordinar por WhatsApp
+              </a>
+            ) : null}
+            <Link
+              href="/suscripcion#planes"
+              className="inline-flex items-center justify-center rounded-full border border-brand-ink/10 bg-brand-cream/60 px-5 py-3 text-sm font-extrabold text-brand-ink/70"
+            >
+              Volver a los planes
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container-page pb-16 pt-2">
+      <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
+        <div>
+          <header className="rounded-[2rem] border border-brand-ink/5 bg-white p-6 shadow-soft sm:p-8">
+            <p className="inline-flex items-center gap-2 rounded-full border border-brand-ink/10 bg-brand-cream px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-ink/60">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" aria-hidden="true" />
+              {plan.category?.name || 'Club de reposición'}
+            </p>
+            <h1 className="mt-4 text-3xl font-black leading-tight tracking-[-0.02em] text-brand-ink sm:text-4xl">
+              {plan.name}
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-brand-ink/55 sm:text-base">
+              {plan.description}
+            </p>
+            <p className="mt-4 text-3xl font-black text-brand-orange">
+              {basePrice > 0 ? formatCurrency(basePrice) : 'A cotizar'}
+              <span className="ml-1 text-xs font-bold text-brand-ink/45">/ ciclo mensual</span>
+            </p>
+            {plan.includedItems?.length ? (
+              <ul className="mt-5 grid gap-2 text-sm text-brand-ink/70 sm:grid-cols-2">
+                {plan.includedItems.map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <span className="mt-0.5 text-brand-teal">✓</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </header>
+
+          <section className="mt-5 rounded-[2rem] border border-brand-ink/5 bg-white p-6 shadow-soft sm:p-8">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
+              Personalizá tu plan
+            </p>
+            <h2 className="mt-2 text-2xl font-black text-brand-ink">Elegí los detalles</h2>
+
+            {variants.length ? (
+              <div className="mt-5">
+                <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-brand-ink/45">
+                  Alimento
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {variants.map((option) => (
+                    <button
+                      key={option.key}
+                      type="button"
+                      onClick={() => setVariantKey(option.key)}
+                      className={`rounded-2xl border px-4 py-2.5 text-left transition ${
+                        variantKey === option.key
+                          ? 'border-brand-purple bg-brand-lilac text-brand-purple'
+                          : 'border-brand-ink/10 bg-white text-brand-ink/60 hover:border-brand-purple/40'
+                      }`}
+                    >
+                      <span className="block text-sm font-black">{option.label}</span>
+                      <span className="mt-0.5 block text-[11px] font-bold">
+                        {formatCurrency(option.price)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              <label className="block">
+                <span className="field-label">Día de entrega</span>
+                <select
+                  className="field-input"
+                  value={deliveryDay}
+                  onChange={(event) => setDeliveryDay(event.target.value)}
+                >
+                  {(subscriptionSettings.deliveryDays?.length
+                    ? subscriptionSettings.deliveryDays
+                    : ['Lunes', 'Viernes']
+                  ).map((day) => (
+                    <option key={day} value={day}>{day}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="block">
+                <span className="field-label">Frecuencia</span>
+                <select
+                  className="field-input"
+                  value={frequencyWeeks}
+                  onChange={(event) => setFrequencyWeeks(event.target.value)}
+                >
+                  {(plan.frequencies?.length ? plan.frequencies : [4]).map((frequency) => (
+                    <option key={frequency} value={frequency}>
+                      Cada {frequency} semanas
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            {plan.allowExtras !== false && catalog.length ? (
+              <div className="mt-6 border-t border-brand-ink/5 pt-5">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-brand-ink/45">
+                      Productos extra
+                    </p>
+                    <p className="mt-1 text-xs text-brand-ink/45">
+                      Sumá lo que quieras a la entrega.
+                    </p>
+                  </div>
+                  <input
+                    className="field-input h-9 max-w-[220px] py-1 text-xs"
+                    placeholder="Buscar producto..."
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                  />
+                </div>
+
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {availableExtras.map((product) => (
+                    <button
+                      key={product.id}
+                      type="button"
+                      onClick={() => addExtra(product)}
+                      className="flex items-center gap-3 rounded-2xl border border-brand-ink/5 bg-brand-cream/45 p-3 text-left transition hover:border-brand-orange/40 hover:bg-brand-cream"
+                    >
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-lg">
+                        🐾
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-xs font-black text-brand-ink">
+                          {product.name}
+                        </span>
+                        <span className="mt-0.5 block text-[10px] font-bold text-brand-ink/45">
+                          {product.type === 'bulk' || (!product.price && product.pricePerKg)
+                            ? `${formatCurrency(product.pricePerKg)} / kg`
+                            : formatCurrency(product.price)}
+                        </span>
+                      </span>
+                      <span className="ml-auto text-brand-orange">+</span>
+                    </button>
+                  ))}
+                </div>
+
+                {!availableExtras.length ? (
+                  <p className="mt-3 rounded-2xl bg-brand-cream p-4 text-xs text-brand-ink/50">
+                    No encontramos productos con esa búsqueda.
+                  </p>
+                ) : null}
+                {catalog.length > visibleCount && search === '' ? (
+                  <button
+                    type="button"
+                    className="mt-3 text-xs font-bold text-brand-purple hover:underline"
+                    onClick={() => setVisibleCount((value) => value + 12)}
+                  >
+                    Ver más productos
+                  </button>
+                ) : null}
+
+                {extras.length ? (
+                  <div className="mt-4 space-y-2">
+                    {extras.map((item) => (
+                      <div
+                        key={item.key}
+                        className="flex flex-wrap items-center gap-2 rounded-2xl bg-brand-lilac/40 px-3 py-2.5 text-xs"
+                      >
+                        <span className="min-w-0 flex-1 truncate font-bold text-brand-ink">
+                          {item.name}
+                        </span>
+                        <button
+                          type="button"
+                          className="h-7 w-7 rounded-full bg-white font-black text-brand-ink/60"
+                          onClick={() => changeExtra(item.key, -1)}
+                        >
+                          −
+                        </button>
+                        <span className="w-14 text-center font-bold">
+                          {item.modality === 'kilo'
+                            ? `${formatNumber(item.kg, { maximumFractionDigits: 2 })} kg`
+                            : `${item.quantity} u.`}
+                        </span>
+                        <button
+                          type="button"
+                          className="h-7 w-7 rounded-full bg-white font-black text-brand-ink/60"
+                          onClick={() => changeExtra(item.key, 1)}
+                        >
+                          +
+                        </button>
+                        <span className="w-20 text-right font-black">
+                          {formatCurrency(extraSubtotal(item))}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </section>
+
+          {!comingSoon ? (
+            <form onSubmit={submit} className="mt-5 rounded-[2rem] border border-brand-ink/5 bg-white p-6 shadow-soft sm:p-8">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
+                Datos de entrega
+              </p>
+              <h2 className="mt-2 text-2xl font-black text-brand-ink">¿Dónde te lo llevamos?</h2>
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                <label className="block">
+                  <span className="field-label">Nombre *</span>
+                  <input
+                    className="field-input"
+                    required
+                    value={contact.firstName}
+                    onChange={(event) => setContact({ ...contact, firstName: event.target.value })}
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Apellido</span>
+                  <input
+                    className="field-input"
+                    value={contact.lastName}
+                    onChange={(event) => setContact({ ...contact, lastName: event.target.value })}
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Celular *</span>
+                  <input
+                    className="field-input"
+                    required
+                    value={contact.phone}
+                    onChange={(event) => setContact({ ...contact, phone: event.target.value })}
+                    placeholder="11 2345 6789"
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Email (opcional)</span>
+                  <input
+                    type="email"
+                    className="field-input"
+                    value={contact.email}
+                    onChange={(event) => setContact({ ...contact, email: event.target.value })}
+                  />
+                </label>
+                <label className="block sm:col-span-2">
+                  <span className="field-label">Calle *</span>
+                  <input
+                    className="field-input"
+                    required
+                    value={address.street}
+                    onChange={(event) => setAddress({ ...address, street: event.target.value })}
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Número *</span>
+                  <input
+                    className="field-input"
+                    required
+                    value={address.number}
+                    onChange={(event) => setAddress({ ...address, number: event.target.value })}
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Piso / depto</span>
+                  <input
+                    className="field-input"
+                    value={address.floor}
+                    onChange={(event) => setAddress({ ...address, floor: event.target.value })}
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Ciudad *</span>
+                  <input
+                    className="field-input"
+                    required
+                    value={address.city}
+                    onChange={(event) => setAddress({ ...address, city: event.target.value })}
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Provincia *</span>
+                  <input
+                    className="field-input"
+                    required
+                    value={address.province}
+                    onChange={(event) => setAddress({ ...address, province: event.target.value })}
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Código postal *</span>
+                  <input
+                    className="field-input"
+                    required
+                    value={address.postalCode}
+                    onChange={(event) => setAddress({ ...address, postalCode: event.target.value })}
+                  />
+                </label>
+                <label className="block sm:col-span-2">
+                  <span className="field-label">Referencias</span>
+                  <input
+                    className="field-input"
+                    value={address.references}
+                    onChange={(event) => setAddress({ ...address, references: event.target.value })}
+                  />
+                </label>
+                <label className="block sm:col-span-2">
+                  <span className="field-label">Notas</span>
+                  <textarea
+                    className="field-input min-h-20"
+                    value={notes}
+                    onChange={(event) => setNotes(event.target.value)}
+                    placeholder="Marca, indicaciones, horario..."
+                  />
+                </label>
+              </div>
+
+              <div className="mt-4 space-y-2 text-xs text-brand-ink/60">
+                <label className="flex items-start gap-2">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5"
+                    checked={termsAccepted}
+                    onChange={(event) => setTermsAccepted(event.target.checked)}
+                  />
+                  <span>
+                    Acepto los{' '}
+                    <Link href="/terminos-y-condiciones" className="font-bold text-brand-purple hover:underline">
+                      términos y condiciones
+                    </Link>
+                    .
+                  </span>
+                </label>
+                <label className="flex items-start gap-2">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5"
+                    checked={consentAccepted}
+                    onChange={(event) => setConsentAccepted(event.target.checked)}
+                  />
+                  <span>
+                    Autorizo el guardado de mis datos y el contacto para coordinar la suscripción.
+                  </span>
+                </label>
+              </div>
+
+              {error ? (
+                <p className="mt-4 rounded-2xl border border-error/20 bg-error/5 p-3 text-xs text-error">
+                  {error}
+                </p>
+              ) : null}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-ink px-5 py-3.5 text-sm font-extrabold text-white transition hover:bg-brand-purple disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading ? 'Creando suscripción...' : 'Confirmar suscripción'}
+                {!loading ? <span aria-hidden="true">→</span> : null}
+              </button>
+            </form>
+          ) : null}
+        </div>
+
+        <aside className="rounded-[2rem] border border-brand-ink/5 bg-white p-5 shadow-soft lg:sticky lg:top-28">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-ink/40">
+            Resumen
+          </p>
+          <h2 className="mt-1 text-xl font-black text-brand-ink">{plan.name}</h2>
+          <div className="mt-4 space-y-2 text-sm text-brand-ink/65">
+            <div className="flex justify-between gap-3">
+              <span>{variant ? `Alimento ${variant.label}` : 'Plan base'}</span>
+              <strong>{formatCurrency(basePrice)}</strong>
+            </div>
+            {extras.map((item) => (
+              <div key={item.key} className="flex justify-between gap-3 text-xs">
+                <span className="min-w-0 truncate">
+                  + {item.name}
+                  {item.modality === 'kilo'
+                    ? ` (${formatNumber(item.kg, { maximumFractionDigits: 2 })} kg)`
+                    : ` (${item.quantity} u.)`}
+                </span>
+                <strong>{formatCurrency(extraSubtotal(item))}</strong>
+              </div>
+            ))}
+            {discount > 0 ? (
+              <div className="flex justify-between gap-3 text-brand-teal">
+                <span>Descuento ({discountPercent}%)</span>
+                <strong>-{formatCurrency(discount)}</strong>
+              </div>
+            ) : null}
+            <div className="flex justify-between gap-3">
+              <span>Envío</span>
+              <strong>{shipping === 0 ? 'Sin costo' : formatCurrency(shipping)}</strong>
+            </div>
+            <div className="flex justify-between border-t border-brand-ink/5 pt-3 text-lg">
+              <span className="font-black text-brand-ink">Total del ciclo</span>
+              <strong className="text-brand-ink">{formatCurrency(total)}</strong>
+            </div>
+            {weightKg > 0 ? (
+              <p className="text-right text-[10px] text-brand-ink/40">
+                Peso estimado: {formatNumber(weightKg, { maximumFractionDigits: 2 })} kg
+              </p>
+            ) : null}
+            {shipping > 0 && freeShippingMin > 0 ? (
+              <p className="rounded-xl bg-brand-cream p-2 text-[10px] leading-4 text-brand-ink/50">
+                Te faltan {formatCurrency(Math.max(freeShippingMin - discountedSubtotal, 0))} para
+                tener envío gratis en este ciclo.
+              </p>
+            ) : null}
+          </div>
+
+          <div className="mt-4 rounded-2xl bg-brand-cream p-3 text-xs leading-5 text-brand-ink/55">
+            <p><strong className="text-brand-ink">Entrega:</strong> {deliveryDay}</p>
+            <p><strong className="text-brand-ink">Frecuencia:</strong> cada {frequencyWeeks} semanas</p>
+            <p><strong className="text-brand-ink">Pago:</strong> coordinamos por WhatsApp/transferencia</p>
+          </div>
+
+          <Link
+            href="/suscripcion#planes"
+            className="mt-4 inline-flex w-full items-center justify-center rounded-full border border-brand-ink/10 bg-brand-cream/60 px-4 py-2.5 text-xs font-extrabold text-brand-ink/65"
+          >
+            Comparar otros planes
+          </Link>
+        </aside>
+      </div>
+
+      {comingSoon ? <PlanNotice plan={plan} site={site} subscriptionSettings={subscriptionSettings} /> : null}
+    </div>
+  );
+}

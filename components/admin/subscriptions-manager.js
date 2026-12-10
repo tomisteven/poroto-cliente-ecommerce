@@ -149,11 +149,15 @@ export default function SubscriptionsManager() {
 
   const [plans, setPlans] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [subscriptionCategories, setSubscriptionCategories] = useState([]);
+  const [products, setProducts] = useState([]);
   const [plansLoading, setPlansLoading] = useState(true);
   const [plansError, setPlansError] = useState('');
   const [plansReloadKey, setPlansReloadKey] = useState(0);
   const [planModalOpen, setPlanModalOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState(null);
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [categorySaving, setCategorySaving] = useState(false);
 
   const [subscriptions, setSubscriptions] = useState([]);
   const [pagination, setPagination] = useState(null);
@@ -195,11 +199,21 @@ export default function SubscriptionsManager() {
     Promise.all([
       apiFetch('/api/admin/subscriptions/plans'),
       apiFetch('/api/admin/categories?limit=200'),
+      apiFetch('/api/admin/subscriptions/categories'),
+      apiFetch('/api/admin/products?limit=100&status=activo&page=1'),
+      apiFetch('/api/admin/products?limit=100&status=activo&page=2'),
+      apiFetch('/api/admin/products?limit=100&status=activo&page=3'),
     ])
-      .then(([planData, categoryData]) => {
+      .then(([planData, categoryData, subscriptionCategoryData, productPage1, productPage2, productPage3]) => {
         if (!active) return;
         setPlans(planData.items || []);
         setCategories(categoryData.items || []);
+        setSubscriptionCategories(subscriptionCategoryData.items || []);
+        setProducts([
+          ...(productPage1.items || []),
+          ...(productPage2.items || []),
+          ...(productPage3.items || []),
+        ]);
       })
       .catch((requestError) => {
         if (active) setPlansError(requestError.message);
@@ -317,6 +331,26 @@ export default function SubscriptionsManager() {
   const openNewPlan = () => {
     setEditingPlan(null);
     setPlanModalOpen(true);
+  };
+
+  const createCategory = async (event) => {
+    event.preventDefault();
+    const name = newCategoryName.trim();
+    if (!name) return;
+    setCategorySaving(true);
+    try {
+      await apiFetch('/api/admin/subscriptions/categories', {
+        method: 'POST',
+        body: { name, isActive: true },
+      });
+      setNewCategoryName('');
+      setNotice('Categoría creada.');
+      setPlansReloadKey((value) => value + 1);
+    } catch (requestError) {
+      setPlansError(requestError.message);
+    } finally {
+      setCategorySaving(false);
+    }
   };
 
   const openEditPlan = (plan) => {
@@ -529,6 +563,44 @@ export default function SubscriptionsManager() {
         <div className="space-y-4">
           {plansError ? <Alert tone="error">{plansError}</Alert> : null}
           {plansLoading ? <Spinner label="Cargando planes..." /> : null}
+          <section className="surface-card p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-extrabold">Categorías comerciales</h2>
+                <p className="mt-1 text-xs leading-5 text-muted">
+                  Agrupá los planes por tipo de reposición. Podés crear nuevas categorías sin cambiar el código.
+                </p>
+              </div>
+              <form className="flex w-full gap-2 sm:w-auto" onSubmit={createCategory}>
+                <input
+                  className="field-input h-9 min-w-0 flex-1 py-1 text-xs sm:w-56"
+                  placeholder="Nueva categoría"
+                  value={newCategoryName}
+                  onChange={(event) => setNewCategoryName(event.target.value)}
+                />
+                <button type="submit" className="btn-primary px-3 py-1.5 text-xs" disabled={categorySaving}>
+                  {categorySaving ? '...' : 'Crear'}
+                </button>
+              </form>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {subscriptionCategories.map((category) => (
+                <span
+                  key={category.id}
+                  className={`rounded-full border px-3 py-1 text-[11px] font-bold ${
+                    category.isActive
+                      ? 'border-brand-teal/20 bg-brand-mint text-brand-teal'
+                      : 'border-border bg-surface text-muted'
+                  }`}
+                >
+                  {category.name}
+                </span>
+              ))}
+              {!subscriptionCategories.length ? (
+                <span className="text-xs text-muted">Todavía no hay categorías.</span>
+              ) : null}
+            </div>
+          </section>
           {!plansLoading && !plans.length ? (
             <EmptyState
               title="Todavía no hay planes"
@@ -544,6 +616,8 @@ export default function SubscriptionsManager() {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge tone="info">{planTypeLabel(plan.type)}</Badge>
+                        {plan.category?.name ? <Badge tone="neutral">{plan.category.name}</Badge> : null}
+                        {plan.level ? <Badge tone="neutral">{plan.level}</Badge> : null}
                         <Badge tone={plan.isActive ? 'success' : 'neutral'}>
                           {plan.isActive ? 'Activo' : 'Inactivo'}
                         </Badge>
@@ -565,7 +639,17 @@ export default function SubscriptionsManager() {
                     <div className="rounded-base bg-surface p-2.5">
                       <p className="text-muted">Precio</p>
                       <p className="mt-1 text-sm font-bold">
-                        {plan.price > 0 ? formatCurrency(plan.price) : 'A cotizar'}
+                        {plan.price > 0
+                          ? formatCurrency(plan.price)
+                          : plan.priceVariants?.length
+                            ? `Desde ${formatCurrency(
+                                Math.min(
+                                  ...plan.priceVariants
+                                    .map((variant) => Number(variant.price) || 0)
+                                    .filter(Boolean)
+                                )
+                              )}`
+                            : 'A cotizar'}
                       </p>
                     </div>
                     <div className="rounded-base bg-surface p-2.5">
@@ -892,6 +976,18 @@ export default function SubscriptionsManager() {
                   <Field label="Descuento suscriptor (%)" htmlFor="sub-discount">
                     <input id="sub-discount" type="number" min="0" max="100" step="0.1" className="field-input" value={settingsForm.subscriberDiscountPercent ?? 5} onChange={(event) => setSettingsField('subscriberDiscountPercent', event.target.value)} />
                   </Field>
+                  <Field label="Descuento personalizado (%)" htmlFor="sub-custom-discount">
+                    <input id="sub-custom-discount" type="number" min="0" max="100" step="0.1" className="field-input" value={settingsForm.customDiscountPercent ?? 25} onChange={(event) => setSettingsField('customDiscountPercent', event.target.value)} />
+                  </Field>
+                  <Field label="Costo de envío ($)" htmlFor="sub-shipping-fee">
+                    <input id="sub-shipping-fee" type="number" min="0" className="field-input" value={settingsForm.shippingFee ?? 1500} onChange={(event) => setSettingsField('shippingFee', event.target.value)} />
+                  </Field>
+                  <Field label="Costo real de envío ($)" htmlFor="sub-shipping-cost" hint="Para calcular ganancia y margen.">
+                    <input id="sub-shipping-cost" type="number" min="0" className="field-input" value={settingsForm.shippingCost ?? 1500} onChange={(event) => setSettingsField('shippingCost', event.target.value)} />
+                  </Field>
+                  <Field label="Envío gratis desde ($)" htmlFor="sub-free-min">
+                    <input id="sub-free-min" type="number" min="0" className="field-input" value={settingsForm.freeShippingMin ?? 30000} onChange={(event) => setSettingsField('freeShippingMin', event.target.value)} />
+                  </Field>
                   <Field label="Envío gratis hasta (km)" htmlFor="sub-radius">
                     <input id="sub-radius" type="number" min="0" step="0.1" className="field-input" value={settingsForm.freeShippingRadiusKm ?? 5} onChange={(event) => setSettingsField('freeShippingRadiusKm', event.target.value)} />
                   </Field>
@@ -1051,6 +1147,8 @@ export default function SubscriptionsManager() {
         open={planModalOpen}
         plan={editingPlan}
         categories={categories}
+        subscriptionCategories={subscriptionCategories}
+        products={products}
         onClose={() => setPlanModalOpen(false)}
         onSaved={() => {
           setPlanModalOpen(false);
@@ -1104,6 +1202,33 @@ export default function SubscriptionsManager() {
                     MP: {detail.subscription.preapprovalStatus}
                   </p>
                 ) : null}
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-base border border-border p-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-muted">Importes</p>
+                <div className="mt-2 space-y-1 text-xs">
+                  <div className="flex justify-between"><span>Subtotal</span><strong>{formatCurrency(detail.subscription.totals?.subtotal)}</strong></div>
+                  <div className="flex justify-between"><span>Descuento</span><strong>-{formatCurrency(detail.subscription.totals?.discount)}</strong></div>
+                  <div className="flex justify-between"><span>Envío</span><strong>{formatCurrency(detail.subscription.totals?.shipping)}</strong></div>
+                  <div className="flex justify-between border-t border-border pt-2 text-sm"><span className="font-bold">Total</span><strong>{formatCurrency(detail.subscription.totals?.total)}</strong></div>
+                </div>
+              </div>
+              <div className="rounded-base border border-border p-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-muted">Rentabilidad estimada</p>
+                <div className="mt-2 space-y-1 text-xs">
+                  <div className="flex justify-between"><span>Costo de productos</span><strong>{detail.subscription.totals?.productCost == null ? 'Costo pendiente' : formatCurrency(detail.subscription.totals.productCost)}</strong></div>
+                  <div className="flex justify-between"><span>Costo de envío</span><strong>{detail.subscription.totals?.shippingCost == null ? 'Sin dato' : formatCurrency(detail.subscription.totals.shippingCost)}</strong></div>
+                  <div className="flex justify-between"><span>Ganancia</span><strong>{detail.subscription.totals?.profit == null ? 'Sin calcular' : formatCurrency(detail.subscription.totals.profit)}</strong></div>
+                  <div className="flex justify-between border-t border-border pt-2 text-sm"><span className="font-bold">Margen</span><strong>{detail.subscription.totals?.margin == null ? 'Sin calcular' : `${detail.subscription.totals.margin}%`}</strong></div>
+                  {detail.subscription.totals?.costSource === 'estimate' ? (
+                    <p className="pt-1 text-[11px] leading-4 text-muted">Usa el costo estimado del plan. Cargá los costos de los productos para el cálculo real.</p>
+                  ) : null}
+                  {detail.subscription.totals?.costSource === 'incomplete' ? (
+                    <p className="pt-1 text-[11px] leading-4 text-muted">Faltan costos de productos: la ganancia no se calcula.</p>
+                  ) : null}
+                </div>
               </div>
             </div>
 

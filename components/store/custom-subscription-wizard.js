@@ -30,11 +30,6 @@ function itemSubtotal(item) {
   return Math.round((Number(item.unitPrice) || 0) * (Number(item.quantity) || 0));
 }
 
-function itemWeight(item) {
-  if (item.mode === 'kilo') return Number(item.kg) || 0;
-  return (Number(item.weightKg) || 0) * (Number(item.quantity) || 0);
-}
-
 function normalizeWhatsApp(value) {
   let digits = String(value || '').replace(/\D/g, '');
   if (!digits) return '';
@@ -44,7 +39,12 @@ function normalizeWhatsApp(value) {
   return digits;
 }
 
-export default function CustomSubscriptionWizard({ plan, catalog = [], settings = {} }) {
+export default function CustomSubscriptionWizard({
+  plan,
+  catalog = [],
+  settings = {},
+  subscriptionSettings = {},
+}) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
   const [visibleCount, setVisibleCount] = useState(24);
@@ -53,13 +53,14 @@ export default function CustomSubscriptionWizard({ plan, catalog = [], settings 
     plan?.frequencies?.includes(4) ? 4 : plan?.frequencies?.[0] || 4
   );
   const [billingCycle, setBillingCycle] = useState('monthly');
+  const [preferredDeliveryDay, setPreferredDeliveryDay] = useState(
+    subscriptionSettings.deliveryDays?.[0] || 'Lunes'
+  );
   const [contact, setContact] = useState(initialContact);
   const [address, setAddress] = useState(initialAddress);
   const [notes, setNotes] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [consentAccepted, setConsentAccepted] = useState(false);
-  const [shipping, setShipping] = useState(null);
-  const [quoting, setQuoting] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [created, setCreated] = useState(null);
@@ -87,13 +88,15 @@ export default function CustomSubscriptionWizard({ plan, catalog = [], settings 
     () => selected.reduce((sum, item) => sum + itemSubtotal(item), 0),
     [selected]
   );
-  const weightKg = useMemo(
-    () => selected.reduce((sum, item) => sum + itemWeight(item), 0),
-    [selected]
-  );
-  const discountPercent = Number(plan?.discountPercent) || 25;
+  const discountPercent =
+    Number(plan?.discountPercent) || Number(subscriptionSettings.customDiscountPercent) || 25;
   const discount = Math.round((subtotal * discountPercent) / 100);
-  const shippingCost = Number(shipping?.cost) || 0;
+  const freeShippingMin = Number(subscriptionSettings.freeShippingMin) || 0;
+  const shippingFee = Number(subscriptionSettings.shippingFee) || 0;
+  const discountedSubtotal = Math.max(subtotal - discount, 0);
+  const shippingFree = freeShippingMin > 0 && discountedSubtotal >= freeShippingMin;
+  const shippingCost = shippingFree ? 0 : shippingFee;
+  const shipping = { freeShippingApplied: shippingFree, cost: shippingCost };
   const estimatedTotal = Math.max(subtotal - discount + shippingCost, 0);
 
   const billingWeeks = Math.max(Number(frequencyWeeks) || 1, 1);
@@ -119,54 +122,6 @@ export default function CustomSubscriptionWizard({ plan, catalog = [], settings 
   useEffect(() => {
     setVisibleCount(24);
   }, [search, category]);
-
-  useEffect(() => {
-    if (!selected.length) {
-      setShipping(null);
-      return undefined;
-    }
-    if (!address.street || !address.number || !address.city || !address.province || !address.postalCode) {
-      setShipping(null);
-      return undefined;
-    }
-
-    let active = true;
-    const timer = window.setTimeout(async () => {
-      setQuoting(true);
-      try {
-        const data = await apiFetch('/api/storefront/shipping/quote', {
-          method: 'POST',
-          body: {
-            deliveryMethod: 'delivery',
-            ...address,
-            subtotal,
-            weightKg,          },
-        });
-        if (active) setShipping(data);
-      } catch (requestError) {
-        if (active) setShipping(null);
-      } finally {
-        if (active) setQuoting(false);
-      }
-    }, 700);
-
-    return () => {
-      active = false;
-      window.clearTimeout(timer);
-    };
-  }, [
-    address.street,
-    address.number,
-    address.floor,
-    address.city,
-    address.province,
-    address.postalCode,
-    address.references,
-    discount,
-    selected.length,
-    subtotal,
-    weightKg,
-  ]);
 
   const addProduct = (product, requestedMode) => {
     const mode = requestedMode || (product.type === 'bulk' ? 'kilo' : 'unit');
@@ -250,6 +205,7 @@ export default function CustomSubscriptionWizard({ plan, catalog = [], settings 
           address,
           frequencyWeeks,
           billingCycle,
+          preferredDeliveryDay,
           items: selected.map((item) => ({
             productId: item.productId,
             modality: item.mode === 'kilo' ? 'kilo' : 'unit',
@@ -513,6 +469,26 @@ export default function CustomSubscriptionWizard({ plan, catalog = [], settings 
                 Cada {frequency} semana{frequency === 1 ? '' : 's'}
               </button>
             ))}
+          </div>
+
+          <div className="mt-4">
+            <label className="field-label" htmlFor="custom-delivery-day">Día de entrega</label>
+            <select
+              id="custom-delivery-day"
+              className="field-input"
+              value={preferredDeliveryDay}
+              onChange={(event) => setPreferredDeliveryDay(event.target.value)}
+            >
+              {(subscriptionSettings.deliveryDays?.length
+                ? subscriptionSettings.deliveryDays
+                : ['Lunes', 'Viernes']
+              ).map((day) => (
+                <option key={day} value={day}>{day}</option>
+              ))}
+            </select>
+            <p className="mt-1 text-[11px] text-muted">
+              Coordinamos la entrega para el día elegido.
+            </p>
           </div>
 
           <div className="mt-5 border-t border-border pt-4">
@@ -801,22 +777,17 @@ export default function CustomSubscriptionWizard({ plan, catalog = [], settings 
           <div className="flex justify-between">
             <span className="text-muted">Envío</span>
             <strong>
-              {quoting
-                ? 'Calculando...'
-                : shipping
-                  ? shipping.freeShippingApplied
-                    ? 'Sin costo'
-                    : formatCurrency(shipping.cost)
-                  : 'A coordinar'}
+              {shipping.freeShippingApplied ? 'Sin costo' : formatCurrency(shipping.cost)}
             </strong>
           </div>
           <div className="flex justify-between border-t border-border pt-3 text-lg font-extrabold">
             <span>Total del ciclo</span>
             <span>{formatCurrency(estimatedTotal)}</span>
           </div>
-          {!shipping ? (
+          {!shipping.freeShippingApplied && freeShippingMin > 0 ? (
             <p className="text-right text-[11px] leading-4 text-muted">
-              El envío se calcula al completar la dirección o se coordina por WhatsApp.
+              Te faltan {formatCurrency(Math.max(freeShippingMin - discountedSubtotal, 0))} para
+              envío gratis.
             </p>
           ) : null}
         </div>

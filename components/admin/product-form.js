@@ -35,6 +35,8 @@ function emptyProduct() {
     offerEndsAt: '',
     pricePerKg: '',
     saleByKg: false,
+    cost: '',
+    costPerKg: '',
     options: [],
     stock: '0',
     stockKg: '0',
@@ -87,10 +89,13 @@ function mapProduct(product) {
     offerEndsAt: toDateTimeLocal(product.offerEndsAt),
     pricePerKg: product.pricePerKg ?? '',
     saleByKg: Boolean(product.saleByKg),
+    cost: product.cost ?? '',
+    costPerKg: product.costPerKg ?? '',
     options: (product.options || []).map((option) => ({
       id: option.id || option._id || '',
       label: option.label || '',
       price: option.price ?? '',
+      cost: option.cost ?? '',
       stock: option.stock === null || option.stock === undefined ? '' : option.stock,
       sku: option.sku || '',
       isActive: option.isActive !== false,
@@ -466,7 +471,7 @@ export default function ProductForm({ productId }) {
   const addOption = () => {
     setForm((current) => ({
       ...current,
-      options: [...current.options, { id: '', label: '', price: '', stock: '', sku: '', isActive: true }],
+      options: [...current.options, { id: '', label: '', price: '', cost: '', stock: '', sku: '', isActive: true }],
     }));
   };
 
@@ -529,6 +534,10 @@ export default function ProductForm({ productId }) {
           ...(option.id ? { id: option.id } : {}),
           label: String(option.label || '').trim(),
           price: option.price === '' ? 0 : Number(option.price),
+          cost:
+            option.cost === '' || option.cost === null || option.cost === undefined
+              ? null
+              : Number(option.cost),
           stock:
             option.stock === '' || option.stock === null || option.stock === undefined
               ? null
@@ -1020,6 +1029,41 @@ export default function ProductForm({ productId }) {
                 )}
               </div>
 
+              <div className="mt-4 grid gap-3 rounded-base border border-border bg-surface p-4 sm:grid-cols-2">
+                <Field
+                  label="Costo por unidad"
+                  htmlFor="cost"
+                  hint="Costo interno para calcular ganancia. No se muestra en la tienda."
+                >
+                  <input
+                    id="cost"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    className="field-input"
+                    value={form.cost}
+                    onChange={(event) => setField('cost', event.target.value)}
+                    placeholder="Opcional"
+                  />
+                </Field>
+                <Field
+                  label="Costo por kilo"
+                  htmlFor="costPerKg"
+                  hint="Costo interno para productos fraccionados."
+                >
+                  <input
+                    id="costPerKg"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    className="field-input"
+                    value={form.costPerKg}
+                    onChange={(event) => setField('costPerKg', event.target.value)}
+                    placeholder="Opcional"
+                  />
+                </Field>
+              </div>
+
               <div className="mt-5 rounded-base border border-border bg-surface p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
@@ -1087,6 +1131,17 @@ export default function ProductForm({ productId }) {
                               className="field-input"
                               value={option.price}
                               onChange={(event) => setOption(index, 'price', event.target.value)}
+                            />
+                          </Field>
+                          <Field label="Costo (opcional)" htmlFor={`option-cost-${index}`}>
+                            <input
+                              id={`option-cost-${index}`}
+                              type="number"
+                              min="0"
+                              step="1"
+                              className="field-input"
+                              value={option.cost ?? ''}
+                              onChange={(event) => setOption(index, 'cost', event.target.value)}
                             />
                           </Field>
                           <Field

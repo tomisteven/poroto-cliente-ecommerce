@@ -7,10 +7,38 @@ import MediaPicker from './media-picker';
 
 const PLAN_TYPES = [
   ['esencial', 'Esencial'],
-  ['completo_gato', 'Completo Gato'],
-  ['completo_perro', 'Completo Perro'],
-  ['multi_mascota', 'Multi-mascota'],
+  ['piedras', 'Piedras sanitarias'],
+  ['piedras_comida', 'Piedras + comida'],
+  ['completo_accesorios', 'Completo + accesorios'],
+  ['completo_gato', 'Completo Gato (legacy)'],
+  ['completo_perro', 'Completo Perro (legacy)'],
+  ['multi_mascota', 'Multi-mascota (legacy)'],
   ['personalizado', 'Personalizado'],
+];
+
+const LEVELS = [
+  ['', 'Sin nivel'],
+  ['basico', 'Básico'],
+  ['premium', 'Premium'],
+  ['completo', 'Completo'],
+];
+
+const CADENCES = [
+  ['every_delivery', 'Cada entrega'],
+  ['monthly', 'Mensual'],
+  ['bimonthly', 'Cada 2 meses'],
+  ['once', 'Solo la primera'],
+];
+
+const COMPONENT_ROLES = [
+  ['base', 'Base'],
+  ['food', 'Alimento (se elige por variante)'],
+  ['extra', 'Extra'],
+];
+
+const PRICE_MODES = [
+  ['fixed', 'Precio fijo del plan'],
+  ['catalog', 'Calcular desde catálogo'],
 ];
 
 const SPECIES = [
@@ -32,12 +60,15 @@ const FREQUENCIES = [1, 2, 4, 6, 8];
 function emptyTemplateItem() {
   return {
     label: '',
+    product: '',
     category: '',
     species: 'todos',
     modality: 'any',
     quantity: 1,
     minAmount: 0,
     choiceGroup: '',
+    cadence: 'every_delivery',
+    role: 'base',
     required: true,
     notes: '',
   };
@@ -49,9 +80,19 @@ function emptyPlan() {
     slug: '',
     description: '',
     type: 'esencial',
+    category: '',
+    level: '',
     templateItems: [],
     frequencies: [...FREQUENCIES],
+    priceMode: 'fixed',
     price: 0,
+    priceVariants: [],
+    billingPeriod: 'monthly',
+    deliveryFrequencyWeeks: 4,
+    allowExtras: true,
+    applySubscriberDiscount: true,
+    costEstimate: '',
+    freeShipping: false,
     includedItems: '',
     discountPercent: 0,
     image: null,
@@ -76,19 +117,38 @@ function mapPlan(plan) {
   return {
     ...emptyPlan(),
     ...plan,
+    category: plan.category?.id || plan.category || '',
+    level: plan.level || '',
     templateItems: (plan.templateItems || []).map((item) => ({
       label: item.label || '',
+      product: item.product?.id || item.product || '',
       category: item.category?.id || item.category || '',
       species: item.species || 'todos',
       modality: item.modality || 'any',
       quantity: item.quantity ?? 1,
       minAmount: item.minAmount ?? 0,
       choiceGroup: item.choiceGroup || '',
+      cadence: item.cadence || 'every_delivery',
+      role: item.role || 'base',
       required: item.required !== false,
       notes: item.notes || '',
     })),
+    priceVariants: (plan.priceVariants || []).map((variant) => ({
+      key: variant.key || '',
+      label: variant.label || '',
+      product: variant.product?.id || variant.product || '',
+      price: variant.price ?? 0,
+      foodWeightKg: variant.foodWeightKg ?? 1,
+    })),
     frequencies: plan.frequencies?.length ? plan.frequencies : [...FREQUENCIES],
     price: Number(plan.price) || 0,
+    priceMode: plan.priceMode || 'fixed',
+    billingPeriod: plan.billingPeriod || 'monthly',
+    deliveryFrequencyWeeks: plan.deliveryFrequencyWeeks ?? 4,
+    allowExtras: plan.allowExtras !== false,
+    applySubscriberDiscount: plan.applySubscriberDiscount !== false,
+    costEstimate: plan.costEstimate ?? '',
+    freeShipping: Boolean(plan.freeShipping),
     includedItems: (plan.includedItems || []).join('\n'),
     benefits: (plan.benefits || []).join('\n'),
     seo: {
@@ -101,7 +161,15 @@ function mapPlan(plan) {
   };
 }
 
-export default function SubscriptionPlanForm({ open, plan, categories = [], onClose, onSaved }) {
+export default function SubscriptionPlanForm({
+  open,
+  plan,
+  categories = [],
+  subscriptionCategories = [],
+  products = [],
+  onClose,
+  onSaved,
+}) {
   const [form, setForm] = useState(emptyPlan);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -145,6 +213,32 @@ export default function SubscriptionPlanForm({ open, plan, categories = [], onCl
     setForm((current) => ({
       ...current,
       templateItems: current.templateItems.filter((_, itemIndex) => itemIndex !== index),
+    }));
+  };
+
+  const addPriceVariant = () => {
+    setForm((current) => ({
+      ...current,
+      priceVariants: [
+        ...current.priceVariants,
+        { key: '', label: '', product: '', price: 0, foodWeightKg: 1 },
+      ],
+    }));
+  };
+
+  const setPriceVariant = (index, key, value) => {
+    setForm((current) => ({
+      ...current,
+      priceVariants: current.priceVariants.map((variant, variantIndex) =>
+        variantIndex === index ? { ...variant, [key]: value } : variant
+      ),
+    }));
+  };
+
+  const removePriceVariant = (index) => {
+    setForm((current) => ({
+      ...current,
+      priceVariants: current.priceVariants.filter((_, variantIndex) => variantIndex !== index),
     }));
   };
 
@@ -206,15 +300,34 @@ export default function SubscriptionPlanForm({ open, plan, categories = [], onCl
     try {
       const payload = {
         ...form,
+        category: form.category || null,
+        level: form.level || null,
         image: form.image || null,
         templateItems: form.templateItems.map((item) => ({
           ...item,
+          product: item.product || null,
           category: item.category || null,
           quantity: Number(item.quantity) || 0,
           minAmount: Number(item.minAmount) || 0,
         })),
+        priceVariants: form.priceVariants.map((variant) => ({
+          ...variant,
+          product: variant.product || null,
+          price: Number(variant.price) || 0,
+          foodWeightKg: Number(variant.foodWeightKg) || 0,
+        })),
         discountPercent: Number(form.discountPercent) || 0,
         price: Number(form.price) || 0,
+        priceMode: form.priceMode || 'fixed',
+        billingPeriod: form.billingPeriod || 'monthly',
+        deliveryFrequencyWeeks: Number(form.deliveryFrequencyWeeks) || 4,
+        allowExtras: form.allowExtras !== false,
+        applySubscriberDiscount: form.applySubscriberDiscount !== false,
+        costEstimate:
+          form.costEstimate === '' || form.costEstimate === null
+            ? null
+            : Number(form.costEstimate) || 0,
+        freeShipping: Boolean(form.freeShipping),
         includedItems: splitLines(form.includedItems),
         benefits: splitLines(form.benefits),
         order: Number(form.order) || 0,
@@ -292,10 +405,47 @@ export default function SubscriptionPlanForm({ open, plan, categories = [], onCl
                 ))}
               </select>
             </Field>
+            <Field label="Categoría comercial" htmlFor="plan-category">
+              <select
+                id="plan-category"
+                className="field-input"
+                value={form.category || ''}
+                onChange={(event) => setField('category', event.target.value)}
+              >
+                <option value="">Sin categoría</option>
+                {subscriptionCategories.map((category) => (
+                  <option key={category.id} value={category.id}>{category.name}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Nivel" htmlFor="plan-level">
+              <select
+                id="plan-level"
+                className="field-input"
+                value={form.level || ''}
+                onChange={(event) => setField('level', event.target.value)}
+              >
+                {LEVELS.map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Modo de precio" htmlFor="plan-price-mode">
+              <select
+                id="plan-price-mode"
+                className="field-input"
+                value={form.priceMode || 'fixed'}
+                onChange={(event) => setField('priceMode', event.target.value)}
+              >
+                {PRICE_MODES.map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+            </Field>
             <Field
               label="Precio de la suscripción"
               htmlFor="plan-price"
-              hint="Precio final por ciclo. Si es 0, se calcula según los productos y la tienda muestra “A cotizar”."
+              hint="Precio final por ciclo. Si es 0, se usa la variante elegida o se calcula desde los productos."
             >
               <input
                 id="plan-price"
@@ -307,7 +457,7 @@ export default function SubscriptionPlanForm({ open, plan, categories = [], onCl
                 onChange={(event) => setField('price', event.target.value)}
               />
             </Field>
-            <Field label="Descuento del plan (%)" htmlFor="plan-discount" hint="0 usa el descuento global de suscriptores.">
+            <Field label="Descuento del plan (%)" htmlFor="plan-discount" hint="0 no aplica descuento propio.">
               <input
                 id="plan-discount"
                 type="number"
@@ -319,6 +469,66 @@ export default function SubscriptionPlanForm({ open, plan, categories = [], onCl
                 onChange={(event) => setField('discountPercent', event.target.value)}
               />
             </Field>
+            <Field label="Costo estimado del ciclo" htmlFor="plan-cost-estimate" hint="Se usa si los productos todavía no tienen costo cargado.">
+              <input
+                id="plan-cost-estimate"
+                type="number"
+                min="0"
+                step="1"
+                className="field-input"
+                value={form.costEstimate ?? ''}
+                onChange={(event) => setField('costEstimate', event.target.value)}
+                placeholder="Opcional"
+              />
+            </Field>
+            <Field label="Periodo de facturación" htmlFor="plan-billing-period">
+              <select
+                id="plan-billing-period"
+                className="field-input"
+                value={form.billingPeriod || 'monthly'}
+                onChange={(event) => setField('billingPeriod', event.target.value)}
+              >
+                <option value="monthly">Mensual</option>
+                <option value="weekly">Semanal</option>
+              </select>
+            </Field>
+            <Field label="Frecuencia de entrega (semanas)" htmlFor="plan-delivery-frequency">
+              <input
+                id="plan-delivery-frequency"
+                type="number"
+                min="1"
+                max="52"
+                className="field-input"
+                value={form.deliveryFrequencyWeeks ?? 4}
+                onChange={(event) => setField('deliveryFrequencyWeeks', event.target.value)}
+              />
+            </Field>
+            <div className="flex flex-col justify-end gap-2 rounded-base border border-border bg-surface p-3 text-xs font-semibold">
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={form.allowExtras !== false}
+                  onChange={(event) => setField('allowExtras', event.target.checked)}
+                />
+                Permitir productos extra
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={form.applySubscriberDiscount !== false}
+                  onChange={(event) => setField('applySubscriberDiscount', event.target.checked)}
+                />
+                Aplicar descuento global de suscriptor
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={Boolean(form.freeShipping)}
+                  onChange={(event) => setField('freeShipping', event.target.checked)}
+                />
+                Envío sin cargo incluido en el plan
+              </label>
+            </div>
           </div>
 
           <Field label="Descripción" htmlFor="plan-description">
@@ -344,6 +554,95 @@ export default function SubscriptionPlanForm({ open, plan, categories = [], onCl
               placeholder={'Alimento para gatos\nPiedras sanitarias\n1 snack o juguete'}
             />
           </Field>
+
+          <div className="rounded-base border border-border bg-surface p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-bold">Variantes de precio por alimento</p>
+                <p className="mt-0.5 text-xs text-muted">
+                  Para planes con comida: cada variante define la marca, el producto que se entrega y el precio del ciclo.
+                </p>
+              </div>
+              <button type="button" className="btn-outline px-3 py-2 text-xs" onClick={addPriceVariant}>
+                + Agregar variante
+              </button>
+            </div>
+
+            <div className="mt-3 space-y-3">
+              {form.priceVariants.map((variant, index) => (
+                <div key={index} className="rounded-base border border-border bg-background p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold uppercase tracking-wide text-muted">
+                      Variante {index + 1}
+                    </p>
+                    <button
+                      type="button"
+                      className="text-xs font-semibold text-error"
+                      onClick={() => removePriceVariant(index)}
+                    >
+                      Quitar
+                    </button>
+                  </div>
+                  <div className="mt-2 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    <Field label="Nombre visible" htmlFor={`variant-label-${index}`}>
+                      <input
+                        id={`variant-label-${index}`}
+                        className="field-input"
+                        value={variant.label}
+                        onChange={(event) => setPriceVariant(index, 'label', event.target.value)}
+                        placeholder="Excellent"
+                      />
+                    </Field>
+                    <Field label="Clave" htmlFor={`variant-key-${index}`} hint="Ej.: excellent">
+                      <input
+                        id={`variant-key-${index}`}
+                        className="field-input"
+                        value={variant.key}
+                        onChange={(event) => setPriceVariant(index, 'key', event.target.value)}
+                      />
+                    </Field>
+                    <Field label="Producto de comida" htmlFor={`variant-product-${index}`}>
+                      <select
+                        id={`variant-product-${index}`}
+                        className="field-input"
+                        value={variant.product || ''}
+                        onChange={(event) => setPriceVariant(index, 'product', event.target.value)}
+                      >
+                        <option value="">Sin producto</option>
+                        {products.map((product) => (
+                          <option key={product.id} value={product.id}>{product.name}</option>
+                        ))}
+                      </select>
+                    </Field>
+                    <Field label="Precio del ciclo" htmlFor={`variant-price-${index}`}>
+                      <input
+                        id={`variant-price-${index}`}
+                        type="number"
+                        min="0"
+                        step="1"
+                        className="field-input"
+                        value={variant.price}
+                        onChange={(event) => setPriceVariant(index, 'price', event.target.value)}
+                      />
+                    </Field>
+                    <Field label="Kilos de comida" htmlFor={`variant-kg-${index}`}>
+                      <input
+                        id={`variant-kg-${index}`}
+                        type="number"
+                        min="0"
+                        step="0.1"
+                        className="field-input"
+                        value={variant.foodWeightKg}
+                        onChange={(event) =>
+                          setPriceVariant(index, 'foodWeightKg', event.target.value)
+                        }
+                      />
+                    </Field>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
 
           <div>
             <p className="field-label">Imagen del plan</p>
@@ -422,6 +721,43 @@ export default function SubscriptionPlanForm({ open, plan, categories = [], onCl
                         onChange={(event) => setTemplateItem(index, 'label', event.target.value)}
                         required
                       />
+                    </Field>
+                    <Field label="Producto fijo" htmlFor={`template-product-${index}`} hint="Si se define, el cliente no elige este ítem.">
+                      <select
+                        id={`template-product-${index}`}
+                        className="field-input"
+                        value={item.product || ''}
+                        onChange={(event) => setTemplateItem(index, 'product', event.target.value)}
+                      >
+                        <option value="">Elegir por categoría/grupo</option>
+                        {products.map((product) => (
+                          <option key={product.id} value={product.id}>{product.name}</option>
+                        ))}
+                      </select>
+                    </Field>
+                    <Field label="Cadencia" htmlFor={`template-cadence-${index}`}>
+                      <select
+                        id={`template-cadence-${index}`}
+                        className="field-input"
+                        value={item.cadence || 'every_delivery'}
+                        onChange={(event) => setTemplateItem(index, 'cadence', event.target.value)}
+                      >
+                        {CADENCES.map(([value, label]) => (
+                          <option key={value} value={value}>{label}</option>
+                        ))}
+                      </select>
+                    </Field>
+                    <Field label="Rol" htmlFor={`template-role-${index}`}>
+                      <select
+                        id={`template-role-${index}`}
+                        className="field-input"
+                        value={item.role || 'base'}
+                        onChange={(event) => setTemplateItem(index, 'role', event.target.value)}
+                      >
+                        {COMPONENT_ROLES.map(([value, label]) => (
+                          <option key={value} value={value}>{label}</option>
+                        ))}
+                      </select>
                     </Field>
                     <Field label="Categoría sugerida" htmlFor={`template-category-${index}`}>
                       <select

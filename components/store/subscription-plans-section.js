@@ -37,7 +37,13 @@ const PLAN_PALETTES = [
 ];
 
 function planPrice(plan) {
-  return Number(plan.price) > 0 ? formatCurrency(plan.price) : 'A cotizar';
+  const fixed = Number(plan.price) || 0;
+  if (fixed > 0) return formatCurrency(fixed);
+  const variantPrices = (plan.priceVariants || [])
+    .map((variant) => Number(variant.price) || 0)
+    .filter((value) => value > 0);
+  if (variantPrices.length) return `Desde ${formatCurrency(Math.min(...variantPrices))}`;
+  return 'A cotizar';
 }
 
 function frequencyLabel(plan) {
@@ -100,7 +106,9 @@ function SubscriptionPlanCard({ plan, index = 0 }) {
         <div className={`mt-3 rounded-xl p-3 ${palette.price}`}>
           <p className="text-xl font-black text-brand-ink">{planPrice(plan)}</p>
           <p className="text-[11px] text-brand-ink/55">
-            {Number(plan.price) > 0 ? 'por ciclo de entrega' : 'Te cotizamos según los productos'}
+            {Number(plan.price) > 0 || plan.priceVariants?.length
+              ? 'por ciclo de entrega'
+              : 'Te cotizamos según los productos'}
           </p>
         </div>
 
@@ -119,10 +127,10 @@ function SubscriptionPlanCard({ plan, index = 0 }) {
         ) : null}
 
         <Link
-          href={`/suscripcion?plan=${encodeURIComponent(plan.slug)}#planes`}
+          href={`/suscripcion/plan/${encodeURIComponent(plan.slug)}`}
           className={`mt-4 inline-flex w-full items-center justify-center rounded-full px-3 py-2.5 text-xs font-extrabold transition ${palette.button}`}
         >
-          Ver plan
+          Elegir plan
         </Link>
       </div>
     </article>

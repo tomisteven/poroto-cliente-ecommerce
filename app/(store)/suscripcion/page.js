@@ -105,7 +105,15 @@ function whatsappLink(whatsapp, message) {
 }
 
 function priceLabel(plan) {
-  return Number(plan.price) > 0 ? formatCurrency(plan.price) : 'A cotizar';
+  const fixed = Number(plan.price) || 0;
+  if (fixed > 0) return formatCurrency(fixed);
+  const variantPrices = (plan.priceVariants || [])
+    .map((variant) => Number(variant.price) || 0)
+    .filter((value) => value > 0);
+  if (variantPrices.length) {
+    return `Desde ${formatCurrency(Math.min(...variantPrices))}`;
+  }
+  return 'A cotizar';
 }
 
 function frequencyLabel(plan) {
@@ -115,6 +123,10 @@ function frequencyLabel(plan) {
     return `Cada ${frequencies[0]} semana${frequencies[0] === 1 ? '' : 's'}`;
   }
   return `Cada ${frequencies.slice(0, -1).join(', ')} u ${frequencies.at(-1)} semanas`;
+}
+
+function levelLabel(level) {
+  return { basico: 'Básico', premium: 'Premium', completo: 'Completo' }[level] || '';
 }
 
 function planItems(plan) {
@@ -464,7 +476,6 @@ function PlanCard({ plan, index, comingSoon, site }) {
       ? `Hola, quiero que me avisen cuando esté disponible el plan ${plan.name} del club de suscripciones.`
       : `Hola, quiero suscribirme al plan ${plan.name}.`
   );
-  const ctaLabel = comingSoon ? 'Quiero que me avisen' : 'Quiero este plan';
 
   return (
     <article
@@ -496,6 +507,13 @@ function PlanCard({ plan, index, comingSoon, site }) {
       </div>
 
       <div className="flex flex-1 flex-col p-5 pt-4">
+        {plan.category?.name || plan.level ? (
+          <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-[0.12em] text-brand-ink/35">
+            {plan.category?.name ? <span>{plan.category.name}</span> : null}
+            {plan.category?.name && plan.level ? <span>·</span> : null}
+            {plan.level ? <span>{levelLabel(plan.level)}</span> : null}
+          </div>
+        ) : null}
         <h3 className="text-xl font-black leading-6 text-brand-ink">{plan.name}</h3>
         <p className="mt-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/40">
           {frequencyLabel(plan)}
@@ -507,7 +525,7 @@ function PlanCard({ plan, index, comingSoon, site }) {
         <div className={`mt-4 rounded-2xl px-4 py-3 ${palette.price}`}>
           <p className="text-2xl font-black leading-none text-brand-ink">{priceLabel(plan)}</p>
           <p className="mt-1 text-[11px] leading-4 text-brand-ink/50">
-            {Number(plan.price) > 0
+            {Number(plan.price) > 0 || plan.priceVariants?.length
               ? 'por ciclo de entrega'
               : 'Te cotizamos según los productos que elijas'}
           </p>
@@ -530,23 +548,33 @@ function PlanCard({ plan, index, comingSoon, site }) {
         ) : null}
 
         <div className="mt-auto pt-5">
-          {planWhatsapp ? (
-            <a
-              href={planWhatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-orange"
-            >
-              {ctaLabel}
-              <ArrowUpRightIcon className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
+          {comingSoon ? (
+            planWhatsapp ? (
+              <a
+                href={planWhatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-orange"
+              >
+                Quiero que me avisen
+                <ArrowUpRightIcon className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+            ) : (
+              <Link
+                href="/contacto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-orange"
+              >
+                Quiero que me avisen
+                <ArrowUpRightIcon className="h-3.5 w-3.5" />
+              </Link>
+            )
           ) : (
             <Link
-              href="/contacto"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-orange"
+              href={`/suscripcion/plan/${encodeURIComponent(plan.slug)}`}
+              className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-orange"
             >
-              {ctaLabel}
-              <ArrowUpRightIcon className="h-3.5 w-3.5" />
+              Elegir plan
+              <ArrowUpRightIcon className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           )}
         </div>
@@ -555,64 +583,33 @@ function PlanCard({ plan, index, comingSoon, site }) {
   );
 }
 
-function CustomPlanCard({ plan }) {
-  const items = planItems(plan);
+function CustomPlanBanner({ plan }) {
   const discount = Number(plan.discountPercent) || 25;
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-[1.7rem] border border-brand-purple/20 bg-brand-lilac/45 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift">
-      <div className="flex items-start justify-between gap-3 p-5 pb-0">
+    <Link
+      href="/suscripcion/personalizada"
+      className="group mt-5 flex flex-col gap-4 overflow-hidden rounded-[1.8rem] border border-brand-purple/15 bg-brand-lilac/65 p-5 transition hover:-translate-y-0.5 hover:shadow-soft sm:flex-row sm:items-center sm:justify-between sm:p-6"
+    >
+      <div className="flex items-start gap-4">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-purple text-white">
           <SparklesIcon className="h-5 w-5" />
         </span>
-        <div className="flex max-w-[70%] flex-wrap justify-end gap-1.5">
-          <span className="rounded-full bg-brand-purple px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wide text-white">
-            {discount}% OFF
-          </span>
-          <span className="rounded-full bg-white/70 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wide text-brand-purple">
-            A tu medida
-          </span>
-        </div>
-      </div>
-
-      <div className="flex flex-1 flex-col p-5 pt-4">
-        <h3 className="text-xl font-black leading-6 text-brand-ink">{plan.name}</h3>
-        <p className="mt-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-purple/60">
-          Elegís productos y frecuencia
-        </p>
-        <p className="mt-3 line-clamp-2 min-h-10 text-sm leading-6 text-brand-ink/60">
-          {plan.description}
-        </p>
-
-        <div className="mt-4 rounded-2xl bg-white/70 px-4 py-3">
-          <p className="text-2xl font-black leading-none text-brand-ink">A cotizar</p>
-          <p className="mt-1 text-[11px] leading-4 text-brand-ink/50">
-            Armás tu caja y te pasamos el total
+        <div>
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-purple">
+            {discount}% OFF recurrente · 100% a tu medida
+          </p>
+          <h3 className="mt-1 text-xl font-black text-brand-ink">{plan.name}</h3>
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-brand-ink/60">
+            {plan.description}
           </p>
         </div>
-
-        {items.length ? (
-          <ul className="mt-4 flex-1 space-y-1.5 text-xs leading-5 text-brand-ink/70">
-            {items.slice(0, 4).map((item) => (
-              <li key={item} className="flex gap-2">
-                <CheckIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-purple" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
-        <div className="mt-auto pt-5">
-          <Link
-            href="/suscripcion/personalizada"
-            className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-purple px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-ink"
-          >
-            Ver la propuesta
-            <ArrowUpRightIcon className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </Link>
-        </div>
       </div>
-    </article>
+      <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-white px-4 py-2.5 text-xs font-extrabold text-brand-purple shadow-sm transition group-hover:bg-brand-purple group-hover:text-white sm:self-auto">
+        Ver la propuesta
+        <ArrowUpRightIcon className="h-3.5 w-3.5" />
+      </span>
+    </Link>
   );
 }
 
@@ -865,18 +862,20 @@ export default async function SubscriptionsPage() {
             ) : null}
           </div>
         ) : (
-          <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {standardPlans.map((plan, index) => (
-              <PlanCard
-                key={plan.id || plan.slug}
-                plan={plan}
-                index={index}
-                comingSoon={comingSoon}
-                site={site}
-              />
-            ))}
-            {customPlan ? <CustomPlanCard plan={customPlan} /> : null}
-          </div>
+          <>
+            <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {standardPlans.map((plan, index) => (
+                <PlanCard
+                  key={plan.id || plan.slug}
+                  plan={plan}
+                  index={index}
+                  comingSoon={comingSoon}
+                  site={site}
+                />
+              ))}
+            </div>
+            {customPlan ? <CustomPlanBanner plan={customPlan} /> : null}
+          </>
         )}
       </section>
 
