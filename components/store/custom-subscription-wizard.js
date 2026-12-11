@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { formatCurrency, formatNumber } from '@/lib/format';
 
@@ -392,6 +392,17 @@ export default function CustomSubscriptionWizard({
             </select>
           </div>
 
+          <div className="mt-3 flex items-start gap-3 rounded-2xl border border-primary/15 bg-primary/5 p-3 text-xs leading-5 text-muted">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-black text-primary-contrast">
+              ★
+            </span>
+            <p>
+              <strong className="text-text">Productos exclusivos para suscripción:</strong> aparecen
+              primero en la lista y no están a la venta por separado. Más abajo encontrás el catálogo
+              completo de la tienda.
+            </p>
+          </div>
+
           {!filteredProducts.length ? (
             <div className="mt-5 rounded-2xl border border-border bg-surface p-6 text-sm text-muted">
               No encontramos productos con esa búsqueda. Probá con otra palabra o cambiá la
@@ -409,7 +420,7 @@ export default function CustomSubscriptionWizard({
               </div>
 
               <div className="divide-y divide-border">
-                {visibleProducts.map((product) => {
+                {visibleProducts.map((product, index) => {
                   const unitItem = selected.find(
                     (item) => item.key === `${product.id}:unit`
                   );
@@ -452,12 +463,41 @@ export default function CustomSubscriptionWizard({
                         ]
                           .filter(Boolean)
                           .join(' · ');
+                  const previous = visibleProducts[index - 1];
+                  const showExclusiveHeader =
+                    product.subscriptionOnly && (index === 0 || !previous?.subscriptionOnly);
+                  const showRegularHeader =
+                    !product.subscriptionOnly && Boolean(previous?.subscriptionOnly);
+                  const showGroupHeader = showExclusiveHeader || showRegularHeader;
 
                   return (
-                    <article
-                      key={product.id}
-                      className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5"
-                    >
+                    <Fragment key={product.id}>
+                      {showGroupHeader ? (
+                        <div
+                          className={`flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5 ${
+                            product.subscriptionOnly ? 'bg-primary/5' : 'bg-surface'
+                          }`}
+                        >
+                          <div>
+                            <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-primary">
+                              {product.subscriptionOnly
+                                ? 'Exclusivos para suscripción'
+                                : 'Catálogo completo'}
+                            </p>
+                            <p className="mt-0.5 text-xs leading-5 text-muted">
+                              {product.subscriptionOnly
+                                ? 'Creados especialmente para tu caja. No se venden sueltos.'
+                                : 'Todos los productos de la tienda, también disponibles para tu suscripción.'}
+                            </p>
+                          </div>
+                          {product.subscriptionOnly ? (
+                            <span className="rounded-full bg-primary px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-primary-contrast">
+                              Solo suscripción
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : null}
+                      <article className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
                       <div className="flex min-w-0 flex-1 items-start gap-4">
                         {product.image?.url ? (
                           <img
@@ -471,11 +511,18 @@ export default function CustomSubscriptionWizard({
                           </span>
                         )}
                         <div className="min-w-0">
-                          {product.category?.name ? (
-                            <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-muted">
-                              {product.category.name}
-                            </p>
-                          ) : null}
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {product.category?.name ? (
+                              <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-muted">
+                                {product.category.name}
+                              </p>
+                            ) : null}
+                            {product.subscriptionOnly ? (
+                              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-primary">
+                                Exclusivo suscripción
+                              </span>
+                            ) : null}
+                          </div>
                           <h3 className="mt-1 break-words text-base font-black leading-6 text-text sm:text-lg">
                             {product.name}
                           </h3>
@@ -543,7 +590,8 @@ export default function CustomSubscriptionWizard({
                           </button>
                         ) : null}
                       </div>
-                    </article>
+                      </article>
+                    </Fragment>
                   );
                 })}
               </div>

@@ -49,6 +49,7 @@ function emptyProduct() {
     sku: '',
     status: 'borrador',
     isFeatured: false,
+    subscriptionOnly: false,
     order: '0',
     variantGroup: '',
     relatedProducts: [],
@@ -111,6 +112,7 @@ function mapProduct(product) {
     sku: product.sku || '',
     status: product.status || 'borrador',
     isFeatured: Boolean(product.isFeatured),
+    subscriptionOnly: Boolean(product.subscriptionOnly),
     order: product.order ?? 0,
     variantGroup: product.variantGroup || '',
     relatedProducts: product.relatedProducts || [],
@@ -1494,6 +1496,21 @@ export default function ProductForm({ productId }) {
                     onChange={(event) => setField('isFeatured', event.target.checked)}
                   />
                   Destacar en el home
+                </label>
+                <label className="flex items-start gap-3 rounded-base border border-border bg-surface p-3 text-sm font-semibold">
+                  <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={form.subscriptionOnly}
+                    onChange={(event) => setField('subscriptionOnly', event.target.checked)}
+                  />
+                  <span>
+                    Producto exclusivo para suscripciones
+                    <span className="mt-0.5 block text-xs font-normal leading-5 text-muted">
+                      No se muestra en el catálogo normal ni se puede comprar suelto. Aparece
+                      primero al armar una suscripción personalizada.
+                    </span>
+                  </span>
                 </label>
                 <Field label="Orden" htmlFor="order" hint="Menor número aparece primero." error={fieldError('order')}>
                   <input

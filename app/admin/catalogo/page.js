@@ -134,6 +134,11 @@ function ProductIdentity({ product }) {
       <div className="min-w-0">
         <div className="flex min-w-0 items-center gap-2">
           <p className="truncate font-semibold">{product.name}</p>
+          {product.subscriptionOnly ? (
+            <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-primary">
+              Solo suscripción
+            </span>
+          ) : null}
           {product.isFeatured ? (
             <span title="Destacado" className="shrink-0 text-secondary">
               ★

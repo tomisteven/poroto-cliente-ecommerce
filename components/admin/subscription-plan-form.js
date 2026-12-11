@@ -610,7 +610,10 @@ export default function SubscriptionPlanForm({
                       >
                         <option value="">Sin producto</option>
                         {products.map((product) => (
-                          <option key={product.id} value={product.id}>{product.name}</option>
+                          <option key={product.id} value={product.id}>
+                            {product.name}
+                            {product.subscriptionOnly ? ' · Solo suscripción' : ''}
+                          </option>
                         ))}
                       </select>
                     </Field>
@@ -731,7 +734,10 @@ export default function SubscriptionPlanForm({
                       >
                         <option value="">Elegir por categoría/grupo</option>
                         {products.map((product) => (
-                          <option key={product.id} value={product.id}>{product.name}</option>
+                          <option key={product.id} value={product.id}>
+                            {product.name}
+                            {product.subscriptionOnly ? ' · Solo suscripción' : ''}
+                          </option>
                         ))}
                       </select>
                     </Field>
