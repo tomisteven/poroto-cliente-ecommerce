@@ -877,23 +877,23 @@ export default async function SubscriptionsPage() {
 
       <section className="container-page py-12 md:py-16">
         <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="relative overflow-hidden rounded-[1.9rem] bg-brand-ink p-6 text-white shadow-lift md:p-8">
+          <div className="relative overflow-hidden rounded-[1.9rem] bg-brand-orange p-6 text-white shadow-lift md:p-8">
             <div
-              className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-brand-sun/20 blur-3xl"
+              className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/20 blur-3xl"
               aria-hidden="true"
             />
             <div
-              className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-brand-teal/20 blur-3xl"
+              className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-brand-sun/30 blur-3xl"
               aria-hidden="true"
             />
             <div className="relative">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-sun">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/80">
                 Entrega mensual
               </p>
-              <h2 className="mt-2 max-w-lg text-2xl font-black leading-tight md:text-3xl">
-                Vos elegís el día. Las bolsas las cargamos nosotros.
+              <h2 className="mt-2 max-w-lg text-2xl font-black leading-tight text-white md:text-3xl">
+                Vos elegís el día y nosotros nos encargamos del resto!
               </h2>
-              <p className="mt-3 max-w-md text-sm leading-6 text-white/60">
+              <p className="mt-3 max-w-md text-sm leading-6 text-white/90">
                 Una entrega por mes, lunes o viernes.
               </p>
 
@@ -902,17 +902,17 @@ export default async function SubscriptionsPage() {
                   ? settings.deliveryDays
                   : ['Lunes', 'Viernes']
                 ).map((day) => (
-                  <div key={day} className="rounded-2xl bg-white/10 px-3 py-4 text-center">
-                    <p className="text-lg font-black leading-none">{day}</p>
-                    <p className="mt-1.5 text-[9px] font-bold uppercase tracking-wide text-white/45">
+                  <div key={day} className="rounded-2xl bg-white/15 px-3 py-4 text-center">
+                    <p className="text-lg font-black leading-none text-white">{day}</p>
+                    <p className="mt-1.5 text-[9px] font-bold uppercase tracking-wide text-white/75">
                       Día de entrega
                     </p>
                   </div>
                 ))}
               </div>
 
-              <div className="mt-5 flex items-start gap-2 rounded-2xl border border-white/10 bg-white/5 p-3 text-xs leading-5 text-white/60">
-                <RefreshIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-sun" />
+              <div className="mt-5 flex items-start gap-2 rounded-2xl border border-white/25 bg-white/15 p-3 text-xs leading-5 text-white/90">
+                <RefreshIcon className="mt-0.5 h-4 w-4 shrink-0 text-white" />
                 <span>
                   Podés pausar, saltear o cambiar el día hasta{' '}
                   {cutoffHours > 0 ? `${cutoffHours} horas` : '48 horas'} antes del armado.
