@@ -1044,26 +1044,26 @@ export default async function SubscriptionsPage() {
       </section>
 
       <section className="container-page py-12 md:py-16">
-        <div className="relative overflow-hidden rounded-[2rem] bg-brand-sun p-7 shadow-lift md:p-10">
+        <div className="relative overflow-hidden rounded-[2rem] bg-brand-orange p-7 shadow-lift md:p-10">
           <div
-            className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/35 blur-3xl"
+            className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/20 blur-3xl"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-brand-orange/20 blur-3xl"
+            className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-brand-sun/30 blur-3xl"
             aria-hidden="true"
           />
           <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-ink/55">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/80">
                 {comingSoon ? settings.comingSoonBadge || 'Próximamente' : 'Empezá hoy'}
               </p>
-              <h2 className="mt-2 text-3xl font-black leading-tight text-brand-ink md:text-4xl">
+              <h2 className="mt-2 text-3xl font-black leading-tight text-white md:text-4xl">
                 {comingSoon
                   ? 'Muy pronto vas a poder sumarte.'
                   : 'Que la próxima bolsa llegue sola'}
               </h2>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-brand-ink/60">
+              <p className="mt-2 max-w-xl text-sm leading-6 text-white/90">
                 {comingSoon
                   ? settings.comingSoonText ||
                     'Dejanos tus datos y te avisamos cuando el club esté disponible.'
@@ -1110,7 +1110,7 @@ export default async function SubscriptionsPage() {
               )}
               <Link
                 href="/productos"
-                className="inline-flex items-center rounded-full border border-brand-ink/15 bg-white/60 px-5 py-3 text-sm font-extrabold text-brand-ink transition hover:bg-white"
+                className="inline-flex items-center rounded-full border border-white/40 bg-white/15 px-5 py-3 text-sm font-extrabold text-white transition hover:bg-white hover:text-brand-orange"
               >
                 Ver productos
               </Link>

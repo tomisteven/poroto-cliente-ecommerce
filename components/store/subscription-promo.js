@@ -72,8 +72,8 @@ function ArrowIcon({ className = 'h-4 w-4' }) {
 function PromoLink({ href, children, tone = 'primary', className = '' }) {
   const styles =
     tone === 'primary'
-      ? 'bg-brand-sun text-brand-ink hover:bg-white'
-      : 'border border-white/15 bg-white/5 text-white hover:border-brand-sun/60 hover:text-brand-sun';
+      ? 'bg-white text-brand-orange hover:bg-brand-cream'
+      : 'border border-white/35 bg-white/15 text-white hover:border-white hover:bg-white/25';
   return (
     <Link
       href={href}
@@ -156,50 +156,50 @@ export default async function SubscriptionPromo({
 
   return (
     <section
-      className={`relative overflow-hidden rounded-[2rem] bg-brand-ink p-6 text-white shadow-lift sm:p-8 lg:p-10 ${className}`}
+      className={`relative overflow-hidden rounded-[2rem] bg-brand-orange p-6 text-white shadow-lift sm:p-8 lg:p-10 ${className}`}
     >
       <div
-        className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-brand-purple/45 blur-3xl"
+        className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-white/20 blur-3xl"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-brand-teal/25 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-brand-sun/30 blur-3xl"
         aria-hidden="true"
       />
       <div className="relative grid gap-7 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full bg-brand-sun px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-orange">
             <PromoIcon className="h-3.5 w-3.5" />
             Club Suscripciones Poroto
           </span>
           <h2 className="mt-3 max-w-2xl text-2xl font-black leading-tight text-white sm:text-3xl lg:text-4xl">
             {copy.title}
           </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70 sm:text-base">{text}</p>
-          <ul className="mt-4 flex flex-wrap gap-2 text-[11px] font-bold text-white/80">
-            <li className="rounded-full border border-white/10 bg-white/10 px-3 py-1.5">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-white/85 sm:text-base">{text}</p>
+          <ul className="mt-4 flex flex-wrap gap-2 text-[11px] font-bold text-white">
+            <li className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">
               {discount}% OFF en tu BOX SEMANAL
             </li>
-            <li className="rounded-full border border-white/10 bg-white/10 px-3 py-1.5">
+            <li className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">
               Envío gratis desde ${formatNumber(freeShippingMin)}
             </li>
-            <li className="rounded-full border border-white/10 bg-white/10 px-3 py-1.5">
+            <li className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">
               {isFooter ? footerDeliveryLabel : `Entrega ${deliveryLabel}`}
             </li>
-            <li className="rounded-full border border-white/10 bg-white/10 px-3 py-1.5">
+            <li className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">
               Cancela la suscripción cuando quieras sin costo adicional
             </li>
           </ul>
         </div>
 
-        <div className="rounded-[1.5rem] border border-white/10 bg-white/10 p-4 backdrop-blur sm:p-5">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-sun">
+        <div className="rounded-[1.5rem] border border-white/25 bg-white/15 p-4 backdrop-blur sm:p-5">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-white">
             Elegí tu plan
           </p>
           <p className="mt-1 text-lg font-black leading-tight text-white">
             Piedritas, combo con comida o tu BOX SEMANAL.
           </p>
-          <p className="mt-2 text-xs leading-5 text-white/60">
+          <p className="mt-2 text-xs leading-5 text-white/85">
             Precio mensual y pausá o cancelá cuando quieras.
           </p>
           <div className="mt-4 flex flex-col gap-2">
