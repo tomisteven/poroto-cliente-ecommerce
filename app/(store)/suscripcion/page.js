@@ -61,16 +61,16 @@ const FAQS = [
       'Es gratis en planes de $30.000 por mes o más. En el resto sale $1.500 por zona.',
   },
   {
-    question: '¿Todavía puedo ser socio fundador?',
-    answer:
-      'El plan Fundadores tiene cupos limitados y un beneficio extra de por vida para los primeros suscriptores. Si el cupo está agotado, podés sumarte a cualquier otro plan.',
-  },
-  {
     question: '¿Reemplaza al veterinario?',
     answer:
       'No. Es un servicio de cuidado y nutrición: te ayudamos a reponer los productos que ya usa tu gato, pero no realizamos diagnósticos ni indicaciones clínicas.',
   },
 ];
+
+const FAQ_IMAGE = {
+  url: 'https://res.cloudinary.com/rgdqfigi/image/upload/v1796837568/poroto-petshop/banners/file_uqo2rr.png',
+  alt: 'Perro sentado en un campo de flores naranjas',
+};
 
 const PLAN_PALETTES = [
   {
@@ -617,17 +617,11 @@ export default async function SubscriptionsPage() {
     site.whatsapp,
     'Hola, quiero que me avisen cuando esté disponible el club de suscripciones.'
   );
-  const foundersRemaining = Number(settings.foundersRemaining) || 0;
-  const showFounders = Boolean(settings.foundersEnabled);
   const comingSoon = Boolean(settings.comingSoon);
   const freeShippingMin = Number(settings.freeShippingMin) || 30000;
   const shippingFee = Number(settings.shippingFee) || 1500;
   const heroImage = settings.heroImage?.url ? settings.heroImage : null;
   const cutoffHours = Number(settings.cutoffHours) || 0;
-  const foundersWhatsapp = whatsappLink(
-    site.whatsapp,
-    'Hola, quiero ser socio fundador del Club Poroto.'
-  );
 
   return (
     <div className="bg-brand-cream">
@@ -697,50 +691,6 @@ export default async function SubscriptionsPage() {
           </div>
         </div>
       </section>
-
-      {showFounders ? (
-        <section className="container-page pt-2 sm:pt-4">
-          <div className="relative overflow-hidden rounded-[1.8rem] border border-brand-ink/5 bg-brand-sun p-5 shadow-soft sm:p-7">
-            <div
-              className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-white/35 blur-3xl"
-              aria-hidden="true"
-            />
-            <div
-              className="pointer-events-none absolute -bottom-20 left-1/4 h-48 w-48 rounded-full bg-brand-orange/20 blur-3xl"
-              aria-hidden="true"
-            />
-            <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-              <div className="max-w-2xl">
-                <span className="inline-flex items-center gap-2 rounded-full bg-brand-ink px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white">
-                  <PawIcon className="h-3 w-3 text-brand-sun" />
-                  Plan Fundadores
-                </span>
-                <h2 className="mt-3 text-2xl font-black leading-tight text-brand-ink md:text-3xl">
-                  {foundersRemaining > 0
-                    ? `Quedan ${foundersRemaining} lugares para ser socio fundador`
-                    : 'Cupo de socios fundadores completo'}
-                </h2>
-                <p className="mt-2 max-w-xl text-sm leading-6 text-brand-ink/65">
-                  {settings.foundersBenefit || 'Entrá ahora y conservá tu beneficio de por vida.'}
-                </p>
-              </div>
-              {foundersWhatsapp && foundersRemaining > 0 ? (
-                <a
-                  href={foundersWhatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex shrink-0 items-center gap-3 rounded-full bg-brand-ink py-1.5 pl-6 pr-1.5 text-sm font-bold text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-ink/90"
-                >
-                  Quiero mi lugar
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-ink transition group-hover:bg-brand-sun">
-                    <ArrowUpRightIcon className="h-4 w-4" />
-                  </span>
-                </a>
-              ) : null}
-            </div>
-          </div>
-        </section>
-      ) : null}
 
       <section id="planes" className="container-page scroll-mt-24 py-12 md:py-16">
         <header className="max-w-3xl">
@@ -1036,47 +986,59 @@ export default async function SubscriptionsPage() {
       </section>
 
       <section className="bg-white/65 py-12 md:py-16">
-        <div className="container-page grid gap-8 lg:grid-cols-[0.82fr_1.18fr]">
-          <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
-              Preguntas frecuentes
-            </p>
-            <h2 className="mt-2 text-3xl font-black tracking-[-0.02em] text-brand-ink md:text-4xl">
-              Lo que querés saber antes de sumarte
-            </h2>
-            <p className="mt-3 max-w-sm text-sm leading-6 text-brand-ink/55">
-              Si te queda alguna duda, escribinos y te respondemos por WhatsApp.
-            </p>
-            {generalWhatsapp ? (
-              <a
-                href={generalWhatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-5 inline-flex items-center gap-2 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-orange"
-              >
-                Hablar por WhatsApp
-                <ArrowUpRightIcon className="h-3.5 w-3.5" />
-              </a>
-            ) : null}
+        <div className="container-page grid gap-8 lg:grid-cols-2 lg:items-stretch lg:gap-10">
+          <div className="relative min-h-[320px] overflow-hidden rounded-[2rem] bg-brand-cream sm:min-h-[440px]">
+            <Image
+              src={FAQ_IMAGE.url}
+              alt={FAQ_IMAGE.alt}
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover"
+            />
           </div>
 
-          <div className="space-y-2.5">
-            {FAQS.map((faq) => (
-              <details
-                key={faq.question}
-                className="group rounded-[1.2rem] border border-brand-ink/5 bg-white px-5 py-4 shadow-soft"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-black text-brand-ink [&::-webkit-details-marker]:hidden">
-                  {faq.question}
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-cream text-base font-black text-brand-orange transition group-open:rotate-45">
-                    +
-                  </span>
-                </summary>
-                <p className="mt-3 border-t border-brand-ink/5 pt-3 text-sm leading-6 text-brand-ink/55">
-                  {faq.answer}
-                </p>
-              </details>
-            ))}
+          <div className="flex flex-col">
+            <div>
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
+                Preguntas frecuentes
+              </p>
+              <h2 className="mt-2 text-3xl font-black tracking-[-0.02em] text-brand-ink md:text-4xl">
+                Lo que querés saber antes de sumarte
+              </h2>
+              <p className="mt-3 max-w-sm text-sm leading-6 text-brand-ink/55">
+                Si te queda alguna duda, escribinos y te respondemos por WhatsApp.
+              </p>
+              {generalWhatsapp ? (
+                <a
+                  href={generalWhatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-orange"
+                >
+                  Hablar por WhatsApp
+                  <ArrowUpRightIcon className="h-3.5 w-3.5" />
+                </a>
+              ) : null}
+            </div>
+
+            <div className="mt-7 space-y-2.5">
+              {FAQS.map((faq) => (
+                <details
+                  key={faq.question}
+                  className="group rounded-[1.2rem] border border-brand-ink/5 bg-white px-5 py-4 shadow-soft"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-black text-brand-ink [&::-webkit-details-marker]:hidden">
+                    {faq.question}
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-cream text-base font-black text-brand-orange transition group-open:rotate-45">
+                      +
+                    </span>
+                  </summary>
+                  <p className="mt-3 border-t border-brand-ink/5 pt-3 text-sm leading-6 text-brand-ink/55">
+                    {faq.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
           </div>
         </div>
       </section>
