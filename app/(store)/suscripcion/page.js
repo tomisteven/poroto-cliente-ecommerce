@@ -33,27 +33,27 @@ const FAQS = [
   {
     question: '¿Qué viene en mi BOX SEMANAL?',
     answer:
-      'Podés elegir entre piedras sanitarias, piedras + comida o completo + accesorios. El BOX SEMANAL te permite armar tu propia combinación de productos, cantidades y frecuencia.',
+      'Podés elegir entre piedras sanitarias, piedras + comida o completo + accesorios. El BOX SEMANAL se arma con los productos, cantidades y frecuencia que elijas.',
   },
   {
     question: '¿Cada cuánto me llega?',
     answer:
-      'La entrega es mensual, cada 4 semanas. Elegís lunes o viernes y coordinamos la primera entrega. Si necesitás otro ritmo, lo charlamos por WhatsApp.',
+      'La entrega es mensual, cada 4 semanas. Elegís lunes o viernes y coordinamos la primera entrega.',
   },
   {
     question: '¿Cómo pago?',
     answer:
-      'El cobro es mensual y anticipado, entre 3 y 5 días antes del armado de cada entrega. El precio se calcula con la lista vigente ese día y te avisamos si cambia más de lo previsto.',
+      'El cobro es mensual y anticipado, entre 3 y 5 días antes de cada entrega. El precio se calcula con la lista vigente ese día.',
   },
   {
     question: '¿Puedo pausar o cancelar cuando quiera?',
     answer:
-      'Sí. Podés pausar, saltear una entrega, cambiar el día o cancelar sin penalidad hasta 48 horas antes del armado. La baja también es simple y visible desde tu cuenta.',
+      'Sí. Podés pausar, saltear una entrega, cambiar el día o cancelar sin penalidad hasta 48 horas antes del armado.',
   },
   {
     question: '¿Cómo funciona el 25% OFF?',
     answer:
-      'El 25% de descuento se aplica todos los meses sobre el subtotal de productos de tu BOX SEMANAL. Los planes fijos ya tienen su precio mensual final y no acumulan otro descuento.',
+      'El 25% se aplica todos los meses sobre los productos de tu BOX SEMANAL. Los planes fijos ya tienen su precio final y no acumulan otro descuento.',
   },
   {
     question: '¿Cuánto sale el envío?',
@@ -63,7 +63,7 @@ const FAQS = [
   {
     question: '¿Reemplaza al veterinario?',
     answer:
-      'No. Es un servicio de cuidado y nutrición: te ayudamos a reponer los productos que ya usa tu gato, pero no realizamos diagnósticos ni indicaciones clínicas.',
+      'No. Reponemos los productos que ya usa tu gato; no hacemos diagnósticos ni indicaciones clínicas.',
   },
 ];
 
@@ -104,7 +104,6 @@ const CATEGORY_THEMES = {
   piedras: {
     icon: SparklesIcon,
     paletteIndex: 1,
-    kicker: 'Piedritas y maderitas',
     description: 'Piedritas y maderitas sin salir de casa.',
     tone: 'border-brand-teal/15 bg-brand-mint/55',
     iconTone: 'bg-brand-teal text-white',
@@ -113,7 +112,6 @@ const CATEGORY_THEMES = {
   'piedras-comida': {
     icon: BagIcon,
     paletteIndex: 0,
-    kicker: 'Comida + piedritas',
     description:
       'Comida y piedritas en una sola entrega, con envío gratis. El precio depende de la comida que elijas.',
     tone: 'border-brand-orange/20 bg-brand-sun/45',
@@ -123,7 +121,6 @@ const CATEGORY_THEMES = {
   'completo-accesorios': {
     icon: HomeIcon,
     paletteIndex: 2,
-    kicker: 'El plan más completo',
     description:
       'Comida, piedras, accesorios y litera para que no tengas que pensar en nada.',
     tone: 'border-brand-purple/15 bg-brand-lilac/55',
@@ -133,7 +130,6 @@ const CATEGORY_THEMES = {
   otros: {
     icon: PawIcon,
     paletteIndex: 4,
-    kicker: 'Otros planes',
     description: 'Opciones adicionales del club de reposición.',
     tone: 'border-brand-ink/10 bg-brand-cream',
     iconTone: 'bg-brand-ink text-white',
@@ -189,10 +185,6 @@ function frequencyLabel(plan) {
     return `Cada ${frequencies[0]} semana${frequencies[0] === 1 ? '' : 's'}`;
   }
   return `Cada ${frequencies.slice(0, -1).join(', ')} u ${frequencies.at(-1)} semanas`;
-}
-
-function levelLabel(level) {
-  return { basico: 'Básico', premium: 'Premium', completo: 'Completo' }[level] || '';
 }
 
 function planBadge(plan) {
@@ -333,24 +325,6 @@ function TruckIcon({ className = 'h-5 w-5' }) {
   );
 }
 
-function CalendarIcon({ className = 'h-5 w-5' }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <rect x="3" y="5" width="18" height="16" rx="3" />
-      <path d="M8 3v4M16 3v4M3 10h18" />
-    </svg>
-  );
-}
-
 function ClockIcon({ className = 'h-5 w-5' }) {
   return (
     <svg
@@ -440,11 +414,6 @@ function PlanCard({ plan, index, comingSoon, site, tone }) {
           <PlanIcon plan={plan} className="h-5 w-5" />
         </span>
         <div className="flex max-w-[70%] flex-wrap justify-end gap-1.5">
-          {plan.level ? (
-            <span className={`rounded-full px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wide ${palette.icon}`}>
-              {levelLabel(plan.level)}
-            </span>
-          ) : null}
           {badge ? (
             <span className="rounded-full bg-brand-ink px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wide text-white">
               {badge}
@@ -464,15 +433,12 @@ function PlanCard({ plan, index, comingSoon, site, tone }) {
       </div>
 
       <div className="flex flex-1 flex-col p-5 pt-4">
-        {plan.category?.name ? (
-          <p className="mb-2 text-[9px] font-extrabold uppercase tracking-[0.12em] text-brand-ink/35">
-            {plan.category.name}
-          </p>
-        ) : null}
         <h3 className="text-xl font-black leading-6 text-brand-ink">{plan.name}</h3>
-        <p className="mt-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/40">
-          {frequencyLabel(plan)}
-        </p>
+        {planIsMonthly(plan) ? null : (
+          <p className="mt-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/40">
+            {frequencyLabel(plan)}
+          </p>
+        )}
         <p className="mt-3 min-h-12 text-sm leading-6 text-brand-ink/60">
           {plan.description}
         </p>
@@ -560,7 +526,7 @@ function CustomPlanBanner({ plan }) {
             ¿Tu gato tiene gustos propios? Armale su BOX SEMANAL.
           </h3>
           <p className="mt-2 text-sm leading-6 text-white/90">
-            Elegís productos y cantidades para tu BOX SEMANAL, con {discount}% OFF en cada entrega.
+            Elegís productos y cantidades, con {discount}% OFF en cada entrega.
           </p>
         </div>
         <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-white px-5 py-3 text-sm font-extrabold text-brand-orange transition group-hover:bg-brand-cream md:self-auto">
@@ -702,8 +668,7 @@ export default async function SubscriptionsPage() {
             Elegí cuánto querés mimarlo
           </h2>
           <p className="mt-3 text-sm leading-6 text-brand-ink/55">
-            Precio por mes, entrega coordinada. Cancela la suscripción cuando quieras sin costo
-            adicional.
+            Precio por mes y entrega coordinada.
           </p>
         </header>
 
@@ -769,12 +734,9 @@ export default async function SubscriptionsPage() {
                             <CategoryIcon className="h-5 w-5" />
                           </span>
                           <div>
-                            <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-ink/45">
-                              {group.theme.kicker}
-                            </p>
                             <h3
                               id={`category-${group.key}`}
-                              className="mt-1 text-2xl font-black tracking-[-0.01em] text-brand-ink"
+                              className="text-2xl font-black tracking-[-0.01em] text-brand-ink"
                             >
                               {group.name}
                             </h3>
@@ -894,7 +856,7 @@ export default async function SubscriptionsPage() {
                 Vos elegís el día y nosotros nos encargamos del resto!
               </h2>
               <p className="mt-3 max-w-md text-sm leading-6 text-white/90">
-                Una entrega por mes, lunes o viernes.
+                Una entrega por mes.
               </p>
 
               <div className="mt-6 grid grid-cols-2 gap-2">
@@ -902,11 +864,8 @@ export default async function SubscriptionsPage() {
                   ? settings.deliveryDays
                   : ['Lunes', 'Viernes']
                 ).map((day) => (
-                  <div key={day} className="rounded-2xl bg-white/15 px-3 py-4 text-center">
+                  <div key={day} className="rounded-2xl bg-white/15 px-3 py-3.5 text-center">
                     <p className="text-lg font-black leading-none text-white">{day}</p>
-                    <p className="mt-1.5 text-[9px] font-bold uppercase tracking-wide text-white/75">
-                      Día de entrega
-                    </p>
                   </div>
                 ))}
               </div>
@@ -923,7 +882,7 @@ export default async function SubscriptionsPage() {
 
           <div className="rounded-[1.9rem] border border-brand-ink/5 bg-white p-6 shadow-soft md:p-8">
             <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
-              Entregas y cambios
+              Detalles de entrega
             </p>
             <h2 className="mt-2 text-2xl font-black leading-tight text-brand-ink md:text-3xl">
               Llega cuando te queda cómodo
@@ -931,12 +890,6 @@ export default async function SubscriptionsPage() {
 
             <div className="mt-6 space-y-2.5">
               {[
-                {
-                  icon: <CalendarIcon className="h-4 w-4" />,
-                  label: 'Días de entrega',
-                  value: joinList(settings.deliveryDays, 'Lunes a sábado'),
-                  tone: 'bg-brand-sun/60 text-brand-ink',
-                },
                 {
                   icon: <ClockIcon className="h-4 w-4" />,
                   label: 'Horarios',
@@ -954,15 +907,6 @@ export default async function SubscriptionsPage() {
                   label: 'Envío',
                   value: `Gratis desde $${formatNumber(freeShippingMin)} · Si no, $${formatNumber(shippingFee)} por zona`,
                   tone: 'bg-brand-rose text-brand-coral',
-                },
-                {
-                  icon: <RefreshIcon className="h-4 w-4" />,
-                  label: 'Cambios',
-                  value:
-                    cutoffHours > 0
-                      ? `Hasta ${cutoffHours} horas antes del armado`
-                      : 'Coordinados por WhatsApp',
-                  tone: 'bg-brand-cream text-brand-clay',
                 },
               ].map((row) => (
                 <div
@@ -1006,7 +950,7 @@ export default async function SubscriptionsPage() {
                 Lo que querés saber antes de sumarte
               </h2>
               <p className="mt-3 max-w-sm text-sm leading-6 text-brand-ink/55">
-                Si te queda alguna duda, escribinos y te respondemos por WhatsApp.
+                Si te queda alguna duda, escribinos.
               </p>
               {generalWhatsapp ? (
                 <a
