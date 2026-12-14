@@ -145,8 +145,7 @@ export default function PlanSubscriptionBuilder({
   const discountedSubtotal = Math.max(basePrice + extrasTotal - discount, 0);
   const freeShippingMin = Number(subscriptionSettings.freeShippingMin) || 0;
   const shippingFee = Number(subscriptionSettings.shippingFee) || 0;
-  const shippingFree =
-    Boolean(plan.freeShipping) || (freeShippingMin > 0 && discountedSubtotal >= freeShippingMin);
+  const shippingFree = freeShippingMin > 0 && discountedSubtotal >= freeShippingMin;
   const shipping = shippingFree ? 0 : shippingFee;
   const total = discountedSubtotal + shipping;
   const weightKg = extras.reduce((sum, item) => sum + extraWeightKg(item), 0);

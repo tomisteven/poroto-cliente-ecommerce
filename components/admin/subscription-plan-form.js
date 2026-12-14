@@ -92,7 +92,6 @@ function emptyPlan() {
     allowExtras: true,
     applySubscriberDiscount: true,
     costEstimate: '',
-    freeShipping: false,
     includedItems: '',
     discountPercent: 0,
     image: null,
@@ -148,7 +147,6 @@ function mapPlan(plan) {
     allowExtras: plan.allowExtras !== false,
     applySubscriberDiscount: plan.applySubscriberDiscount !== false,
     costEstimate: plan.costEstimate ?? '',
-    freeShipping: Boolean(plan.freeShipping),
     includedItems: (plan.includedItems || []).join('\n'),
     benefits: (plan.benefits || []).join('\n'),
     seo: {
@@ -327,7 +325,6 @@ export default function SubscriptionPlanForm({
           form.costEstimate === '' || form.costEstimate === null
             ? null
             : Number(form.costEstimate) || 0,
-        freeShipping: Boolean(form.freeShipping),
         includedItems: splitLines(form.includedItems),
         benefits: splitLines(form.benefits),
         order: Number(form.order) || 0,
@@ -519,14 +516,6 @@ export default function SubscriptionPlanForm({
                   onChange={(event) => setField('applySubscriberDiscount', event.target.checked)}
                 />
                 Aplicar descuento global de suscriptor
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={Boolean(form.freeShipping)}
-                  onChange={(event) => setField('freeShipping', event.target.checked)}
-                />
-                Envío sin cargo incluido en el plan
               </label>
             </div>
           </div>

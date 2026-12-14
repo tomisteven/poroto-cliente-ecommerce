@@ -13,6 +13,7 @@ import {
 } from '@/components/admin/ui';
 import { apiFetch } from '@/lib/api';
 import { formatCurrency, formatDate, formatNumber } from '@/lib/format';
+import MediaPicker from './media-picker';
 import SubscriptionPlanForm, { FREQUENCIES, PLAN_TYPES } from './subscription-plan-form';
 
 const STATUS_OPTIONS = [
@@ -102,6 +103,7 @@ function formatAddress(address = {}) {
 function settingsToForm(settings = {}) {
   return {
     ...settings,
+    heroImage: settings.heroImage || null,
     comingSoon: Boolean(settings.comingSoon),
     comingSoonBadge: settings.comingSoonBadge || 'Próximamente',
     comingSoonTitle: settings.comingSoonTitle || 'Estamos preparando el club de suscripciones',
@@ -191,6 +193,7 @@ export default function SubscriptionsManager() {
   const [settingsLoading, setSettingsLoading] = useState(false);
   const [settingsSaving, setSettingsSaving] = useState(false);
   const [settingsError, setSettingsError] = useState('');
+  const [heroPickerOpen, setHeroPickerOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -971,6 +974,67 @@ export default function SubscriptionsManager() {
               </section>
 
               <section className="surface-card p-5">
+                <h2 className="text-lg font-extrabold">Banner principal</h2>
+                <p className="mt-1 text-xs leading-5 text-muted">
+                  Foto del banner de la página de suscripciones. Se muestra a la derecha en desktop
+                  y debajo del texto en mobile. Usá una imagen de buena calidad.
+                </p>
+                <div className="mt-4 flex flex-wrap items-start gap-4">
+                  {settingsForm.heroImage?.url ? (
+                    <img
+                      src={settingsForm.heroImage.url}
+                      alt={settingsForm.heroImage.alt || 'Banner de suscripciones'}
+                      className="h-32 w-48 rounded-base border border-border object-cover sm:h-40 sm:w-64"
+                    />
+                  ) : (
+                    <span className="flex h-32 w-48 items-center justify-center rounded-base border border-dashed border-border bg-surface text-xs text-muted sm:h-40 sm:w-64">
+                      Sin foto
+                    </span>
+                  )}
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      className="btn-outline px-3 py-2 text-xs"
+                      onClick={() => setHeroPickerOpen(true)}
+                    >
+                      Elegir / subir foto
+                    </button>
+                    {settingsForm.heroImage?.url ? (
+                      <button
+                        type="button"
+                        className="text-xs font-semibold text-error"
+                        onClick={() => setSettingsField('heroImage', null)}
+                      >
+                        Quitar
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+                {settingsForm.heroImage?.url ? (
+                  <div className="mt-4">
+                    <Field
+                      label="Texto alternativo (alt)"
+                      htmlFor="sub-hero-alt"
+                      hint="Describí la foto para accesibilidad y SEO."
+                    >
+                      <input
+                        id="sub-hero-alt"
+                        className="field-input"
+                        value={settingsForm.heroImage.alt || ''}
+                        onChange={(event) =>
+                          setSettingsField('heroImage', {
+                            ...settingsForm.heroImage,
+                            alt: event.target.value,
+                          })
+                        }
+                        placeholder="Gato comiendo de su plato"
+                      />
+                    </Field>
+                  </div>
+                ) : null}
+              </section>
+
+              <section className="surface-card p-5">
                 <h2 className="text-lg font-extrabold">Reglas comerciales</h2>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                   <Field label="Descuento suscriptor (%)" htmlFor="sub-discount">
@@ -987,9 +1051,6 @@ export default function SubscriptionsManager() {
                   </Field>
                   <Field label="Envío gratis desde ($)" htmlFor="sub-free-min">
                     <input id="sub-free-min" type="number" min="0" className="field-input" value={settingsForm.freeShippingMin ?? 30000} onChange={(event) => setSettingsField('freeShippingMin', event.target.value)} />
-                  </Field>
-                  <Field label="Envío gratis hasta (km)" htmlFor="sub-radius">
-                    <input id="sub-radius" type="number" min="0" step="0.1" className="field-input" value={settingsForm.freeShippingRadiusKm ?? 5} onChange={(event) => setSettingsField('freeShippingRadiusKm', event.target.value)} />
                   </Field>
                   <Field label="Días de anticipación de cobro" htmlFor="sub-lead">
                     <input id="sub-lead" type="number" min="0" className="field-input" value={settingsForm.billingLeadDays ?? 4} onChange={(event) => setSettingsField('billingLeadDays', event.target.value)} />
@@ -1460,6 +1521,15 @@ export default function SubscriptionsManager() {
           </div>
         ) : null}
       </Modal>
+
+      <MediaPicker
+        key={heroPickerOpen ? 'open' : 'closed'}
+        open={heroPickerOpen}
+        onClose={() => setHeroPickerOpen(false)}
+        uploadFolder="subscriptions"
+        selected={settingsForm.heroImage ? [settingsForm.heroImage] : []}
+        onSelect={(assets) => setSettingsField('heroImage', assets[0] || null)}
+      />
     </div>
   );
 }

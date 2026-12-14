@@ -1,28 +1,29 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import JsonLd from '@/components/seo/json-ld';
-import { formatCurrency } from '@/lib/format';
+import { formatCurrency, formatNumber } from '@/lib/format';
 import { buildFaqJsonLd } from '@/lib/seo';
 import { getPublicSettings } from '@/lib/settings';
 import { getStoreSubscriptions } from '@/lib/storefront';
 
 export const metadata = {
-  title: 'Suscripciones mensuales de piedras y alimento para mascotas',
+  title: 'Club Poroto | Suscripción mensual de piedritas y comida para tu gato',
   description:
-    'Planes mensuales de piedras sanitarias, piedras + comida y completo + accesorios. Armá tu caja a tu medida con 25% OFF. Pausá, saltá o cancelá cuando quieras.',
+    'Piedritas sanitarias y comida para tu gato, una vez por mes en tu puerta. Planes desde $20.000, envío gratis desde $30.000 y sin permanencia.',
   keywords: [
-    'arena para gatos a domicilio',
-    'alimento balanceado a domicilio',
-    'suscripción alimento mascotas',
-    'suscripción piedras sanitarias',
+    'piedritas sanitarias para gatos',
+    'piedras sanitarias a domicilio',
+    'suscripción comida para gatos',
+    'suscripción mensual para gatos',
     'club de reposición petshop',
   ],
   alternates: {
     canonical: '/suscripcion',
   },
   openGraph: {
-    title: 'Suscripciones mensuales de piedras y alimento para mascotas',
+    title: 'Club Poroto | Todo lo de tu gato, en tu puerta',
     description:
-      'Piedras sanitarias, piedras + comida o una caja a tu medida con 25% OFF. Precio mensual y entrega coordinada.',
+      'Piedritas y comida una vez por mes. Elegís el día y te olvidás de cargar bolsas.',
     url: '/suscripcion',
     type: 'website',
   },
@@ -30,44 +31,44 @@ export const metadata = {
 
 const FAQS = [
   {
-    question: '¿Qué incluye una suscripción?',
+    question: '¿Qué viene en mi caja?',
     answer:
       'Podés elegir entre piedras sanitarias, piedras + comida o completo + accesorios. La caja a tu medida te permite armar tu propia combinación de productos, cantidades y frecuencia.',
   },
   {
-    question: '¿Cada cuánto recibo mi reposición?',
+    question: '¿Cada cuánto me llega?',
     answer:
       'La entrega es mensual, cada 4 semanas. Elegís lunes o viernes y coordinamos la primera entrega. Si necesitás otro ritmo, lo charlamos por WhatsApp.',
   },
   {
-    question: '¿Cómo se cobra la suscripción?',
+    question: '¿Cómo pago?',
     answer:
       'El cobro es mensual y anticipado, entre 3 y 5 días antes del armado de cada entrega. El precio se calcula con la lista vigente ese día y te avisamos si cambia más de lo previsto.',
   },
   {
-    question: '¿Puedo pausar, saltear o cancelar?',
+    question: '¿Puedo pausar o cancelar cuando quiera?',
     answer:
       'Sí. Podés pausar, saltear una entrega, cambiar el día o cancelar sin penalidad hasta 48 horas antes del armado. La baja también es simple y visible desde tu cuenta.',
   },
   {
-    question: '¿Cómo se aplica el 25% OFF?',
+    question: '¿Cómo funciona el 25% OFF?',
     answer:
       'El 25% de descuento se aplica todos los meses sobre el subtotal de productos de la suscripción a tu medida. Los planes fijos ya tienen su precio mensual final y no acumulan otro descuento.',
   },
   {
-    question: '¿El envío tiene costo?',
+    question: '¿Cuánto sale el envío?',
     answer:
-      'El envío tiene un costo de referencia de $1.500 y es gratis desde $30.000 después del descuento. Algunos planes ya incluyen el envío sin cargo.',
+      'Es gratis en planes de $30.000 por mes o más. En el resto sale $1.500 por zona.',
   },
   {
-    question: '¿El plan Fundadores sigue disponible?',
+    question: '¿Todavía puedo ser socio fundador?',
     answer:
       'El plan Fundadores tiene cupos limitados y un beneficio extra de por vida para los primeros suscriptores. Si el cupo está agotado, podés sumarte a cualquier otro plan.',
   },
   {
-    question: '¿Esto reemplaza una consulta veterinaria?',
+    question: '¿Reemplaza al veterinario?',
     answer:
-      'No. Es un servicio de cuidado y nutrición: te ayudamos a reponer los productos que ya usa tu mascota, pero no realizamos diagnósticos ni indicaciones clínicas.',
+      'No. Es un servicio de cuidado y nutrición: te ayudamos a reponer los productos que ya usa tu gato, pero no realizamos diagnósticos ni indicaciones clínicas.',
   },
 ];
 
@@ -103,9 +104,8 @@ const CATEGORY_THEMES = {
   piedras: {
     icon: SparklesIcon,
     paletteIndex: 1,
-    kicker: 'Solo arenas',
-    description:
-      'Piedras y maderitas sanitarias para mantener el arenero siempre limpio, sin comida.',
+    kicker: 'Piedritas y maderitas',
+    description: 'Piedritas y maderitas sin salir de casa.',
     tone: 'border-brand-teal/15 bg-brand-mint/55',
     iconTone: 'bg-brand-teal text-white',
     chip: 'bg-white/85 text-brand-teal',
@@ -113,9 +113,9 @@ const CATEGORY_THEMES = {
   'piedras-comida': {
     icon: BagIcon,
     paletteIndex: 0,
-    kicker: 'Comida + arenas',
+    kicker: 'Comida + piedritas',
     description:
-      'El alimento de tu gato y la reposición del arenero en un mismo plan mensual.',
+      'Comida y piedritas en una sola entrega, con envío gratis. El precio depende de la comida que elijas.',
     tone: 'border-brand-orange/20 bg-brand-sun/45',
     iconTone: 'bg-brand-orange text-white',
     chip: 'bg-white/85 text-brand-orange',
@@ -193,6 +193,12 @@ function frequencyLabel(plan) {
 
 function levelLabel(level) {
   return { basico: 'Básico', premium: 'Premium', completo: 'Completo' }[level] || '';
+}
+
+function planBadge(plan) {
+  if (plan.slug === 'piedras-premium') return 'Mejor precio por kilo';
+  if (plan.slug === 'piedras-comida-premium') return 'Recomendado';
+  return plan.isFeatured ? 'Recomendado' : '';
 }
 
 function planItems(plan) {
@@ -411,128 +417,11 @@ function PlanIcon({ plan, className = 'h-5 w-5' }) {
   return <BagIcon className={className} />;
 }
 
-function PawPattern() {
-  return (
-    <div
-      className="pointer-events-none absolute inset-0 opacity-[0.045]"
-      style={{
-        backgroundImage:
-          "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 24 24' fill='%2317212b'%3E%3Ccircle cx='7' cy='8' r='1.7'/%3E%3Ccircle cx='12' cy='6.5' r='1.7'/%3E%3Ccircle cx='17' cy='8' r='1.7'/%3E%3Cpath d='M12 11c-3.2 0-6 2.5-6 5.2 0 1.6 1.4 2.4 2.9 2 1-.3 2-.9 3.1-.9s2.1.6 3.1.9c1.5.4 2.9-.4 2.9-2C18 13.5 15.2 11 12 11Z'/%3E%3C/svg%3E\")",
-        backgroundSize: '96px 96px',
-      }}
-      aria-hidden="true"
-    />
-  );
-}
-
-function HeroVisual({ settings = {}, comingSoon = false }) {
-  const deliveryDays = (
-    settings.deliveryDays?.length ? settings.deliveryDays : ['Lunes', 'Viernes']
-  ).filter(Boolean);
-  const freeRadius = Number(settings.freeShippingRadiusKm) || 0;
-
-  return (
-    <div className="relative mx-auto w-full max-w-[440px]">
-      <div
-        className="absolute -inset-3 rotate-2 rounded-[2.9rem] bg-brand-sun/65 sm:-inset-4"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute -inset-1 -rotate-1 rounded-[2.7rem] border border-brand-teal/25"
-        aria-hidden="true"
-      />
-
-      <div className="relative rounded-[2.2rem] border-[6px] border-white bg-white p-4 shadow-lift sm:p-5">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange">
-            Tu caja de reposición
-          </p>
-          <span className="rounded-full bg-brand-cream px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-brand-ink/55">
-            {comingSoon ? settings.comingSoonBadge || 'Próximamente' : 'Precio mensual'}
-          </span>
-        </div>
-
-        <div className="mt-4 space-y-2">
-          {[
-            {
-              title: 'Alimento balanceado',
-              text: 'Por kilo o en bolsa cerrada.',
-              icon: <BagIcon className="h-5 w-5" />,
-              tone: 'bg-brand-sun/70 text-brand-ink',
-            },
-            {
-              title: 'Piedras sanitarias',
-              text: 'Para que el arenero nunca falte.',
-              icon: <SparklesIcon className="h-5 w-5" />,
-              tone: 'bg-brand-mint text-brand-teal',
-            },
-            {
-              title: 'Snacks y juguetes',
-              text: 'Un extra para variar cada mes.',
-              icon: <PawIcon className="h-4 w-4" />,
-              tone: 'bg-brand-lilac text-brand-purple',
-            },
-          ].map((item) => (
-            <div
-              key={item.title}
-              className="flex items-center gap-3 rounded-2xl border border-brand-ink/5 bg-brand-cream/55 px-3 py-2.5"
-            >
-              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.tone}`}>
-                {item.icon}
-              </span>
-              <div className="min-w-0">
-                <p className="text-sm font-black text-brand-ink">{item.title}</p>
-                <p className="mt-0.5 text-[11px] leading-4 text-brand-ink/50">{item.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-3 rounded-2xl bg-brand-cream/55 p-3">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/45">
-              Entrega mensual
-            </p>
-            <p className="text-[10px] font-bold text-brand-ink/40">Elegís el día</p>
-          </div>
-          <div className="mt-2 flex gap-1.5">
-            {deliveryDays.map((day) => (
-              <span
-                key={day}
-                className="flex-1 rounded-full bg-white py-1.5 text-center text-xs font-extrabold text-brand-ink/60"
-              >
-                {day}
-              </span>
-            ))}
-          </div>
-          <p className="mt-1.5 text-center text-[9px] font-bold uppercase tracking-[0.16em] text-brand-ink/35">
-            una entrega por mes
-          </p>
-        </div>
-
-        <div className="mt-3 flex items-center gap-3 rounded-2xl bg-brand-ink px-4 py-3 text-white">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-brand-sun">
-            <TruckIcon className="h-4 w-4" />
-          </span>
-          <div className="min-w-0">
-            <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-white/45">
-              Entrega
-            </p>
-            <p className="text-xs font-black">Coordinada a domicilio</p>
-          </div>
-          <span className="ml-auto shrink-0 text-right text-[10px] font-bold leading-4 text-brand-sun">
-            {freeRadius > 0 ? `Gratis hasta ${freeRadius} km` : 'A coordinar'}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function PlanCard({ plan, index, comingSoon, site, tone }) {
   const palette = tone || PLAN_PALETTES[index % PLAN_PALETTES.length];
   const items = planItems(plan);
   const discount = Number(plan.discountPercent) || 0;
+  const badge = planBadge(plan);
   const planWhatsapp = whatsappLink(
     site.whatsapp,
     comingSoon
@@ -556,9 +445,9 @@ function PlanCard({ plan, index, comingSoon, site, tone }) {
               {levelLabel(plan.level)}
             </span>
           ) : null}
-          {plan.isFeatured ? (
+          {badge ? (
             <span className="rounded-full bg-brand-ink px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wide text-white">
-              Recomendado
+              {badge}
             </span>
           ) : null}
           {discount > 0 ? (
@@ -584,7 +473,7 @@ function PlanCard({ plan, index, comingSoon, site, tone }) {
         <p className="mt-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/40">
           {frequencyLabel(plan)}
         </p>
-        <p className="mt-3 line-clamp-2 min-h-10 text-sm leading-6 text-brand-ink/60">
+        <p className="mt-3 min-h-12 text-sm leading-6 text-brand-ink/60">
           {plan.description}
         </p>
 
@@ -599,17 +488,12 @@ function PlanCard({ plan, index, comingSoon, site, tone }) {
 
         {items.length ? (
           <ul className="mt-4 flex-1 space-y-1.5 text-xs leading-5 text-brand-ink/70">
-            {items.slice(0, 4).map((item) => (
+            {items.map((item) => (
               <li key={item} className="flex gap-2">
                 <CheckIcon className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${palette.bullet}`} />
                 <span>{item}</span>
               </li>
             ))}
-            {items.length > 4 ? (
-              <li className="pl-5 text-[11px] font-bold text-brand-ink/40">
-                +{items.length - 4} beneficios más
-              </li>
-            ) : null}
           </ul>
         ) : null}
 
@@ -639,7 +523,7 @@ function PlanCard({ plan, index, comingSoon, site, tone }) {
               href={`/suscripcion/plan/${encodeURIComponent(plan.slug)}`}
               className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-orange"
             >
-              Elegir plan
+              Quiero este plan
               <ArrowUpRightIcon className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           )}
@@ -671,21 +555,16 @@ function CustomPlanBanner({ plan }) {
             <span className="rounded-full bg-brand-sun px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-brand-ink">
               {discount}% OFF
             </span>
-            <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white/70">
-              En cada entrega mensual
-            </span>
           </div>
           <h3 className="mt-3 text-2xl font-black leading-tight text-white sm:text-3xl">
-            Armá tu caja a tu medida
+            ¿Tu gato tiene gustos propios? Armale su caja.
           </h3>
           <p className="mt-2 text-sm leading-6 text-white/65">
-            Elegís productos, cantidades y ritmo de entrega. El descuento del {discount}% se aplica
-            todos
-            los meses sobre el subtotal.
+            Elegís productos y cantidades, con {discount}% OFF en cada entrega.
           </p>
         </div>
         <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-brand-sun px-5 py-3 text-sm font-extrabold text-brand-ink transition group-hover:bg-white md:self-auto">
-          Armar mi caja
+          Armar su caja
           <ArrowUpRightIcon className="h-4 w-4" />
         </span>
       </div>
@@ -741,121 +620,79 @@ export default async function SubscriptionsPage() {
   const foundersRemaining = Number(settings.foundersRemaining) || 0;
   const showFounders = Boolean(settings.foundersEnabled);
   const comingSoon = Boolean(settings.comingSoon);
-  const freeRadius = Number(settings.freeShippingRadiusKm) || 0;
+  const freeShippingMin = Number(settings.freeShippingMin) || 30000;
+  const shippingFee = Number(settings.shippingFee) || 1500;
+  const heroImage = settings.heroImage?.url ? settings.heroImage : null;
   const cutoffHours = Number(settings.cutoffHours) || 0;
   const foundersWhatsapp = whatsappLink(
     site.whatsapp,
-    'Hola, quiero reservar un cupo del Plan Fundadores de suscripciones.'
+    'Hola, quiero ser socio fundador del Club Poroto.'
   );
-  const heroPrimaryHref = comingSoon ? comingSoonWhatsapp || '/contacto' : '#planes';
-  const heroPrimaryLabel = comingSoon ? 'Quiero que me avisen' : 'Ver planes';
 
   return (
     <div className="bg-brand-cream">
       <JsonLd data={faqJsonLd} />
 
-      <section className="relative overflow-hidden bg-brand-cream">
-        <PawPattern />
-        <div
-          className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-sun/30 blur-3xl"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -right-16 top-16 h-80 w-80 rounded-full bg-brand-coral/10 blur-3xl"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-brand-teal/10 blur-3xl"
-          aria-hidden="true"
-        />
-
-        <div className="container-page relative">
-          <div className="grid gap-10 py-10 sm:py-14 lg:grid-cols-[1.04fr_0.96fr] lg:items-center lg:py-16">
-            <div className="min-w-0">
-              <p className="inline-flex items-center gap-2 rounded-full border border-brand-ink/10 bg-white/80 px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-ink/65 shadow-sm backdrop-blur sm:text-[11px]">
-                <span className="h-1.5 w-1.5 rounded-full bg-brand-teal" aria-hidden="true" />
-                Club de reposición
+      <section className="bg-brand-cream">
+        <div className="container-page">
+          <div className="grid gap-8 pb-10 pt-7 sm:pb-14 sm:pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-14 lg:py-20">
+            <div className="min-w-0 motion-safe:animate-fade-up">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.24em] text-brand-ink/55">
+                CLUB POROTO
               </p>
-
-              <h1 className="mt-5 text-[2.35rem] font-black leading-[0.98] tracking-[-0.03em] text-brand-ink sm:text-5xl lg:text-[3.5rem] xl:text-[4rem]">
-                Tu alimento y la arena
-                <span className="block text-brand-orange">siempre a mano.</span>
+              <h1 className="mt-4 text-[2.35rem] font-black leading-[1.02] tracking-[-0.03em] text-brand-ink sm:text-5xl lg:text-[3.75rem]">
+                Todo lo de tu gato,{' '}
+                <span className="block text-brand-orange">en tu puerta.</span>
               </h1>
-
               <p className="mt-5 max-w-xl text-base leading-7 text-brand-ink/65 sm:text-lg">
-                Elegí entre piedras sanitarias, piedras + comida o una caja 100% a tu medida.
-                Precio mensual, entrega coordinada y 25% OFF en la suscripción personalizada.
+                Piedritas y comida una vez por mes. Elegís el día y te olvidás de cargar bolsas.
               </p>
-
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                {comingSoon ? (
-                  comingSoonWhatsapp ? (
-                    <a
-                      href={comingSoonWhatsapp}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-3 rounded-full bg-brand-ink py-1.5 pl-6 pr-1.5 text-sm font-bold text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-ink/90"
-                    >
-                      Quiero que me avisen
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-sun text-brand-ink transition group-hover:bg-white">
-                        <ArrowUpRightIcon className="h-4 w-4" />
-                      </span>
-                    </a>
-                  ) : (
-                    <Link
-                      href="/contacto"
-                      className="group inline-flex items-center gap-3 rounded-full bg-brand-ink py-1.5 pl-6 pr-1.5 text-sm font-bold text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-ink/90"
-                    >
-                      Quiero que me avisen
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-sun text-brand-ink">
-                        <ArrowUpRightIcon className="h-4 w-4" />
-                      </span>
-                    </Link>
-                  )
-                ) : (
-                  <a
-                    href={heroPrimaryHref}
-                    className="group inline-flex items-center gap-3 rounded-full bg-brand-ink py-1.5 pl-6 pr-1.5 text-sm font-bold text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-ink/90"
-                  >
-                    {heroPrimaryLabel}
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-sun text-brand-ink transition group-hover:bg-white">
-                      <ArrowUpRightIcon className="h-4 w-4" />
-                    </span>
-                  </a>
-                )}
-
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
                 <a
-                  href="#como-funciona"
-                  className="group inline-flex items-center gap-2 rounded-full border border-brand-ink/10 bg-white/70 px-5 py-3 text-sm font-bold text-brand-ink/65 backdrop-blur transition hover:border-brand-ink/20 hover:text-brand-ink"
+                  href="#planes"
+                  className="group inline-flex items-center gap-3 rounded-full bg-brand-ink py-2 pl-6 pr-2 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-brand-ink/90"
                 >
-                  Ver cómo funciona
-                  <span className="text-brand-orange transition group-hover:translate-x-0.5" aria-hidden="true">
-                    →
+                  Elegir mi plan
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-sun text-brand-ink transition group-hover:bg-white">
+                    <ArrowUpRightIcon className="h-4 w-4" />
                   </span>
                 </a>
+                <a
+                  href="#como-funciona"
+                  className="text-sm font-bold text-brand-ink underline decoration-brand-ink/20 underline-offset-4 transition hover:decoration-brand-orange"
+                >
+                  Cómo funciona
+                </a>
               </div>
-
-              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-bold text-brand-ink/55">
-                <span className="inline-flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand-teal" aria-hidden="true" />
-                  Sin permanencia
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" aria-hidden="true" />
-                  Precio mensual
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand-purple" aria-hidden="true" />
-                  25% OFF a tu medida
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand-teal" aria-hidden="true" />
-                  Envío coordinado
-                </span>
-              </div>
+              <p className="mt-6 text-xs font-bold leading-5 text-brand-ink/55">
+                Desde ${formatNumber(20000)} al mes · Sin permanencia · Envío gratis desde $
+                {formatNumber(freeShippingMin)}
+              </p>
             </div>
 
-            <HeroVisual settings={settings} comingSoon={comingSoon} />
+            <div
+              className="relative motion-safe:animate-fade-up"
+              style={{ animationDelay: '120ms' }}
+            >
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2rem] bg-[#efe5d7] sm:rounded-[2.75rem]">
+                {heroImage ? (
+                  <Image
+                    src={heroImage.url}
+                    alt={heroImage.alt || 'Gato en el Club Poroto'}
+                    fill
+                    priority
+                    sizes="(min-width: 1024px) 560px, 100vw"
+                    className="object-cover"
+                  />
+                ) : (
+                  <div
+                    className="h-full w-full"
+                    role="img"
+                    aria-label="Espacio reservado para la foto del Club Poroto"
+                  />
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -879,12 +716,11 @@ export default async function SubscriptionsPage() {
                 </span>
                 <h2 className="mt-3 text-2xl font-black leading-tight text-brand-ink md:text-3xl">
                   {foundersRemaining > 0
-                    ? `Quedan ${foundersRemaining} cupos con beneficio de por vida`
-                    : 'Cupo de Fundadores completo'}
+                    ? `Quedan ${foundersRemaining} lugares para ser socio fundador`
+                    : 'Cupo de socios fundadores completo'}
                 </h2>
                 <p className="mt-2 max-w-xl text-sm leading-6 text-brand-ink/65">
-                  {settings.foundersBenefit ||
-                    'Los primeros suscriptores se quedan con un beneficio exclusivo de por vida.'}
+                  {settings.foundersBenefit || 'Entrá ahora y conservá tu beneficio de por vida.'}
                 </p>
               </div>
               {foundersWhatsapp && foundersRemaining > 0 ? (
@@ -894,7 +730,7 @@ export default async function SubscriptionsPage() {
                   rel="noopener noreferrer"
                   className="group inline-flex shrink-0 items-center gap-3 rounded-full bg-brand-ink py-1.5 pl-6 pr-1.5 text-sm font-bold text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-ink/90"
                 >
-                  Reservar mi cupo
+                  Quiero mi lugar
                   <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-ink transition group-hover:bg-brand-sun">
                     <ArrowUpRightIcon className="h-4 w-4" />
                   </span>
@@ -911,20 +747,11 @@ export default async function SubscriptionsPage() {
             {comingSoon ? 'Vista previa de planes' : 'Planes mensuales'}
           </p>
           <h2 className="mt-2 text-3xl font-black tracking-[-0.02em] text-brand-ink md:text-4xl">
-            Elegí tu categoría y tu nivel
+            Elegí cuánto querés mimarlo
           </h2>
           <p className="mt-3 text-sm leading-6 text-brand-ink/55">
-            Piedras sanitarias, piedras + comida o completo + accesorios. Todos los planes tienen
-            precio mensual, entrega coordinada y sin permanencia.
+            Precio por mes, entrega coordinada y sin permanencia.
           </p>
-          <div className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-full border border-brand-purple/15 bg-white/80 px-3 py-2 shadow-sm">
-            <span className="rounded-full bg-brand-purple px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white">
-              25% OFF
-            </span>
-            <span className="text-[11px] font-bold text-brand-ink/65">
-              en la suscripción a tu medida, todos los meses
-            </span>
-          </div>
         </header>
 
         {comingSoon ? (
@@ -959,7 +786,7 @@ export default async function SubscriptionsPage() {
           <div className="mt-8 rounded-[1.6rem] border border-brand-ink/5 bg-white p-8 text-center shadow-soft">
             <h3 className="text-xl font-black text-brand-ink">Estamos preparando los planes</h3>
             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-brand-ink/55">
-              Escribinos y te contamos las opciones disponibles para tu mascota.
+              Escribinos y te contamos las opciones disponibles para tu gato.
             </p>
             {generalWhatsapp ? (
               <a
@@ -1041,40 +868,37 @@ export default async function SubscriptionsPage() {
               Cómo funciona
             </p>
             <h2 className="mt-2 text-3xl font-black tracking-[-0.02em] text-brand-ink md:text-4xl">
-              Reponer es simple
+              Cuatro pasos y te olvidás
             </h2>
-            <p className="mt-3 text-sm leading-6 text-brand-ink/55">
-              Cuatro pasos para que nunca falte lo que tu mascota necesita.
-            </p>
           </header>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[
               {
                 step: '1',
-                title: 'Elegí tu categoría',
-                text: 'Piedras sanitarias, Piedras + comida o Completo + accesorios. También podés armar tu caja a medida.',
+                title: 'Elegí tu plan',
+                text: 'Piedritas, combo con comida o caja a medida.',
                 tone: 'bg-brand-sun text-brand-ink',
                 icon: <BagIcon className="h-5 w-5" />,
               },
               {
                 step: '2',
-                title: 'Armá tu caja',
-                text: 'Contanos edad, peso, marca actual y restricciones de tu mascota.',
+                title: 'Contanos de tu gato',
+                text: 'Edad, peso, qué come y si tiene restricciones.',
                 tone: 'bg-brand-mint text-brand-teal',
                 icon: <PawIcon className="h-4 w-4" />,
               },
               {
                 step: '3',
-                title: 'Coordinamos la entrega',
-                text: 'Elegís día, ventana horaria y dirección dentro de la zona.',
+                title: 'Elegí cuándo',
+                text: 'Día, horario y dirección.',
                 tone: 'bg-brand-lilac text-brand-purple',
                 icon: <TruckIcon className="h-5 w-5" />,
               },
               {
                 step: '4',
-                title: 'Recibí y ajustá',
-                text: 'Pausá, saltá o cambiá el día de entrega cuando lo necesites.',
+                title: 'Recibí y relajate',
+                text: 'Pausá, salteá o cambiá cuando lo necesites.',
                 tone: 'bg-brand-rose text-brand-coral',
                 icon: <RefreshIcon className="h-5 w-5" />,
               },
@@ -1114,12 +938,11 @@ export default async function SubscriptionsPage() {
               <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-sun">
                 Entrega mensual
               </p>
-              <h2 className="mt-2 max-w-md text-2xl font-black leading-tight md:text-3xl">
-                Una entrega por mes, el día que elijas
+              <h2 className="mt-2 max-w-lg text-2xl font-black leading-tight md:text-3xl">
+                Vos elegís el día. Las bolsas las cargamos nosotros.
               </h2>
               <p className="mt-3 max-w-md text-sm leading-6 text-white/60">
-                La suscripción es mensual. Elegís lunes o viernes y coordinamos la entrega en tu
-                domicilio. El precio que ves es el total del mes.
+                Una entrega por mes, lunes o viernes.
               </p>
 
               <div className="mt-6 grid grid-cols-2 gap-2">
@@ -1151,7 +974,7 @@ export default async function SubscriptionsPage() {
               Entregas y cambios
             </p>
             <h2 className="mt-2 text-2xl font-black leading-tight text-brand-ink md:text-3xl">
-              Nos adaptamos a tu casa
+              Llega cuando te queda cómodo
             </h2>
 
             <div className="mt-6 space-y-2.5">
@@ -1177,7 +1000,7 @@ export default async function SubscriptionsPage() {
                 {
                   icon: <TruckIcon className="h-4 w-4" />,
                   label: 'Envío',
-                  value: freeRadius > 0 ? `Gratis hasta ${freeRadius} km` : 'Coordinado con tu pedido',
+                  value: `Gratis desde $${formatNumber(freeShippingMin)} · Si no, $${formatNumber(shippingFee)} por zona`,
                   tone: 'bg-brand-rose text-brand-coral',
                 },
                 {
@@ -1217,7 +1040,7 @@ export default async function SubscriptionsPage() {
               Preguntas frecuentes
             </p>
             <h2 className="mt-2 text-3xl font-black tracking-[-0.02em] text-brand-ink md:text-4xl">
-              Todo sobre tu suscripción
+              Lo que querés saber antes de sumarte
             </h2>
             <p className="mt-3 max-w-sm text-sm leading-6 text-brand-ink/55">
               Si te queda alguna duda, escribinos y te respondemos por WhatsApp.
@@ -1274,13 +1097,13 @@ export default async function SubscriptionsPage() {
               <h2 className="mt-2 text-3xl font-black leading-tight text-brand-ink md:text-4xl">
                 {comingSoon
                   ? 'Muy pronto vas a poder sumarte.'
-                  : 'Que nunca falte alimento ni arena.'}
+                  : 'Que la próxima bolsa llegue sola'}
               </h2>
               <p className="mt-2 max-w-xl text-sm leading-6 text-brand-ink/60">
                 {comingSoon
                   ? settings.comingSoonText ||
                     'Dejanos tus datos y te avisamos cuando el club esté disponible.'
-                  : 'Contanos qué usa tu mascota y armamos tu plan. También podés consultarnos por el Plan Fundadores si todavía quedan cupos.'}
+                  : 'Escribinos, contanos qué come tu gato y armamos su plan juntos.'}
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">

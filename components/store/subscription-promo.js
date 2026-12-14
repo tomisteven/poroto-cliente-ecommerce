@@ -1,11 +1,11 @@
 import Link from 'next/link';
-import { formatCurrency } from '@/lib/format';
+import { formatNumber } from '@/lib/format';
 import { getStoreSubscriptions } from '@/lib/storefront';
 
 const COPY = {
   default: {
-    title: 'Tu alimento y la arena, siempre a mano.',
-    text: 'Sumate al Club de Suscripciones y recibí todos los meses lo que tu mascota necesita, sin volver a pedirlo.',
+    title: 'Todo lo de tu gato, siempre a mano.',
+    text: 'Sumate al Club Poroto y recibí todos los meses lo que tu gato necesita, sin volver a pedirlo.',
   },
   product: {
     title: '¿Este producto lo usás todos los meses?',
@@ -17,15 +17,15 @@ const COPY = {
   },
   blog: {
     title: 'Que nunca le falte lo esencial',
-    text: 'Recibí su alimento y sus piedras todos los meses con entrega coordinada y sin permanencia.',
+    text: 'Recibí su alimento y sus piedritas todos los meses, sin permanencia.',
   },
   article: {
     title: '¿Sabías que podés recibirlo todos los meses?',
     text: 'Armá tu caja con los productos que ya usás y ahorrá {discount}% en cada entrega mensual.',
   },
   footer: {
-    title: 'Sumate al Club de Suscripciones',
-    text: 'Piedras, comida o una caja a tu medida: elegí tu plan y recibilo todos los meses en tu puerta.',
+    title: 'Sumate al Club Poroto',
+    text: 'Todo lo de tu gato en tu puerta, sin acordarte a último momento.',
   },
   cart: {
     title: '¿Ya sabés que lo querés todos los meses?',
@@ -101,6 +101,8 @@ export default async function SubscriptionPromo({
   const freeShippingMin = Number(settings.freeShippingMin) || 30000;
   const deliveryDays = (settings.deliveryDays || []).filter(Boolean);
   const deliveryLabel = deliveryDays.length ? deliveryDays.join(' o ') : 'Lunes o Viernes';
+  const footerDeliveryLabel = deliveryLabel.charAt(0).toUpperCase() + deliveryLabel.slice(1).toLowerCase();
+  const isFooter = context === 'footer';
   const copy = COPY[context] || COPY.default;
   const text = String(copy.text || '').replace('{discount}', String(discount));
 
@@ -120,15 +122,15 @@ export default async function SubscriptionPromo({
             </span>
             <div>
               <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-purple">
-                Club de Suscripciones
+                Club Poroto
               </p>
               <h3 className="mt-1 text-xl font-black leading-tight text-brand-ink sm:text-2xl">
                 {copy.title}
               </h3>
               <p className="mt-1 max-w-2xl text-sm leading-6 text-brand-ink/60">{text}</p>
               <p className="mt-2 text-[11px] font-bold text-brand-ink/55">
-                {discount}% OFF en la caja a medida · Envío gratis desde{' '}
-                {formatCurrency(freeShippingMin)}
+                {discount}% OFF en la caja a medida · Envío gratis desde $
+                {formatNumber(freeShippingMin)}
               </p>
             </div>
           </div>
@@ -168,7 +170,7 @@ export default async function SubscriptionPromo({
         <div>
           <span className="inline-flex items-center gap-2 rounded-full bg-brand-sun px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink">
             <PromoIcon className="h-3.5 w-3.5" />
-            Club de Suscripciones
+            Club Poroto
           </span>
           <h2 className="mt-3 max-w-2xl text-2xl font-black leading-tight text-white sm:text-3xl lg:text-4xl">
             {copy.title}
@@ -179,10 +181,10 @@ export default async function SubscriptionPromo({
               {discount}% OFF en la caja a medida
             </li>
             <li className="rounded-full border border-white/10 bg-white/10 px-3 py-1.5">
-              Envío gratis desde {formatCurrency(freeShippingMin)}
+              Envío gratis desde ${formatNumber(freeShippingMin)}
             </li>
             <li className="rounded-full border border-white/10 bg-white/10 px-3 py-1.5">
-              Entrega {deliveryLabel}
+              {isFooter ? footerDeliveryLabel : `Entrega ${deliveryLabel}`}
             </li>
             <li className="rounded-full border border-white/10 bg-white/10 px-3 py-1.5">
               Sin permanencia
@@ -195,13 +197,15 @@ export default async function SubscriptionPromo({
             Elegí tu plan
           </p>
           <p className="mt-1 text-lg font-black leading-tight text-white">
-            Piedras, Piedras + Comida o una caja a tu medida.
+            Piedritas, combo con comida o una caja a medida.
           </p>
           <p className="mt-2 text-xs leading-5 text-white/60">
-            Precio mensual, entrega coordinada y pausá o cancelá cuando quieras.
+            Precio mensual y pausá o cancelá cuando quieras.
           </p>
           <div className="mt-4 flex flex-col gap-2">
-            <PromoLink href="/suscripcion">Ver planes y precios</PromoLink>
+            <PromoLink href="/suscripcion">
+              {isFooter ? 'Ver planes' : 'Ver planes y precios'}
+            </PromoLink>
             <PromoLink href="/suscripcion/personalizada" tone="secondary">
               Armar mi caja con {discount}% OFF
             </PromoLink>
