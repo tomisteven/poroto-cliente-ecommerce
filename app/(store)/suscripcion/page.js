@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import JsonLd from '@/components/seo/json-ld';
+import SubscriptionFactsCarousel from '@/components/store/subscription-facts-carousel';
 import { formatCurrency, formatNumber } from '@/lib/format';
 import { buildFaqJsonLd } from '@/lib/seo';
 import { getPublicSettings } from '@/lib/settings';
@@ -590,8 +591,9 @@ export default async function SubscriptionsPage() {
   const cutoffHours = Number(settings.cutoffHours) || 0;
 
   return (
-    <div className="bg-brand-cream">
-      <JsonLd data={faqJsonLd} />
+    <>
+      <div className="bg-brand-cream">
+        <JsonLd data={faqJsonLd} />
 
       <section className="bg-brand-cream">
         <div className="container-page">
@@ -1071,5 +1073,8 @@ export default async function SubscriptionsPage() {
         </div>
       </section>
     </div>
+
+      <SubscriptionFactsCarousel />
+    </>
   );
 }
