@@ -27,8 +27,16 @@ export default async function ShippingPage() {
         <section className="surface-card p-6">
           <h2 className="text-xl font-extrabold">Envío a domicilio</h2>
           <ul className="mt-3 space-y-2 text-sm leading-6 text-muted">
-            <li>Zona de cobertura: {shipping.maxRadiusKm ? `${shipping.maxRadiusKm} km a la redonda` : 'consultar'}</li>
-            <li>Envío gratis desde {formatCurrency(shipping.freeShippingMin || 0)} de compra.</li>
+            <li>
+              Zona de cobertura:{' '}
+              {shipping.maxDistanceKm ? `hasta ${shipping.maxDistanceKm} km a la redonda` : 'consultar'}
+            </li>
+            {Number(shipping.freeRadiusKm) > 0 ? (
+              <li>Envío sin costo dentro de los {shipping.freeRadiusKm} km.</li>
+            ) : null}
+            {Number(shipping.freeShippingMin) > 0 ? (
+              <li>Envío gratis desde {formatCurrency(shipping.freeShippingMin)} de compra.</li>
+            ) : null}
             <li>{shipping.estimatedDeliveryText || 'Coordinamos la entrega al confirmar el pedido.'}</li>
           </ul>
         </section>
