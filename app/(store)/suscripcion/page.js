@@ -68,8 +68,8 @@ const FAQS = [
 ];
 
 const FAQ_IMAGE = {
-  url: 'https://res.cloudinary.com/rgdqfigi/image/upload/v1796837568/poroto-petshop/banners/file_uqo2rr.png',
-  alt: 'Perro sentado en un campo de flores naranjas',
+  url: 'https://res.cloudinary.com/rgdqfigi/image/upload/v1797274571/poroto-petshop/subscriptions/file_xkqy5e.jpg',
+  alt: 'Gato atigrado sentado en una escalera clara',
 };
 
 const PLAN_PALETTES = [
