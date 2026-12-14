@@ -3,8 +3,6 @@ import HomeSections from '@/components/store/home-sections';
 import { getPublicSettings } from '@/lib/settings';
 import { getStoreHome } from '@/lib/storefront';
 
-export const dynamic = 'force-dynamic';
-
 function whatsappLink(whatsapp) {
   if (!whatsapp?.enabled || !whatsapp?.number) return null;
   const number = String(whatsapp.number).replace(/\D/g, '');

@@ -28,8 +28,6 @@ export const metadata = {
   },
 };
 
-export const dynamic = 'force-dynamic';
-
 const FAQS = [
   {
     question: '¿Qué incluye una suscripción?',

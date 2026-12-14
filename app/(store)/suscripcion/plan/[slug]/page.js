@@ -8,8 +8,6 @@ import {
   getStoreSubscriptions,
 } from '@/lib/storefront';
 
-export const dynamic = 'force-dynamic';
-
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const data = await getStoreSubscriptionPlan(slug);
