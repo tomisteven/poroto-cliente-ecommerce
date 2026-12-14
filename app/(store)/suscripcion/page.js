@@ -16,7 +16,7 @@ export const metadata = {
     'piedras sanitarias a domicilio',
     'suscripción comida para gatos',
     'suscripción mensual para gatos',
-    'club de reposición petshop',
+    'programa de suscripciones petshop',
   ],
   alternates: {
     canonical: '/suscripcion',
@@ -131,7 +131,7 @@ const CATEGORY_THEMES = {
   otros: {
     icon: PawIcon,
     paletteIndex: 4,
-    description: 'Opciones adicionales del club de reposición.',
+    description: 'Opciones adicionales del programa de suscripciones.',
     tone: 'border-brand-ink/10 bg-brand-cream',
     iconTone: 'bg-brand-ink text-white',
     chip: 'bg-white/85 text-brand-ink',
@@ -685,7 +685,7 @@ export default async function SubscriptionsPage() {
               </p>
               <p className="mt-1 text-xs leading-5 text-brand-ink/60">
                 {settings.comingSoonText ||
-                  'Muy pronto vas a poder elegir tu plan, armar tu BOX SEMANAL y recibir tu reposición en casa.'}
+                  'Muy pronto vas a poder elegir tu plan, armar tu BOX SEMANAL y recibir tu pedido en casa.'}
               </p>
             </div>
             {comingSoonWhatsapp ? (

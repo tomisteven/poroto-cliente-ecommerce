@@ -109,7 +109,7 @@ function settingsToForm(settings = {}) {
     comingSoonTitle: settings.comingSoonTitle || 'Estamos preparando el club de suscripciones',
     comingSoonText:
       settings.comingSoonText ||
-      'Muy pronto vas a poder elegir tu plan, armar tu BOX SEMANAL y recibir tu reposición en la puerta de tu casa.',
+      'Muy pronto vas a poder elegir tu plan, armar tu BOX SEMANAL y recibir tu pedido en la puerta de tu casa.',
     dunningIntervalsDaysText: (settings.dunningIntervalsDays || []).join(', '),
     deliveryDaysText: (settings.deliveryDays || []).join(', '),
     deliveryWindowsText: (settings.deliveryWindows || []).join(', '),
@@ -527,7 +527,7 @@ export default function SubscriptionsManager() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Club de reposición"
+        eyebrow="Programa de suscripciones"
         title="Suscripciones"
         description="Administrá planes, suscriptores y reglas del club recurrente."
         actions={
@@ -571,7 +571,7 @@ export default function SubscriptionsManager() {
               <div>
                 <h2 className="text-lg font-extrabold">Categorías comerciales</h2>
                 <p className="mt-1 text-xs leading-5 text-muted">
-                  Agrupá los planes por tipo de reposición. Podés crear nuevas categorías sin cambiar el código.
+                  Agrupá los planes por tipo de suscripción. Podés crear nuevas categorías sin cambiar el código.
                 </p>
               </div>
               <form className="flex w-full gap-2 sm:w-auto" onSubmit={createCategory}>
@@ -607,7 +607,7 @@ export default function SubscriptionsManager() {
           {!plansLoading && !plans.length ? (
             <EmptyState
               title="Todavía no hay planes"
-              description="Creá el primer plan del club de reposición."
+              description="Creá el primer plan del programa de suscripciones."
               action={<button type="button" className="btn-primary" onClick={openNewPlan}>Nuevo plan</button>}
             />
           ) : null}

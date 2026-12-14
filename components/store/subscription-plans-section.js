@@ -1,40 +1,40 @@
 import Link from 'next/link';
 import { formatCurrency } from '@/lib/format';
 
-const PLAN_PALETTES = [
-  {
-    card: 'bg-white',
-    top: 'bg-brand-sun text-brand-ink',
-    badge: 'bg-brand-ink text-white',
-    price: 'bg-brand-cream',
-    check: 'text-brand-orange',
-    button: 'bg-brand-orange text-white hover:bg-brand-orange/90',
-  },
-  {
-    card: 'bg-white',
-    top: 'bg-brand-mint text-brand-teal',
-    badge: 'bg-brand-teal text-white',
-    price: 'bg-brand-mint/60',
-    check: 'text-brand-teal',
-    button: 'bg-brand-teal text-white hover:bg-brand-teal/90',
-  },
-  {
-    card: 'bg-white',
-    top: 'bg-brand-lilac text-brand-purple',
-    badge: 'bg-brand-purple text-white',
-    price: 'bg-brand-lilac/60',
-    check: 'text-brand-purple',
-    button: 'bg-brand-purple text-white hover:bg-brand-purple/90',
-  },
-  {
-    card: 'bg-white',
-    top: 'bg-brand-rose text-brand-coral',
-    badge: 'bg-brand-coral text-white',
-    price: 'bg-brand-rose/60',
-    check: 'text-brand-coral',
-    button: 'bg-brand-coral text-white hover:bg-brand-coral/90',
-  },
-];
+function ArrowUpRightIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M7 17 17 7" />
+      <path d="M8 7h9v9" />
+    </svg>
+  );
+}
+
+function CheckIcon({ className = 'h-3 w-3' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="m5 12 4.5 4.5L19 7" />
+    </svg>
+  );
+}
 
 function planPrice(plan) {
   const fixed = Number(plan.price) || 0;
@@ -44,6 +44,11 @@ function planPrice(plan) {
     .filter((value) => value > 0);
   if (variantPrices.length) return `Desde ${formatCurrency(Math.min(...variantPrices))}`;
   return 'A cotizar';
+}
+
+function isMonthlyPlan(plan) {
+  const frequencies = (plan.frequencies || []).map(Number).filter(Boolean);
+  return !frequencies.length || (frequencies.length === 1 && frequencies[0] === 4);
 }
 
 function frequencyLabel(plan) {
@@ -56,17 +61,8 @@ function frequencyLabel(plan) {
   return `Cada ${frequencies.slice(0, -1).join(', ')} u ${frequencies.at(-1)} semanas`;
 }
 
-function isMonthlyPlan(plan) {
-  const frequencies = (plan.frequencies || []).map(Number).filter(Boolean);
-  return !frequencies.length || (frequencies.length === 1 && frequencies[0] === 4);
-}
-
 function pricePeriodLabel(plan) {
   return isMonthlyPlan(plan) ? 'por mes' : 'por entrega';
-}
-
-function levelLabel(level) {
-  return { basico: 'Básico', premium: 'Premium', completo: 'Completo' }[level] || '';
 }
 
 function planItems(plan) {
@@ -75,85 +71,88 @@ function planItems(plan) {
   return (plan.templateItems || []).map((item) => item.label).filter(Boolean);
 }
 
-function SubscriptionPlanCard({ plan, index = 0 }) {
+function planBadge(plan) {
+  if (plan.slug === 'piedras-premium') return 'Mejor precio por kilo';
+  if (plan.slug === 'piedras-comida-premium') return 'Recomendado';
+  return plan.isFeatured ? 'Recomendado' : '';
+}
+
+function categoryDot(categorySlug = '') {
+  if (categorySlug.includes('piedras-comida')) return 'bg-brand-orange';
+  if (categorySlug.includes('piedras')) return 'bg-brand-teal';
+  return 'bg-brand-purple';
+}
+
+function SubscriptionPlanCard({ plan }) {
   const items = planItems(plan);
-  const palette = PLAN_PALETTES[index % PLAN_PALETTES.length];
+  const badge = planBadge(plan);
+  const featured = Boolean(plan.isFeatured || badge);
+  const hasPrice = Number(plan.price) > 0 || Boolean(plan.priceVariants?.length);
+  const dot = categoryDot(plan.category?.slug || '');
 
   return (
     <article
-      className={`relative flex h-full flex-col overflow-hidden rounded-[1.6rem] border border-brand-ink/5 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift ${palette.card}`}
+      className={`relative flex h-full flex-col rounded-[1.75rem] border bg-white p-6 transition duration-300 hover:-translate-y-1 ${
+        featured
+          ? 'border-brand-orange/45 shadow-[0_24px_60px_-34px_rgba(252,139,44,0.65)] ring-1 ring-brand-orange/10'
+          : 'border-brand-ink/10 shadow-[0_18px_45px_-34px_rgba(23,33,43,0.35)] hover:border-brand-ink/20 hover:shadow-lift'
+      }`}
     >
-      <div className={`flex items-center justify-between gap-2 px-4 py-2.5 ${palette.top}`}>
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide ${palette.badge}`}
-        >
-          {plan.category?.name || 'Suscripción'}
+      {badge ? (
+        <span className="absolute -top-3 left-6 z-10 rounded-full bg-brand-orange px-3 py-1 text-[9px] font-extrabold uppercase tracking-wide text-white shadow-sm">
+          {badge}
         </span>
-        <div className="flex items-center gap-2">
-          {plan.level ? (
-            <span className="text-[10px] font-extrabold uppercase tracking-wide">
-              {levelLabel(plan.level)}
-            </span>
-          ) : null}
-          {plan.isFeatured ? (
-            <span className="text-[10px] font-extrabold uppercase tracking-wide">Más elegido</span>
-          ) : null}
-        </div>
-      </div>
-
-      <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-start gap-3">
-          {plan.image?.url ? (
-            <img
-              src={plan.image.url}
-              alt={plan.image.alt || plan.name}
-              className="h-12 w-12 shrink-0 rounded-xl border border-white object-cover shadow-sm"
-            />
-          ) : (
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-cream text-xl">
-              🐾
-            </span>
-          )}
-          <div>
-            <h3 className="text-lg font-black leading-6 text-brand-ink">{plan.name}</h3>
-            <p className="mt-0.5 text-[11px] font-semibold text-muted">{frequencyLabel(plan)}</p>
-          </div>
-        </div>
-
-        <p className="mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-muted">
-          {plan.description}
+      ) : null}
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/40">
+          <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
+          {plan.category?.name || 'Suscripción'}
         </p>
-
-        <div className={`mt-3 rounded-xl p-3 ${palette.price}`}>
-          <p className="text-xl font-black text-brand-ink">{planPrice(plan)}</p>
-          <p className="text-[11px] text-brand-ink/55">
-            {Number(plan.price) > 0 || plan.priceVariants?.length
-              ? pricePeriodLabel(plan)
-              : 'Te cotizamos según los productos'}
-          </p>
-        </div>
-
-        {items.length ? (
-          <ul className="mt-3 flex-1 space-y-1 text-xs leading-5 text-brand-ink/75">
-            {items.slice(0, 4).map((item) => (
-              <li key={item} className="flex gap-1.5">
-                <span className={`font-black ${palette.check}`}>✓</span>
-                <span>{item}</span>
-              </li>
-            ))}
-            {items.length > 4 ? (
-              <li className="text-[11px] font-semibold text-muted">+{items.length - 4} más</li>
-            ) : null}
-          </ul>
-        ) : null}
-
-        <Link
-          href={`/suscripcion/plan/${encodeURIComponent(plan.slug)}`}
-          className={`mt-4 inline-flex w-full items-center justify-center rounded-full px-3 py-2.5 text-xs font-extrabold transition ${palette.button}`}
-        >
-          Elegir plan
-        </Link>
       </div>
+      <h3 className="mt-3 min-h-[3.25rem] text-xl font-black leading-tight tracking-[-0.02em] text-brand-ink">
+        {plan.name}
+      </h3>
+      <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-ink/35">
+        {frequencyLabel(plan)}
+      </p>
+
+      <p className="mt-3 min-h-[3rem] text-sm leading-6 text-brand-ink/60">{plan.description}</p>
+
+      <div className="mt-4">
+        <p className="text-[2rem] font-black leading-none tracking-[-0.03em] text-brand-ink">
+          {planPrice(plan)}
+        </p>
+        <p className="mt-1.5 text-xs font-semibold text-brand-ink/45">
+          {hasPrice ? pricePeriodLabel(plan) : 'Te cotizamos según los productos'}
+        </p>
+      </div>
+
+      <div className="my-5 h-px w-full bg-brand-ink/10" aria-hidden="true" />
+
+      {items.length ? (
+        <ul className="flex-1 space-y-2.5 text-[13px] leading-5 text-brand-ink/75">
+          {items.map((item) => (
+            <li key={item} className="flex gap-2.5">
+              <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-mint text-brand-teal">
+                <CheckIcon className="h-2.5 w-2.5" />
+              </span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      <Link
+        href={`/suscripcion/plan/${encodeURIComponent(plan.slug)}`}
+        className={`group/btn mt-6 inline-flex w-full items-center justify-between gap-3 rounded-full px-5 py-3 text-sm font-extrabold text-white transition ${
+          featured ? 'bg-brand-orange hover:bg-brand-orange/90' : 'bg-brand-ink hover:bg-brand-orange'
+        }`}
+      >
+        <span>Quiero este plan</span>
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 transition group-hover/btn:bg-white/25">
+          <ArrowUpRightIcon className="h-3.5 w-3.5" />
+        </span>
+      </Link>
     </article>
   );
 }
@@ -168,33 +167,33 @@ export default function SubscriptionPlansSection({ section, plans = [], settings
 
   if (comingSoon) {
     return (
-      <section className="container-page py-10 md:py-12">
-        <div className="relative overflow-hidden rounded-[2rem] bg-brand-ink p-6 text-white shadow-lift md:p-10">
+      <section className="container-page py-12 md:py-16">
+        <div className="relative overflow-hidden rounded-[2rem] bg-brand-orange p-6 text-white shadow-lift md:p-10">
           <div
-            className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-brand-purple/35 blur-3xl"
+            className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/20 blur-3xl"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-brand-orange/25 blur-3xl"
+            className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-brand-sun/30 blur-3xl"
             aria-hidden="true"
           />
           <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-2 rounded-full border border-brand-sun/30 bg-brand-sun/15 px-4 py-1.5 text-xs font-extrabold uppercase tracking-[0.16em] text-brand-sun">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-sun" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-extrabold uppercase tracking-[0.16em] text-brand-orange">
+                <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" aria-hidden="true" />
                 {settings.comingSoonBadge || 'Próximamente'}
               </span>
-              <h2 className="mt-4 text-2xl font-black text-balance md:text-4xl">
-                {settings.comingSoonTitle || 'Estamos preparando el club de suscripciones'}
+              <h2 className="mt-4 text-2xl font-black text-balance text-white md:text-4xl">
+                {settings.comingSoonTitle || 'Estamos preparando el programa de suscripciones'}
               </h2>
-              <p className="mt-3 max-w-xl text-sm leading-7 text-white/65">
+              <p className="mt-3 max-w-xl text-sm leading-7 text-white/85">
                 {settings.comingSoonText ||
-                  'Muy pronto vas a poder elegir tu plan y recibir tu reposición en casa.'}
+                  'Muy pronto vas a poder elegir tu plan y recibir tu pedido en casa.'}
               </p>
             </div>
             <Link
               href="/suscripcion"
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand-sun px-5 py-3 text-sm font-extrabold text-brand-ink transition hover:-translate-y-0.5"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-extrabold text-brand-orange transition hover:-translate-y-0.5 hover:bg-brand-cream"
             >
               Ver novedades
               <span aria-hidden="true">→</span>
@@ -205,52 +204,90 @@ export default function SubscriptionPlansSection({ section, plans = [], settings
     );
   }
 
+  const discount = Number(customPlan?.discountPercent) || Number(settings.customDiscountPercent) || 25;
+
   return (
-    <section className="container-page py-10 md:py-12">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-purple">Club de reposición</p>
-          <h2 className="mt-2 text-2xl font-black text-balance text-brand-ink md:text-3xl">
-            {content.title || 'Suscripciones'}
+    <section className="container-page py-12 md:py-16">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="max-w-2xl">
+          <p className="inline-flex items-center gap-2 rounded-full border border-brand-orange/20 bg-white/70 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" aria-hidden="true" />
+            Suscripciones mensuales
+          </p>
+          <h2 className="mt-4 text-3xl font-black tracking-[-0.03em] text-brand-ink md:text-4xl">
+            {content.title || 'Programa de suscripciones'}
           </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-            {content.text ||
-              'Recibí alimento, piedras sanitarias y snacks en la puerta de tu casa, con la frecuencia que elijas.'}
+          <p className="mt-3 max-w-xl text-sm leading-6 text-brand-ink/55 md:text-base">
+            {content.text || 'Piedritas y comida para tu gato, todos los meses en tu puerta.'}
           </p>
         </div>
         <Link
           href="/suscripcion"
-          className="inline-flex w-fit shrink-0 items-center rounded-full border border-brand-ink/10 bg-white px-4 py-2 text-xs font-extrabold text-brand-ink shadow-sm transition hover:border-brand-purple hover:text-brand-purple"
+          className="group inline-flex w-fit shrink-0 items-center gap-3 rounded-full bg-brand-ink py-2 pl-5 pr-2 text-sm font-bold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-brand-ink/90"
         >
-          Conocer el club
+          Conocer el programa
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-sun text-brand-ink transition group-hover:ml-0.5">
+            <ArrowUpRightIcon className="h-4 w-4" />
+          </span>
         </Link>
       </div>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {standardPlans.slice(0, limit).map((plan, index) => (
-          <SubscriptionPlanCard key={plan.id || plan.slug} plan={plan} index={index} />
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {standardPlans.slice(0, limit).map((plan) => (
+          <SubscriptionPlanCard key={plan.id || plan.slug} plan={plan} />
         ))}
       </div>
 
       {customPlan ? (
         <Link
           href="/suscripcion/personalizada"
-          className="group mt-4 flex flex-col gap-3 overflow-hidden rounded-[1.6rem] bg-gradient-to-r from-brand-purple via-brand-purple to-brand-teal p-5 text-white shadow-lift transition hover:-translate-y-0.5 sm:flex-row sm:items-center sm:justify-between"
+          className="group mt-4 flex flex-col gap-5 rounded-[1.75rem] border border-brand-ink/10 bg-white p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-brand-orange/30 sm:flex-row sm:items-center sm:justify-between sm:p-6"
         >
-          <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-sun">
-              {Number(customPlan.discountPercent) || 25}% OFF todos los meses
-            </p>
-            <h3 className="mt-1 text-lg font-black">{customPlan.name}</h3>
-            <p className="mt-1 text-sm leading-6 text-white/75">
-              Elegí los productos, las cantidades y el ritmo de entrega. El total es mensual.
-            </p>
+          <div className="flex items-start gap-4">
+            <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-sun text-brand-ink sm:flex">
+              <SparklesIcon className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-brand-orange/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-brand-orange">
+                  {discount}% OFF
+                </span>
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/40">
+                  A tu medida
+                </span>
+              </div>
+              <h3 className="mt-2 text-lg font-black leading-tight text-brand-ink sm:text-xl">
+                ¿Tu gato tiene gustos propios? Armale su BOX SEMANAL.
+              </h3>
+              <p className="mt-1 text-sm leading-6 text-brand-ink/55">
+                Elegí productos y cantidades, con {discount}% OFF en cada entrega.
+              </p>
+            </div>
           </div>
-          <span className="shrink-0 self-start rounded-full bg-brand-sun px-4 py-2 text-xs font-extrabold text-brand-ink transition group-hover:gap-3 sm:self-auto">
-            Armar mi BOX SEMANAL
+          <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-brand-ink px-5 py-2.5 text-xs font-extrabold text-white transition group-hover:bg-brand-orange sm:self-auto">
+            Armar su BOX SEMANAL
+            <ArrowUpRightIcon className="h-4 w-4" />
           </span>
         </Link>
       ) : null}
     </section>
+  );
+}
+
+function SparklesIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
+      <path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" />
+    </svg>
   );
 }

@@ -68,7 +68,7 @@ function PlanNotice({ plan, site, subscriptionSettings }) {
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-brand-ink/55">
           {subscriptionSettings.comingSoonText ||
-            'Muy pronto vas a poder elegir este plan y recibir tu reposición en casa.'}
+            'Muy pronto vas a poder elegir este plan y recibir tu pedido en casa.'}
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
           {waitlist ? (
@@ -321,7 +321,7 @@ export default function PlanSubscriptionBuilder({
           <header className="rounded-[2rem] border border-brand-ink/5 bg-white p-6 shadow-soft sm:p-8">
             <p className="inline-flex items-center gap-2 rounded-full border border-brand-ink/10 bg-brand-cream px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-ink/60">
               <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" aria-hidden="true" />
-              {[plan.category?.name || 'Club de reposición', levelLabel(plan.level)]
+              {[plan.category?.name || 'Programa de suscripciones', levelLabel(plan.level)]
                 .filter(Boolean)
                 .join(' · ')}
             </p>

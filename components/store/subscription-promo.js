@@ -29,7 +29,7 @@ const COPY = {
   },
   cart: {
     title: '¿Ya sabés que lo querés todos los meses?',
-    text: 'Convertilo en suscripción y ahorrá tiempo y plata en cada reposición.',
+    text: 'Convertilo en suscripción y ahorrá tiempo y plata en cada entrega.',
   },
 };
 

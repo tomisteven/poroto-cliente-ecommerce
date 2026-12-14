@@ -92,7 +92,7 @@ const HOME_TYPE_OPTIONS = [
   { value: 'featuredProducts', label: 'Productos destacados', description: 'Productos marcados como destacados en el catálogo.' },
   { value: 'offers', label: 'Ofertas', description: 'Productos con precio de oferta vigente.' },
   { value: 'newProducts', label: 'Novedades', description: 'Últimos productos activos del catálogo.' },
-  { value: 'subscriptionPlans', label: 'Suscripciones', description: 'Muestra los planes activos del club de reposición como tarjetas destacadas.' },
+  { value: 'subscriptionPlans', label: 'Suscripciones', description: 'Muestra los planes activos del programa de suscripciones como tarjetas destacadas.' },
   { value: 'brands', label: 'Marcas', description: 'Grilla de marcas activas.' },
   { value: 'midBanner', label: 'Banner intermedio', description: 'Banner promocional. Se edita desde Banners con posición "listing".' },
   { value: 'textImage', label: 'Texto con imagen', description: 'Bloque libre con título, texto, imagen y botón.' },
@@ -152,7 +152,7 @@ function defaultHomeContent(type) {
       return { title: 'Novedades', limit: 8 };
     case 'subscriptionPlans':
       return {
-        title: 'Club de reposición',
+        title: 'Programa de suscripciones',
         text: 'Recibí alimento, piedras sanitarias y snacks cada 1, 2, 4, 6 u 8 semanas.',
         limit: 4,
       };

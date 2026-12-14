@@ -283,7 +283,7 @@ export default async function CustomSubscriptionPage() {
             <div className="min-w-0">
               <p className="inline-flex items-center gap-2 rounded-full border border-brand-ink/10 bg-white/80 px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-ink/65 shadow-sm backdrop-blur sm:text-[11px]">
                 <span className="h-1.5 w-1.5 rounded-full bg-brand-purple" aria-hidden="true" />
-                Club de reposición
+                Programa de suscripciones
               </p>
 
               <h1 className="mt-5 text-[2.3rem] font-black leading-[0.98] tracking-[-0.03em] text-brand-ink sm:text-5xl lg:text-[3.4rem]">
