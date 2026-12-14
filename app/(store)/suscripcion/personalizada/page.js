@@ -164,7 +164,7 @@ function CustomVisual({ discountPercent = 25 }) {
           {[
             {
               title: 'Elegís los productos',
-              text: 'Alimento, piedras, snacks o juguetes.',
+              text: 'Alimento, piedritas, snacks o juguetes.',
               icon: <BagIcon className="h-5 w-5" />,
               tone: 'bg-brand-sun/70 text-brand-ink',
             },
@@ -210,17 +210,21 @@ function CustomVisual({ discountPercent = 25 }) {
           </div>
         </div>
 
-        <div className="mt-3 flex items-center gap-3 rounded-2xl bg-brand-ink px-4 py-3 text-white">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-brand-sun">
-            <TruckIcon className="h-4 w-4" />
-          </span>
-          <div className="min-w-0">
-            <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-white/45">
-              Entrega
-            </p>
-            <p className="text-xs font-black">Coordinada a domicilio</p>
+        <div className="mt-3 rounded-2xl bg-brand-ink px-4 py-3 text-white">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-brand-sun">
+              <TruckIcon className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-white/45">
+                Entrega
+              </p>
+              <p className="text-xs font-black">Coordinada a domicilio</p>
+            </div>
           </div>
-          <span className="ml-auto text-[10px] font-bold text-brand-sun">Sin permanencia</span>
+          <p className="mt-2 border-t border-white/10 pt-2 text-center text-[10px] font-bold leading-4 text-brand-sun">
+            Cancela la suscripción cuando quieras sin costo adicional
+          </p>
         </div>
       </div>
     </div>
@@ -298,7 +302,7 @@ export default async function CustomSubscriptionPage() {
                 {[
                   `${discountPercent}% OFF todos los meses`,
                   'Precio mensual',
-                  'Sin permanencia',
+                  'Cancela la suscripción cuando quieras sin costo adicional',
                   'Entrega coordinada',
                 ].map((label) => (
                   <span
@@ -337,7 +341,7 @@ export default async function CustomSubscriptionPage() {
                     href="#armar"
                     className="group inline-flex items-center gap-3 rounded-full bg-brand-ink py-1.5 pl-6 pr-1.5 text-sm font-bold text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-ink/90"
                   >
-                    Armar mi suscripción
+                    Armar mi BOX SEMANAL
                     <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-sun text-brand-ink transition group-hover:bg-white">
                       <ArrowUpRightIcon className="h-4 w-4" />
                     </span>
@@ -379,7 +383,7 @@ export default async function CustomSubscriptionPage() {
                 </h2>
                 <p className="mt-3 max-w-xl text-sm leading-6 text-brand-ink/55">
                   {subscriptionSettings.comingSoonText ||
-                    'Muy pronto vas a poder armar tu suscripción a medida, con los productos y la frecuencia que quieras.'}
+                    'Muy pronto vas a poder armar tu BOX SEMANAL, con los productos y la frecuencia que quieras.'}
                 </p>
 
                 <div className="mt-5 grid gap-2 text-xs text-brand-ink/65 sm:grid-cols-3">
@@ -432,7 +436,7 @@ export default async function CustomSubscriptionPage() {
         <section id="armar" className="container-page scroll-mt-24 pb-16 pt-6">
           <div className="max-w-2xl">
             <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
-              Armá tu caja
+              Armá tu BOX SEMANAL
             </p>
             <h2 className="mt-2 text-3xl font-black tracking-[-0.02em] text-brand-ink md:text-4xl">
               Elegí productos, cantidades y ritmo de entrega

@@ -109,7 +109,7 @@ function settingsToForm(settings = {}) {
     comingSoonTitle: settings.comingSoonTitle || 'Estamos preparando el club de suscripciones',
     comingSoonText:
       settings.comingSoonText ||
-      'Muy pronto vas a poder elegir tu plan, armar tu caja y recibir tu reposición en la puerta de tu casa.',
+      'Muy pronto vas a poder elegir tu plan, armar tu BOX SEMANAL y recibir tu reposición en la puerta de tu casa.',
     dunningIntervalsDaysText: (settings.dunningIntervalsDays || []).join(', '),
     deliveryDaysText: (settings.deliveryDays || []).join(', '),
     deliveryWindowsText: (settings.deliveryWindows || []).join(', '),

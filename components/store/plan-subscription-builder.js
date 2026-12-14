@@ -751,7 +751,7 @@ export default function PlanSubscriptionBuilder({
               Elegí tus productos y aprovechá el descuento recurrente todos los meses.
             </p>
             <span className="mt-2 inline-flex items-center gap-1 text-xs font-extrabold text-brand-purple">
-              Armar mi caja →
+              Armar mi BOX SEMANAL →
             </span>
           </Link>
 

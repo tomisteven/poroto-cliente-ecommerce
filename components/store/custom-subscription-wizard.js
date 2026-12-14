@@ -58,7 +58,7 @@ function QuantityControl({ item, onChange, onRemove }) {
               ? `${formatNumber(item.kg, { maximumFractionDigits: 2 })} kg`
               : `${item.quantity} u.`}
           </p>
-          <p className="text-[10px] font-bold uppercase tracking-wide text-muted">En tu caja</p>
+          <p className="text-[10px] font-bold uppercase tracking-wide text-muted">En tu BOX SEMANAL</p>
         </div>
         <button
           type="button"
@@ -486,7 +486,7 @@ export default function CustomSubscriptionWizard({
                             </p>
                             <p className="mt-0.5 text-xs leading-5 text-muted">
                               {product.subscriptionOnly
-                                ? 'Creados especialmente para tu caja. No se venden sueltos.'
+                                ? 'Creados especialmente para tu BOX SEMANAL. No se venden sueltos.'
                                 : 'Todos los productos de la tienda, también disponibles para tu suscripción.'}
                             </p>
                           </div>
@@ -873,7 +873,7 @@ export default function CustomSubscriptionWizard({
 
       <aside className="surface-card h-fit p-5 lg:sticky lg:top-28">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-extrabold">Tu caja</h2>
+          <h2 className="text-lg font-extrabold">Tu BOX SEMANAL</h2>
           {selected.length ? (
             <span className="rounded-full bg-surface px-2.5 py-1 text-[10px] font-bold text-muted">
               {selected.length} producto{selected.length === 1 ? '' : 's'}

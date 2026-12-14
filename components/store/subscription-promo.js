@@ -9,7 +9,7 @@ const COPY = {
   },
   product: {
     title: '¿Este producto lo usás todos los meses?',
-    text: 'Pasalo a suscripción y recibilo en tu puerta sin volver a pedirlo. Armá tu caja y ahorrá {discount}% todos los meses.',
+    text: 'Pasalo a suscripción y recibilo en tu puerta sin volver a pedirlo. Armá tu BOX SEMANAL y ahorrá {discount}% todos los meses.',
   },
   listing: {
     title: '¿Comprás siempre lo mismo?',
@@ -17,11 +17,11 @@ const COPY = {
   },
   blog: {
     title: 'Que nunca le falte lo esencial',
-    text: 'Recibí su alimento y sus piedritas todos los meses, sin permanencia.',
+    text: 'Recibí su alimento y sus piedritas todos los meses. Cancela la suscripción cuando quieras sin costo adicional.',
   },
   article: {
     title: '¿Sabías que podés recibirlo todos los meses?',
-    text: 'Armá tu caja con los productos que ya usás y ahorrá {discount}% en cada entrega mensual.',
+    text: 'Armá tu BOX SEMANAL con los productos que ya usás y ahorrá {discount}% en cada entrega mensual.',
   },
   footer: {
     title: 'Sumate al Club Poroto',
@@ -122,19 +122,19 @@ export default async function SubscriptionPromo({
             </span>
             <div>
               <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-purple">
-                Club Poroto
+                Club Suscripciones Poroto
               </p>
               <h3 className="mt-1 text-xl font-black leading-tight text-brand-ink sm:text-2xl">
                 {copy.title}
               </h3>
               <p className="mt-1 max-w-2xl text-sm leading-6 text-brand-ink/60">{text}</p>
               <p className="mt-2 text-[11px] font-bold text-brand-ink/55">
-                {discount}% OFF en la caja a medida · Envío gratis desde $
+                {discount}% OFF en tu BOX SEMANAL · Envío gratis desde $
                 {formatNumber(freeShippingMin)}
               </p>
             </div>
           </div>
-          <div className="flex shrink-0 flex-col gap-2 sm:w-48">
+          <div className="flex shrink-0 flex-col gap-2 sm:w-56">
             <Link
               href="/suscripcion"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-purple"
@@ -146,7 +146,7 @@ export default async function SubscriptionPromo({
               href="/suscripcion/personalizada"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-brand-ink/10 bg-white px-4 py-2.5 text-xs font-extrabold text-brand-ink transition hover:border-brand-purple hover:text-brand-purple"
             >
-              Armar mi caja
+              Armar mi BOX SEMANAL
             </Link>
           </div>
         </div>
@@ -170,7 +170,7 @@ export default async function SubscriptionPromo({
         <div>
           <span className="inline-flex items-center gap-2 rounded-full bg-brand-sun px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink">
             <PromoIcon className="h-3.5 w-3.5" />
-            Club Poroto
+            Club Suscripciones Poroto
           </span>
           <h2 className="mt-3 max-w-2xl text-2xl font-black leading-tight text-white sm:text-3xl lg:text-4xl">
             {copy.title}
@@ -178,7 +178,7 @@ export default async function SubscriptionPromo({
           <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70 sm:text-base">{text}</p>
           <ul className="mt-4 flex flex-wrap gap-2 text-[11px] font-bold text-white/80">
             <li className="rounded-full border border-white/10 bg-white/10 px-3 py-1.5">
-              {discount}% OFF en la caja a medida
+              {discount}% OFF en tu BOX SEMANAL
             </li>
             <li className="rounded-full border border-white/10 bg-white/10 px-3 py-1.5">
               Envío gratis desde ${formatNumber(freeShippingMin)}
@@ -187,7 +187,7 @@ export default async function SubscriptionPromo({
               {isFooter ? footerDeliveryLabel : `Entrega ${deliveryLabel}`}
             </li>
             <li className="rounded-full border border-white/10 bg-white/10 px-3 py-1.5">
-              Sin permanencia
+              Cancela la suscripción cuando quieras sin costo adicional
             </li>
           </ul>
         </div>
@@ -197,7 +197,7 @@ export default async function SubscriptionPromo({
             Elegí tu plan
           </p>
           <p className="mt-1 text-lg font-black leading-tight text-white">
-            Piedritas, combo con comida o una caja a medida.
+            Piedritas, combo con comida o tu BOX SEMANAL.
           </p>
           <p className="mt-2 text-xs leading-5 text-white/60">
             Precio mensual y pausá o cancelá cuando quieras.
@@ -207,7 +207,7 @@ export default async function SubscriptionPromo({
               {isFooter ? 'Ver planes' : 'Ver planes y precios'}
             </PromoLink>
             <PromoLink href="/suscripcion/personalizada" tone="secondary">
-              Armar mi caja con {discount}% OFF
+              Armar mi BOX SEMANAL con {discount}% OFF
             </PromoLink>
           </div>
         </div>

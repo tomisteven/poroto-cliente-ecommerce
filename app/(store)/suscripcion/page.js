@@ -7,9 +7,9 @@ import { getPublicSettings } from '@/lib/settings';
 import { getStoreSubscriptions } from '@/lib/storefront';
 
 export const metadata = {
-  title: 'Club Poroto | Suscripción mensual de piedritas y comida para tu gato',
+  title: 'Club Suscripciones Poroto | Suscripción mensual de piedritas y comida para tu gato',
   description:
-    'Piedritas sanitarias y comida para tu gato, una vez por mes en tu puerta. Planes desde $20.000, envío gratis desde $30.000 y sin permanencia.',
+    'Piedras sanitarias, comida para tu gato, accesorios y más en tu BOX SEMANAL. Planes desde $20.000, envío gratis desde $30.000 y cancela la suscripción cuando quieras sin costo adicional.',
   keywords: [
     'piedritas sanitarias para gatos',
     'piedras sanitarias a domicilio',
@@ -21,9 +21,9 @@ export const metadata = {
     canonical: '/suscripcion',
   },
   openGraph: {
-    title: 'Club Poroto | Todo lo de tu gato, en tu puerta',
+    title: 'Club Suscripciones Poroto | Con tu suscripción te olvidás de que te falten las piedras y comidas',
     description:
-      'Piedritas y comida una vez por mes. Elegís el día y te olvidás de cargar bolsas.',
+      'Piedras sanitarias, comida para tu gato, accesorios y más en tu BOX SEMANAL.',
     url: '/suscripcion',
     type: 'website',
   },
@@ -31,9 +31,9 @@ export const metadata = {
 
 const FAQS = [
   {
-    question: '¿Qué viene en mi caja?',
+    question: '¿Qué viene en mi BOX SEMANAL?',
     answer:
-      'Podés elegir entre piedras sanitarias, piedras + comida o completo + accesorios. La caja a tu medida te permite armar tu propia combinación de productos, cantidades y frecuencia.',
+      'Podés elegir entre piedras sanitarias, piedras + comida o completo + accesorios. El BOX SEMANAL te permite armar tu propia combinación de productos, cantidades y frecuencia.',
   },
   {
     question: '¿Cada cuánto me llega?',
@@ -53,7 +53,7 @@ const FAQS = [
   {
     question: '¿Cómo funciona el 25% OFF?',
     answer:
-      'El 25% de descuento se aplica todos los meses sobre el subtotal de productos de la suscripción a tu medida. Los planes fijos ya tienen su precio mensual final y no acumulan otro descuento.',
+      'El 25% de descuento se aplica todos los meses sobre el subtotal de productos de tu BOX SEMANAL. Los planes fijos ya tienen su precio mensual final y no acumulan otro descuento.',
   },
   {
     question: '¿Cuánto sale el envío?',
@@ -557,14 +557,14 @@ function CustomPlanBanner({ plan }) {
             </span>
           </div>
           <h3 className="mt-3 text-2xl font-black leading-tight text-white sm:text-3xl">
-            ¿Tu gato tiene gustos propios? Armale su caja.
+            ¿Tu gato tiene gustos propios? Armale su BOX SEMANAL.
           </h3>
           <p className="mt-2 text-sm leading-6 text-white/65">
-            Elegís productos y cantidades, con {discount}% OFF en cada entrega.
+            Elegís productos y cantidades para tu BOX SEMANAL, con {discount}% OFF en cada entrega.
           </p>
         </div>
         <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-brand-sun px-5 py-3 text-sm font-extrabold text-brand-ink transition group-hover:bg-white md:self-auto">
-          Armar su caja
+          Armar su BOX SEMANAL
           <ArrowUpRightIcon className="h-4 w-4" />
         </span>
       </div>
@@ -638,14 +638,15 @@ export default async function SubscriptionsPage() {
           <div className="grid gap-8 pb-10 pt-7 sm:pb-14 sm:pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-14 lg:py-20">
             <div className="min-w-0 motion-safe:animate-fade-up">
               <p className="text-[11px] font-extrabold uppercase tracking-[0.24em] text-brand-ink/55">
-                CLUB POROTO
+                CLUB SUSCRIPCIONES POROTO
               </p>
-              <h1 className="mt-4 text-[2.35rem] font-black leading-[1.02] tracking-[-0.03em] text-brand-ink sm:text-5xl lg:text-[3.75rem]">
-                Todo lo de tu gato,{' '}
-                <span className="block text-brand-orange">en tu puerta.</span>
+              <h1 className="mt-4 text-[2rem] font-black uppercase leading-[1.05] tracking-[-0.02em] text-brand-ink sm:text-[2.6rem] lg:text-[2.95rem] xl:text-[3.15rem]">
+                CON TU SUSCRIPCIÓN <span className="text-brand-orange">TE OLVIDÁS</span> DE QUE TE
+                FALTEN LAS PIEDRAS Y COMIDAS.
               </h1>
               <p className="mt-5 max-w-xl text-base leading-7 text-brand-ink/65 sm:text-lg">
-                Piedritas y comida una vez por mes. Elegís el día y te olvidás de cargar bolsas.
+                Piedras sanitarias, comida para tu gato, accesorios y más en tu{' '}
+                <strong className="font-extrabold text-brand-ink">BOX SEMANAL</strong>.
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
                 <a
@@ -665,8 +666,8 @@ export default async function SubscriptionsPage() {
                 </a>
               </div>
               <p className="mt-6 text-xs font-bold leading-5 text-brand-ink/55">
-                Desde ${formatNumber(20000)} al mes · Sin permanencia · Envío gratis desde $
-                {formatNumber(freeShippingMin)}
+                Desde ${formatNumber(20000)} al mes · Cancela la suscripción cuando quieras sin
+                costo adicional · Envío gratis desde ${formatNumber(freeShippingMin)}
               </p>
             </div>
 
@@ -750,7 +751,8 @@ export default async function SubscriptionsPage() {
             Elegí cuánto querés mimarlo
           </h2>
           <p className="mt-3 text-sm leading-6 text-brand-ink/55">
-            Precio por mes, entrega coordinada y sin permanencia.
+            Precio por mes, entrega coordinada. Cancela la suscripción cuando quieras sin costo
+            adicional.
           </p>
         </header>
 
@@ -765,7 +767,7 @@ export default async function SubscriptionsPage() {
               </p>
               <p className="mt-1 text-xs leading-5 text-brand-ink/60">
                 {settings.comingSoonText ||
-                  'Muy pronto vas a poder elegir tu plan, armar tu caja y recibir tu reposición en casa.'}
+                  'Muy pronto vas a poder elegir tu plan, armar tu BOX SEMANAL y recibir tu reposición en casa.'}
               </p>
             </div>
             {comingSoonWhatsapp ? (
@@ -877,7 +879,7 @@ export default async function SubscriptionsPage() {
               {
                 step: '1',
                 title: 'Elegí tu plan',
-                text: 'Piedritas, combo con comida o caja a medida.',
+                text: 'Piedritas, combo con comida o BOX SEMANAL.',
                 tone: 'bg-brand-sun text-brand-ink',
                 icon: <BagIcon className="h-5 w-5" />,
               },

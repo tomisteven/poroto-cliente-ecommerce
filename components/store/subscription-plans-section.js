@@ -247,7 +247,7 @@ export default function SubscriptionPlansSection({ section, plans = [], settings
             </p>
           </div>
           <span className="shrink-0 self-start rounded-full bg-brand-sun px-4 py-2 text-xs font-extrabold text-brand-ink transition group-hover:gap-3 sm:self-auto">
-            Armar mi suscripción
+            Armar mi BOX SEMANAL
           </span>
         </Link>
       ) : null}
