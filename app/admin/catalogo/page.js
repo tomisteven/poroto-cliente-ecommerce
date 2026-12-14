@@ -169,7 +169,13 @@ function readCatalogState() {
 
 export default function CatalogPage() {
   const router = useRouter();
-  const [filters, setFilters] = useState({ search: '', status: '', type: '', category: '' });
+  const [filters, setFilters] = useState({
+    search: '',
+    status: '',
+    type: '',
+    category: '',
+    subscriptionOnly: '',
+  });
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
   const [hydrated, setHydrated] = useState(false);
@@ -196,7 +202,11 @@ export default function CatalogPage() {
   const pendingScrollRef = useRef(null);
   const lastScrollRef = useRef(0);
   const persistReadyRef = useRef(false);
-  const catalogStateRef = useRef({ filters: { search: '', status: '', type: '', category: '' }, page: 1, limit: 20 });
+  const catalogStateRef = useRef({
+    filters: { search: '', status: '', type: '', category: '', subscriptionOnly: '' },
+    page: 1,
+    limit: 20,
+  });
   const pageIds = items.map((product) => product.id);
   const allPageSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.includes(id));
   const somePageSelected = pageIds.some((id) => selectedIds.includes(id));
@@ -204,7 +214,13 @@ export default function CatalogPage() {
   useEffect(() => {
     const saved = readCatalogState();
     if (saved) {
-      if (saved.filters) setFilters(saved.filters);
+      if (saved.filters) {
+        setFilters((current) => ({
+          ...current,
+          ...saved.filters,
+          subscriptionOnly: saved.filters.subscriptionOnly || '',
+        }));
+      }
       if (Number.isFinite(Number(saved.page)) && Number(saved.page) > 0) setPage(Number(saved.page));
       if (PAGE_SIZE_OPTIONS.includes(Number(saved.limit))) setLimit(Number(saved.limit));
       if (Number.isFinite(Number(saved.scrollY))) {
@@ -335,6 +351,9 @@ export default function CatalogPage() {
       if (filters.status) params.set('status', filters.status);
       if (filters.type) params.set('type', filters.type);
       if (filters.category) params.set('category', filters.category);
+      if (filters.subscriptionOnly) {
+        params.set('subscriptionOnly', filters.subscriptionOnly);
+      }
 
       try {
         const data = await apiFetch(`/api/admin/products?${params.toString()}`);
@@ -647,22 +666,40 @@ export default function CatalogPage() {
             ))}
           </select>
         </div>
-        <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3">
-          <label htmlFor="catalog-limit" className="text-xs font-semibold text-muted">
-            Productos por página
-          </label>
-          <select
-            id="catalog-limit"
-            value={limit}
-            onChange={(event) => updateLimit(event.target.value)}
-            className="field-input h-9 w-24 py-1 text-xs"
-          >
-            {PAGE_SIZE_OPTIONS.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="catalog-subscription" className="text-xs font-semibold text-muted">
+              Catálogo
+            </label>
+            <select
+              id="catalog-subscription"
+              value={filters.subscriptionOnly}
+              onChange={(event) => updateFilter('subscriptionOnly', event.target.value)}
+              className="field-input h-9 w-52 py-1 text-xs"
+            >
+              <option value="">Todos los productos</option>
+              <option value="true">Solo suscripciones</option>
+              <option value="false">Catálogo normal</option>
+            </select>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="catalog-limit" className="text-xs font-semibold text-muted">
+              Productos por página
+            </label>
+            <select
+              id="catalog-limit"
+              value={limit}
+              onChange={(event) => updateLimit(event.target.value)}
+              className="field-input h-9 w-24 py-1 text-xs"
+            >
+              {PAGE_SIZE_OPTIONS.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </section>
 
