@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Pagination from '@/components/store/pagination';
+import SubscriptionPromo from '@/components/store/subscription-promo';
 import { formatDate } from '@/lib/format';
 import { getStorePosts } from '@/lib/storefront';
 
@@ -21,6 +22,10 @@ export default async function BlogPage({ searchParams }) {
           Información útil para el cuidado y la alimentación de tus mascotas.
         </p>
       </header>
+
+      <div className="mt-6">
+        <SubscriptionPromo context="blog" variant="compact" />
+      </div>
 
       {!posts?.items?.length ? (
         <div className="surface-card mt-6 p-8 text-center text-sm text-muted">Todavía no hay artículos publicados.</div>

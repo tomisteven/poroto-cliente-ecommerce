@@ -4,6 +4,7 @@ import JsonLd from '@/components/seo/json-ld';
 import ProductFilters from '@/components/store/product-filters';
 import ProductGrid from '@/components/store/product-grid';
 import Pagination from '@/components/store/pagination';
+import SubscriptionPromo from '@/components/store/subscription-promo';
 import { getStoreBrands, getStoreCategories, getStoreCategory, getStorePage, getStoreProducts } from '@/lib/storefront';
 import { buildBreadcrumbJsonLd } from '@/lib/seo';
 
@@ -106,6 +107,10 @@ export default async function CatchAllPage({ params, searchParams }) {
             <ProductGrid products={products?.items || []} />
             <Pagination pagination={products?.pagination} basePath={`/${path}`} params={paginationParams} />
           </div>
+        </div>
+
+        <div className="mt-10">
+          <SubscriptionPromo context="listing" variant="compact" />
         </div>
 
         {category.seoText ? (

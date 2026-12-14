@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import JsonLd from '@/components/seo/json-ld';
+import SubscriptionPromo from '@/components/store/subscription-promo';
 import { formatDate } from '@/lib/format';
 import { getPublicSettings } from '@/lib/settings';
 import { getStorePost } from '@/lib/storefront';
@@ -58,6 +59,10 @@ export default async function BlogPostPage({ params }) {
         <div className="prose prose-sm mt-8 max-w-none text-sm leading-7 text-muted" dangerouslySetInnerHTML={{ __html: post.content }} />
         {post.author ? <p className="mt-8 border-t border-border pt-4 text-xs text-muted">Publicado por {post.author}</p> : null}
       </article>
+
+      <div className="mx-auto mt-8 max-w-3xl">
+        <SubscriptionPromo context="article" variant="compact" />
+      </div>
 
       {related?.length ? (
         <section className="mx-auto mt-12 max-w-3xl">

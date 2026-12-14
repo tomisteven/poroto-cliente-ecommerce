@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import ProductFilters from '@/components/store/product-filters';
 import ProductGrid from '@/components/store/product-grid';
 import Pagination from '@/components/store/pagination';
+import SubscriptionPromo from '@/components/store/subscription-promo';
 import { getStoreBrands, getStoreCategories, getStoreProducts } from '@/lib/storefront';
 
 export const metadata = {
@@ -40,30 +40,7 @@ export default async function ProductsPage({ searchParams }) {
         </p>
       </header>
 
-      <section className="mb-6 overflow-hidden rounded-card border-2 border-primary/35 bg-primary/10 p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-primary">
-              Club de reposición
-            </p>
-            <h2 className="mt-1 text-lg font-extrabold">
-              Recibí alimento, piedras y snacks sin volver a pedir
-            </h2>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">
-              Planes Esencial, Completo Gato, Completo Perro y Multi-mascota. Elegí la frecuencia:
-              cada 1, 2, 4, 6 u 8 semanas.
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-2">
-            <Link href="/suscripcion/personalizada" className="btn-primary">
-              Armar a gusto
-            </Link>
-            <Link href="/suscripcion" className="btn-outline">
-              Ver planes
-            </Link>
-          </div>
-        </div>
-      </section>
+      <SubscriptionPromo context="listing" variant="compact" className="mb-6" />
 
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
         <aside>

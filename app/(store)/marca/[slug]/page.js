@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import JsonLd from '@/components/seo/json-ld';
 import ProductGrid from '@/components/store/product-grid';
 import Pagination from '@/components/store/pagination';
+import SubscriptionPromo from '@/components/store/subscription-promo';
 import { getStoreBrand, getStoreProducts } from '@/lib/storefront';
 import { buildBreadcrumbJsonLd } from '@/lib/seo';
 
@@ -59,6 +60,10 @@ export default async function BrandPage({ params, searchParams }) {
         <p className="mb-3 text-sm text-muted">{products?.pagination?.total || 0} productos</p>
         <ProductGrid products={products?.items || []} />
         <Pagination pagination={products?.pagination} basePath={`/marca/${slug}`} params={query} />
+      </div>
+
+      <div className="mt-10">
+        <SubscriptionPromo context="listing" variant="compact" />
       </div>
     </div>
   );

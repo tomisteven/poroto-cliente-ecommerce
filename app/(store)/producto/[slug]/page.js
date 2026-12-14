@@ -5,6 +5,7 @@ import ProductPurchase from '@/components/store/product-purchase';
 import ProductCard from '@/components/store/product-card';
 import ProductGallery from '@/components/store/product-gallery';
 import PaymentTrustCard from '@/components/store/payment-trust-card';
+import SubscriptionPromo from '@/components/store/subscription-promo';
 import { getPublicSettings } from '@/lib/settings';
 import { getStoreProduct } from '@/lib/storefront';
 import { formatCurrency } from '@/lib/format';
@@ -222,6 +223,10 @@ export default async function ProductPage({ params }) {
               </div>
             ) : null}
           </div>
+        </div>
+
+        <div className="mt-8">
+          <SubscriptionPromo context="product" />
         </div>
 
         <div className="mt-8 space-y-4">

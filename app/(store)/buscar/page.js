@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import ProductGrid from '@/components/store/product-grid';
 import SearchForm from '@/components/store/search-form';
+import SubscriptionPromo from '@/components/store/subscription-promo';
 import { formatDate } from '@/lib/format';
 import { getStoreSearch } from '@/lib/storefront';
 
@@ -65,6 +66,10 @@ export default async function SearchPage({ searchParams }) {
           ) : null}
         </div>
       )}
+
+      <div className="mt-10">
+        <SubscriptionPromo context="listing" variant="compact" />
+      </div>
     </div>
   );
 }
