@@ -539,31 +539,31 @@ function CustomPlanBanner({ plan }) {
   return (
     <Link
       href="/suscripcion/personalizada"
-      className="group relative mt-8 block overflow-hidden rounded-[2rem] bg-brand-ink p-6 text-white shadow-lift transition hover:-translate-y-0.5 sm:p-8"
+      className="group relative mb-10 block overflow-hidden rounded-[2rem] bg-brand-orange p-6 text-white shadow-lift transition hover:-translate-y-0.5 sm:p-8"
     >
       <div
-        className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-brand-purple/40 blur-3xl"
+        className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/20 blur-3xl"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-brand-teal/25 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-brand-sun/30 blur-3xl"
         aria-hidden="true"
       />
       <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div className="max-w-2xl">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-brand-sun px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-brand-ink">
+            <span className="rounded-full bg-white px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-brand-orange">
               {discount}% OFF
             </span>
           </div>
           <h3 className="mt-3 text-2xl font-black leading-tight text-white sm:text-3xl">
             ¿Tu gato tiene gustos propios? Armale su BOX SEMANAL.
           </h3>
-          <p className="mt-2 text-sm leading-6 text-white/65">
+          <p className="mt-2 text-sm leading-6 text-white/90">
             Elegís productos y cantidades para tu BOX SEMANAL, con {discount}% OFF en cada entrega.
           </p>
         </div>
-        <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-brand-sun px-5 py-3 text-sm font-extrabold text-brand-ink transition group-hover:bg-white md:self-auto">
+        <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-white px-5 py-3 text-sm font-extrabold text-brand-orange transition group-hover:bg-brand-cream md:self-auto">
           Armar su BOX SEMANAL
           <ArrowUpRightIcon className="h-4 w-4" />
         </span>
@@ -693,6 +693,7 @@ export default async function SubscriptionsPage() {
       </section>
 
       <section id="planes" className="container-page scroll-mt-24 py-12 md:py-16">
+        {customPlan && !comingSoon ? <CustomPlanBanner plan={customPlan} /> : null}
         <header className="max-w-3xl">
           <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
             {comingSoon ? 'Vista previa de planes' : 'Planes mensuales'}
@@ -808,7 +809,6 @@ export default async function SubscriptionsPage() {
                 );
               })}
             </div>
-            {customPlan ? <CustomPlanBanner plan={customPlan} /> : null}
           </>
         )}
       </section>
