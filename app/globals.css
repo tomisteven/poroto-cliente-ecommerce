@@ -148,10 +148,6 @@ body {
   animation-play-state: paused;
 }
 
-.kinetic-glow {
-  text-shadow: 0 0 35px rgb(var(--color-primary-rgb) / 0.28);
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

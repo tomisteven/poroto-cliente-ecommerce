@@ -6,7 +6,6 @@ import CategoriesSection from './categories-section';
 import HeroCarousel from './hero-carousel';
 import SubscriptionPlansSection from './subscription-plans-section';
 import PromoGrid from './promo-grid';
-import ScrambleText from './scramble-text';
 import Marquee from './marquee';
 
 const BENEFIT_LINKS = {
@@ -588,37 +587,35 @@ function NewsletterSection({ section }) {
 }
 
 const KINETIC_ITEMS = [
-  { label: 'Alimento', className: 'bg-brand-sun text-brand-ink' },
-  { label: 'Arena', className: 'bg-brand-mint text-brand-teal' },
-  { label: 'Snacks', className: 'bg-brand-rose text-brand-coral' },
-  { label: 'Accesorios', className: 'bg-brand-lilac text-brand-purple' },
+  { label: 'Alimento', className: 'border border-white/25 bg-white/15 text-white' },
+  { label: 'Arena', className: 'border border-white/25 bg-white/15 text-white' },
+  { label: 'Snacks', className: 'border border-white/25 bg-white/15 text-white' },
+  { label: 'Accesorios', className: 'border border-white/25 bg-white/15 text-white' },
 ];
 
 function KineticText({ section }) {
   const content = section.content || {};
   return (
     <section className="container-page py-12 md:py-16">
-      <div className="relative grid gap-8 overflow-hidden rounded-[2rem] bg-brand-ink p-6 text-white shadow-lift md:grid-cols-[1.15fr_0.85fr] md:items-center md:p-12">
+      <div className="relative grid gap-8 overflow-hidden rounded-[2rem] bg-brand-orange p-6 text-white shadow-lift md:grid-cols-[1.15fr_0.85fr] md:items-center md:p-12">
         <div
-          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-purple/30 blur-3xl"
+          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/20 blur-3xl"
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute -bottom-24 left-1/4 h-72 w-72 rounded-full bg-brand-orange/20 blur-3xl"
+          className="pointer-events-none absolute -bottom-24 left-1/4 h-72 w-72 rounded-full bg-brand-sun/30 blur-3xl"
           aria-hidden="true"
         />
         <div className="relative">
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-sun">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand-sun" />
+          <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-orange">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" />
             {content.eyebrow || 'Poroto Petshop'}
           </p>
-          <ScrambleText
-            as="h2"
-            text={content.title || section.name}
-            className="kinetic-glow mt-4 text-3xl font-black leading-[1.05] text-balance md:text-5xl"
-          />
+          <h2 className="mt-4 text-3xl font-black leading-[1.05] text-balance text-white md:text-5xl">
+            {content.title || section.name}
+          </h2>
           {content.text ? (
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-white/65 md:text-base">
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-white/90 md:text-base">
               {content.text}
             </p>
           ) : null}
@@ -627,7 +624,7 @@ function KineticText({ section }) {
           {KINETIC_ITEMS.map((item) => (
             <span
               key={item.label}
-              className={`rounded-2xl px-3 py-5 shadow-sm ${item.className}`}
+              className={`rounded-2xl px-3 py-5 ${item.className}`}
             >
               {item.label}
             </span>

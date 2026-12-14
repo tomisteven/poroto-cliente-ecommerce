@@ -96,7 +96,7 @@ const HOME_TYPE_OPTIONS = [
   { value: 'brands', label: 'Marcas', description: 'Grilla de marcas activas.' },
   { value: 'midBanner', label: 'Banner intermedio', description: 'Banner promocional. Se edita desde Banners con posición "listing".' },
   { value: 'textImage', label: 'Texto con imagen', description: 'Bloque libre con título, texto, imagen y botón.' },
-  { value: 'kineticText', label: 'Texto animado (Scramble)', description: 'Título grande con efecto de letras animadas y texto de apoyo.' },
+  { value: 'kineticText', label: 'Texto destacado', description: 'Título grande con texto de apoyo.' },
   { value: 'marquee', label: 'Marquee de textos', description: 'Franja infinita con varios textos, ideal para beneficios o promesas de marca.' },
   { value: 'testimonials', label: 'Testimonios', description: 'Opiniones de clientes para generar confianza.' },
   { value: 'faqs', label: 'Preguntas frecuentes', description: 'Toma las preguntas cargadas en la pestaña Preguntas frecuentes.' },
@@ -1484,7 +1484,7 @@ export default function AdminContentPage() {
                 className="field-input"
               />
             </Field>
-            <Field label="Título animado">
+            <Field label="Título">
               <input
                 value={content.title || ''}
                 onChange={(event) => setContentField('title', event.target.value)}
