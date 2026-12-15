@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import SubscriptionPromo from '@/components/store/subscription-promo';
 import { getPublicNavigation, getPublicSettings } from '@/lib/settings';
+import HideOnSubscriptionRoutes from './hide-on-subscription-routes';
 
 function sortItems(items = []) {
   return [...items]
@@ -33,9 +34,11 @@ export default async function SiteFooter() {
 
   return (
     <footer className="mt-16 border-t border-border bg-surface">
-      <div className="container-page pt-10">
-        <SubscriptionPromo context="footer" variant="band" />
-      </div>
+      <HideOnSubscriptionRoutes>
+        <div className="container-page pt-10">
+          <SubscriptionPromo context="footer" variant="band" />
+        </div>
+      </HideOnSubscriptionRoutes>
 
       <div className="container-page grid gap-10 py-12 md:grid-cols-3">
         <div>
