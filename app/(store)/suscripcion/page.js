@@ -574,19 +574,13 @@ export default async function SubscriptionsPage() {
       <section id="planes" className="container-page scroll-mt-24 pb-10 pt-7 md:pb-12 md:pt-9">
         {customPlan && !comingSoon ? <CustomPlanStrip plan={customPlan} /> : null}
 
-        <header className="flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
-              {comingSoon ? 'Vista previa de planes' : 'Planes mensuales · BOX semanal'}
-            </p>
-            <h2 className="mt-1 text-2xl font-black tracking-[-0.025em] text-brand-ink md:text-3xl">
-              Elegí cuánto querés mimarlo
-            </h2>
-          </div>
-          <p className="max-w-md text-xs leading-5 text-brand-ink/50 sm:text-right">
-            Precio mensual con 1 BOX por semana (4 entregas al mes). Las cantidades de cada plan son
-            por semana.
+        <header className="mb-4">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
+            {comingSoon ? 'Vista previa de planes' : 'Planes mensuales · BOX semanal'}
           </p>
+          <h2 className="mt-1 text-xl font-black tracking-[-0.02em] text-brand-ink md:text-2xl">
+            Elegí cuánto querés mimarlo
+          </h2>
         </header>
 
         {comingSoon ? (
@@ -809,72 +803,8 @@ export default async function SubscriptionsPage() {
         </div>
       </section>
 
-      <section className="container-page pb-8 md:pb-10">
-        <div className="flex flex-col gap-4 rounded-[1.75rem] bg-brand-orange p-5 text-white shadow-soft sm:p-6 md:flex-row md:items-center md:justify-between md:p-7">
-          <div className="max-w-2xl">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/80">
-              {comingSoon ? settings.comingSoonBadge || 'Próximamente' : 'Empezá hoy'}
-            </p>
-            <h2 className="mt-1 text-2xl font-black leading-tight text-white md:text-3xl">
-              {comingSoon
-                ? 'Muy pronto vas a poder sumarte.'
-                : 'Que tu próximo BOX llegue solo'}
-            </h2>
-            <p className="mt-1.5 text-sm leading-5 text-white/90">
-              {comingSoon
-                ? settings.comingSoonText ||
-                  'Dejanos tus datos y te avisamos cuando el club esté disponible.'
-                : 'Escribinos, contanos qué come tu gato y armamos su BOX semanal juntos.'}
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-2">
-            {comingSoon ? (
-              comingSoonWhatsapp ? (
-                <a
-                  href={comingSoonWhatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-brand-ink px-5 py-2.5 text-sm font-extrabold text-white transition hover:bg-brand-ink/90"
-                >
-                  Quiero que me avisen
-                  <ArrowUpRightIcon className="h-4 w-4" />
-                </a>
-              ) : (
-                <Link
-                  href="/contacto"
-                  className="inline-flex items-center gap-2 rounded-full bg-brand-ink px-5 py-2.5 text-sm font-extrabold text-white"
-                >
-                  Quiero que me avisen
-                </Link>
-              )
-            ) : generalWhatsapp ? (
-              <a
-                href={generalWhatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-brand-ink px-5 py-2.5 text-sm font-extrabold text-white"
-              >
-                Hablar por WhatsApp
-                <ArrowUpRightIcon className="h-4 w-4" />
-              </a>
-            ) : (
-              <Link
-                href="/contacto"
-                className="inline-flex items-center gap-2 rounded-full bg-brand-ink px-5 py-2.5 text-sm font-extrabold text-white"
-              >
-                Contactanos
-              </Link>
-            )}
-            <Link
-              href="/productos"
-              className="inline-flex items-center rounded-full border border-white/40 bg-white/15 px-5 py-2.5 text-sm font-extrabold text-white transition hover:bg-white hover:text-brand-orange"
-            >
-              Ver productos
-            </Link>
-          </div>
-        </div>
-
-        <div className="mt-4 flex flex-col items-center justify-between gap-2 text-center text-xs text-brand-ink/40 sm:flex-row sm:text-left">
+      <section className="container-page pb-6">
+        <div className="flex flex-col items-center justify-between gap-2 border-t border-brand-ink/10 pt-4 text-center text-xs text-brand-ink/40 sm:flex-row sm:text-left">
           <p>
             {business.name || 'Poroto Petshop'} · {business.city || 'Buenos Aires'}
           </p>
