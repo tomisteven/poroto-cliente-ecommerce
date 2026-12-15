@@ -88,7 +88,7 @@ function emptyPlan() {
     price: 0,
     priceVariants: [],
     billingPeriod: 'monthly',
-    deliveryFrequencyWeeks: 4,
+    deliveryFrequencyWeeks: 1,
     allowExtras: true,
     applySubscriberDiscount: true,
     costEstimate: '',
@@ -143,7 +143,7 @@ function mapPlan(plan) {
     price: Number(plan.price) || 0,
     priceMode: plan.priceMode || 'fixed',
     billingPeriod: plan.billingPeriod || 'monthly',
-    deliveryFrequencyWeeks: plan.deliveryFrequencyWeeks ?? 4,
+    deliveryFrequencyWeeks: plan.deliveryFrequencyWeeks ?? 1,
     allowExtras: plan.allowExtras !== false,
     applySubscriberDiscount: plan.applySubscriberDiscount !== false,
     costEstimate: plan.costEstimate ?? '',
@@ -442,7 +442,7 @@ export default function SubscriptionPlanForm({
             <Field
               label="Precio de la suscripción"
               htmlFor="plan-price"
-              hint="Precio final mensual. Si es 0, se usa la variante elegida o se calcula desde los productos."
+              hint="Precio final mensual. Si es 0, se usa la variante elegida o se calcula desde los productos. Con frecuencia semanal, se divide en 4 entregas de BOX al mes."
             >
               <input
                 id="plan-price"
@@ -489,14 +489,18 @@ export default function SubscriptionPlanForm({
                 <option value="weekly">Semanal</option>
               </select>
             </Field>
-            <Field label="Frecuencia de entrega (semanas)" htmlFor="plan-delivery-frequency">
+            <Field
+              label="Frecuencia de entrega (semanas)"
+              htmlFor="plan-delivery-frequency"
+              hint="1 = 1 BOX por semana (4 entregas al mes). El precio cargado es mensual."
+            >
               <input
                 id="plan-delivery-frequency"
                 type="number"
                 min="1"
                 max="52"
                 className="field-input"
-                value={form.deliveryFrequencyWeeks ?? 4}
+                value={form.deliveryFrequencyWeeks ?? 1}
                 onChange={(event) => setField('deliveryFrequencyWeeks', event.target.value)}
               />
             </Field>
@@ -606,7 +610,7 @@ export default function SubscriptionPlanForm({
                         ))}
                       </select>
                     </Field>
-                    <Field label="Precio del ciclo" htmlFor={`variant-price-${index}`}>
+                    <Field label="Precio mensual" htmlFor={`variant-price-${index}`}>
                       <input
                         id={`variant-price-${index}`}
                         type="number"
@@ -617,7 +621,7 @@ export default function SubscriptionPlanForm({
                         onChange={(event) => setPriceVariant(index, 'price', event.target.value)}
                       />
                     </Field>
-                    <Field label="Kilos de comida" htmlFor={`variant-kg-${index}`}>
+                    <Field label="Kilos de comida por entrega" htmlFor={`variant-kg-${index}`}>
                       <input
                         id={`variant-kg-${index}`}
                         type="number"
@@ -683,7 +687,7 @@ export default function SubscriptionPlanForm({
                       checked={form.frequencies.includes(frequency)}
                       onChange={() => toggleFrequency(frequency)}
                     />
-                    Cada {frequency} sem.
+                    {frequency === 1 ? 'Todas las semanas' : `Cada ${frequency} sem.`}
                   </label>
                 ))}
               </div>

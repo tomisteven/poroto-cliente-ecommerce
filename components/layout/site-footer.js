@@ -79,7 +79,7 @@ export default async function SiteFooter() {
             </li>
             <li>
               <Link href="/suscripcion/personalizada" className="text-muted transition hover:text-primary">
-                Suscripción a gusto
+                BOX a medida
               </Link>
             </li>
             {items.map((item) => (

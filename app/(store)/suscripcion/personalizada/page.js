@@ -13,10 +13,10 @@ export async function generateMetadata() {
   return {
     title:
       plan?.seo?.metaTitle ||
-      'Suscripción a gusto del cliente | Alimento y cuidado a domicilio',
+      'BOX a medida | Suscripción con la frecuencia que elijas',
     description:
       plan?.seo?.metaDescription ||
-      'Armá tu suscripción con los productos de la tienda, las cantidades y el día de entrega. 25% de descuento todos los meses. Precio mensual.',
+      'Armá tu suscripción con los productos de la tienda, las cantidades de cada BOX y la frecuencia que elijas: todas las semanas o cada 2, 4, 6 u 8 semanas. 25% de descuento en cada entrega. Total mensual equivalente.',
     alternates: { canonical: '/suscripcion/personalizada' },
   };
 }
@@ -175,8 +175,8 @@ function CustomVisual({ discountPercent = 25 }) {
               tone: 'bg-brand-mint text-brand-teal',
             },
             {
-              title: 'Elegís el día de entrega',
-              text: 'Lunes o viernes. El precio es mensual.',
+              title: 'Elegís la frecuencia',
+              text: 'Cada 1, 2, 4, 6 u 8 semanas. Precio mensual.',
               icon: <PawIcon className="h-4 w-4" />,
               tone: 'bg-brand-lilac text-brand-purple',
             },
@@ -205,7 +205,7 @@ function CustomVisual({ discountPercent = 25 }) {
               <p className="mt-1 text-3xl font-black leading-none">{discountPercent}% OFF</p>
             </div>
             <span className="rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold text-white/75">
-              todos los meses
+              en cada entrega
             </span>
           </div>
         </div>
@@ -219,7 +219,7 @@ function CustomVisual({ discountPercent = 25 }) {
               <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-white/45">
                 Entrega
               </p>
-              <p className="text-xs font-black">Coordinada a domicilio</p>
+              <p className="text-xs font-black">En la frecuencia que elijas</p>
             </div>
           </div>
           <p className="mt-2 border-t border-white/10 pt-2 text-center text-[10px] font-bold leading-4 text-brand-sun">
@@ -292,18 +292,19 @@ export default async function CustomSubscriptionPage() {
               </h1>
 
               <p className="mt-5 max-w-xl text-base leading-7 text-brand-ink/65 sm:text-lg">
-                Elegí los productos de la tienda, las cantidades y el día de entrega. Al ser
-                recurrente, aplicamos un{' '}
-                <strong className="text-brand-ink">{discountPercent}% de descuento</strong> sobre el
-                subtotal. El total que ves es mensual.
+                Elegí los productos, las cantidades de cada BOX y la frecuencia de entrega: todas
+                las semanas o cada 2, 4, 6 u 8 semanas. Al ser recurrente, aplicamos un{' '}
+                <strong className="text-brand-ink">{discountPercent}% de descuento</strong> en cada
+                entrega sobre el subtotal. El total que ves es el equivalente mensual (4 semanas).
               </p>
 
               <div className="mt-5 flex flex-wrap gap-2">
                 {[
-                  `${discountPercent}% OFF todos los meses`,
-                  'Precio mensual',
+                  `${discountPercent}% OFF en cada entrega`,
+                  'Elegís la frecuencia: cada 1, 2, 4, 6 u 8 semanas',
+                  'Cantidades por BOX',
+                  'Precio mensual equivalente',
                   'Cancela la suscripción cuando quieras sin costo adicional',
-                  'Entrega coordinada',
                 ].map((label) => (
                   <span
                     key={label}
@@ -341,7 +342,7 @@ export default async function CustomSubscriptionPage() {
                     href="#armar"
                     className="group inline-flex items-center gap-3 rounded-full bg-brand-ink py-1.5 pl-6 pr-1.5 text-sm font-bold text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-ink/90"
                   >
-                    Armar mi BOX SEMANAL
+                    Armar mi BOX a medida
                     <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-sun text-brand-ink transition group-hover:bg-white">
                       <ArrowUpRightIcon className="h-4 w-4" />
                     </span>
@@ -383,7 +384,7 @@ export default async function CustomSubscriptionPage() {
                 </h2>
                 <p className="mt-3 max-w-xl text-sm leading-6 text-brand-ink/55">
                   {subscriptionSettings.comingSoonText ||
-                    'Muy pronto vas a poder armar tu BOX SEMANAL, con los productos y la frecuencia que quieras.'}
+                    'Muy pronto vas a poder armar tu BOX a medida, con los productos y la frecuencia que quieras.'}
                 </p>
 
                 <div className="mt-5 grid gap-2 text-xs text-brand-ink/65 sm:grid-cols-3">
@@ -436,15 +437,16 @@ export default async function CustomSubscriptionPage() {
         <section id="armar" className="container-page scroll-mt-24 pb-16 pt-6">
           <div className="max-w-2xl">
             <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
-              Armá tu BOX SEMANAL
+              Armá tu BOX a medida
             </p>
             <h2 className="mt-2 text-3xl font-black tracking-[-0.02em] text-brand-ink md:text-4xl">
-              Elegí productos, cantidades y ritmo de entrega
+              Elegí productos, cantidades y frecuencia de entrega
             </h2>
             <p className="mt-3 text-sm leading-6 text-brand-ink/55">
-              El descuento del {discountPercent}% se aplica todos los meses sobre el subtotal de
-              productos. El total que ves es mensual y puede ajustarse si cambia el costo de envío o
-              el precio de algún producto.
+              Elegí los productos y las cantidades de cada BOX. Vos elegís la frecuencia: todas las
+              semanas o cada 2, 4, 6 u 8 semanas. El descuento del {discountPercent}% se aplica en
+              cada entrega sobre el subtotal de productos. El total mensual es equivalente a 4
+              semanas y puede ajustarse si cambia el costo de envío o el precio de algún producto.
             </p>
           </div>
 

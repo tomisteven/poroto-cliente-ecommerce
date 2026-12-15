@@ -39,6 +39,12 @@ function normalizeWhatsApp(value) {
   return digits;
 }
 
+function frequencyLabel(frequency) {
+  const weeks = Number(frequency) || 1;
+  if (weeks === 1) return 'Todas las semanas (semanal)';
+  return `Cada ${weeks} semanas`;
+}
+
 function QuantityControl({ item, onChange, onRemove }) {
   const isKg = item.mode === 'kilo';
   return (
@@ -58,7 +64,7 @@ function QuantityControl({ item, onChange, onRemove }) {
               ? `${formatNumber(item.kg, { maximumFractionDigits: 2 })} kg`
               : `${item.quantity} u.`}
           </p>
-          <p className="text-[10px] font-bold uppercase tracking-wide text-muted">En tu BOX SEMANAL</p>
+          <p className="text-[10px] font-bold uppercase tracking-wide text-muted">En cada BOX</p>
         </div>
         <button
           type="button"
@@ -292,8 +298,8 @@ export default function CustomSubscriptionWizard({
       : Number(totals.shipping) > 0
         ? formatCurrency(totals.shipping)
         : 'Sin costo';
-    const paymentLabel = `Mensual · ${formatCurrency(billing.monthlyAmount)}`;
-    const paymentNote = 'total del mes (4 semanas)';
+    const paymentLabel = `${formatCurrency(totals.total)} por entrega`;
+    const paymentNote = frequencyLabel(created.subscription.frequencyWeeks).toLowerCase();
     const monthlySavingsCreated = Math.max(
       (Number(billing.regularMonthlyAmount) || 0) - (Number(billing.monthlyAmount) || 0),
       0
@@ -319,15 +325,18 @@ export default function CustomSubscriptionWizard({
           </p>
           <div className="mt-5 rounded-base bg-surface p-4 text-left text-sm">
             <p><strong>Referencia:</strong> {created.subscription.id}</p>
-            <p className="mt-1"><strong>Frecuencia de entrega:</strong> {Number(created.subscription.frequencyWeeks) === 4 ? 'mensual (cada 4 semanas)' : `cada ${created.subscription.frequencyWeeks} semana${Number(created.subscription.frequencyWeeks) === 1 ? '' : 's'}`}</p>
-            <p className="mt-1"><strong>Forma de pago:</strong> {paymentLabel} {paymentNote}</p>
-            <p className="mt-1"><strong>Subtotal:</strong> {formatCurrency(totals.subtotal)}</p>
-            <p className="mt-1 text-success">
-              <strong>Descuento recurrente ({discountPercent}%):</strong> -{formatCurrency(totals.discount)}
+            <p className="mt-1"><strong>Frecuencia de entrega:</strong> {frequencyLabel(created.subscription.frequencyWeeks)}</p>
+            <p className="mt-1 text-xs text-muted">
+              Las cantidades de cada BOX son las que elegiste. El total mensual es equivalente a 4
+              semanas.
             </p>
-            <p className="mt-1"><strong>Envío:</strong> {shippingLabel}</p>
-            <p className="mt-2 text-lg font-extrabold"><strong>Total de la entrega:</strong> {formatCurrency(totals.total)}</p>
-            <p className="text-lg font-extrabold text-primary"><strong>Total mensual:</strong> {formatCurrency(billing.monthlyAmount || totals.total)}</p>
+            <p className="mt-1"><strong>Subtotal de cada entrega:</strong> {formatCurrency(totals.subtotal)}</p>
+            <p className="mt-1 text-success">
+              <strong>Descuento recurrente ({discountPercent}%) en cada entrega:</strong> -{formatCurrency(totals.discount)}
+            </p>
+            <p className="mt-1"><strong>Envío por entrega:</strong> {shippingLabel}</p>
+            <p className="mt-2 text-lg font-extrabold"><strong>Total de cada entrega:</strong> {paymentLabel} ({paymentNote})</p>
+            <p className="text-lg font-extrabold text-primary"><strong>Total mensual equivalente:</strong> {formatCurrency(billing.monthlyAmount || totals.total)}</p>
             <div className="mt-3 rounded-base border border-border bg-background p-3">
               <p><strong>Sin suscripción pagarías:</strong> {formatCurrency(billing.regularMonthlyAmount || 0)} por mes</p>
               <p className="text-success"><strong>Con suscripción:</strong> {formatCurrency(billing.monthlyAmount || 0)} por mes</p>
@@ -355,7 +364,7 @@ export default function CustomSubscriptionWizard({
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[1fr_380px]">
+    <form onSubmit={submit} className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px]">
       <div className="space-y-5">
         <section className="surface-card p-6 sm:p-7">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -363,11 +372,12 @@ export default function CustomSubscriptionWizard({
               <p className="text-xs font-bold uppercase tracking-wide text-primary">Paso 1 de 3</p>
               <h2 className="mt-1 text-2xl font-extrabold sm:text-3xl">Elegí tus productos</h2>
               <p className="mt-1 max-w-2xl text-sm leading-6 text-muted sm:text-base">
-                Sumá lo que consumís siempre. Podés combinar alimentos, piedras y accesorios.
+                Sumá lo que consumís siempre. Podés combinar alimentos, piedras y accesorios. Las
+                cantidades que elijas son las de cada BOX.
               </p>
             </div>
             <span className="rounded-full bg-primary px-3 py-1.5 text-xs font-extrabold text-primary-contrast">
-              {discountPercent}% OFF todos los meses
+              {discountPercent}% OFF en cada entrega
             </span>
           </div>
 
@@ -486,7 +496,7 @@ export default function CustomSubscriptionWizard({
                             </p>
                             <p className="mt-0.5 text-xs leading-5 text-muted">
                               {product.subscriptionOnly
-                                ? 'Creados especialmente para tu BOX SEMANAL. No se venden sueltos.'
+                                ? 'Creados especialmente para tu BOX. No se venden sueltos.'
                                 : 'Todos los productos de la tienda, también disponibles para tu suscripción.'}
                             </p>
                           </div>
@@ -626,14 +636,14 @@ export default function CustomSubscriptionWizard({
                     : 'border-border bg-background text-text hover:border-primary'
                 }`}
               >
-                {Number(frequency) === 4
-                  ? 'Mensual (cada 4 semanas)'
-                  : `Cada ${frequency} semana${frequency === 1 ? '' : 's'}`}
+                {frequencyLabel(frequency)}
               </button>
             ))}
           </div>
-          <p className="mt-2 text-[11px] text-muted">
-            El precio del resumen es el total mensual, equivalente a 4 semanas.
+          <p className="mt-2 text-[11px] leading-5 text-muted">
+            Elegí cada cuánto querés recibir tu BOX. Las cantidades que armás son las de cada
+            entrega; el precio de tu BOX se cobra con la frecuencia elegida y el total mensual es
+            equivalente a 4 semanas.
           </p>
 
           <div className="mt-4">
@@ -658,29 +668,30 @@ export default function CustomSubscriptionWizard({
 
           <div className="mt-5 border-t border-border pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-bold">Resumen mensual</p>
+              <p className="text-sm font-bold">Resumen de tu BOX</p>
               <span className="rounded-full bg-primary px-2.5 py-1 text-[10px] font-extrabold text-primary-contrast">
                 {discountPercent}% OFF
               </span>
             </div>
             <p className="mt-1 text-xs leading-5 text-muted">
-              El precio que ves es el total del mes. La entrega se hace cada {frequencyWeeks} semana
-              {frequencyWeeks === 1 ? '' : 's'}.
+              El precio que ves abajo es el de cada entrega. Tu BOX se entrega{' '}
+              {frequencyLabel(frequencyWeeks).toLowerCase()}. El total mensual es equivalente a 4
+              semanas.
             </p>
 
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               <div className="rounded-base border border-border p-3">
                 <p className="text-xs font-bold uppercase tracking-wide text-muted">
-                  Precio de la entrega
+                  Precio de cada BOX
                 </p>
                 <p className="mt-1 text-lg font-extrabold">{formatCurrency(estimatedTotal)}</p>
                 <p className="text-[11px] text-muted">
-                  cada {frequencyWeeks} semana{frequencyWeeks === 1 ? '' : 's'}
+                  {frequencyLabel(frequencyWeeks).toLowerCase()}
                 </p>
               </div>
               <div className="rounded-base border border-primary/20 bg-primary/5 p-3">
                 <p className="text-xs font-bold uppercase tracking-wide text-primary">
-                  Total mensual
+                  Total mensual equivalente
                 </p>
                 <p className="mt-1 text-lg font-extrabold">{formatCurrency(monthlyAmount)}</p>
                 <p className="text-[11px] text-muted">equivalente a 4 semanas</p>
@@ -701,8 +712,8 @@ export default function CustomSubscriptionWizard({
                 <strong className="text-success">{formatCurrency(monthlySavings)} / mes</strong>
               </div>
               <p className="mt-2 text-[11px] leading-4 text-muted">
-                El {discountPercent}% se aplica sobre el subtotal de productos. El envío se suma
-                aparte.
+                El {discountPercent}% se aplica en cada entrega sobre el subtotal de productos. El
+                envío se suma aparte.
               </p>
             </div>
           </div>
@@ -873,13 +884,16 @@ export default function CustomSubscriptionWizard({
 
       <aside className="surface-card h-fit p-5 lg:sticky lg:top-28">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-extrabold">Tu BOX SEMANAL</h2>
+          <h2 className="text-lg font-extrabold">Tu BOX a medida</h2>
           {selected.length ? (
             <span className="rounded-full bg-surface px-2.5 py-1 text-[10px] font-bold text-muted">
               {selected.length} producto{selected.length === 1 ? '' : 's'}
             </span>
           ) : null}
         </div>
+        <p className="mt-1 text-[11px] font-bold uppercase tracking-wide text-primary">
+          {frequencyLabel(frequencyWeeks)}
+        </p>
         <div className="mt-4 space-y-3">
           {!selected.length ? (
             <p className="rounded-base bg-surface p-4 text-sm text-muted">
@@ -924,16 +938,15 @@ export default function CustomSubscriptionWizard({
             </strong>
           </div>
           <div className="flex justify-between border-t border-border pt-3 text-sm">
-            <span className="text-muted">Precio de la entrega</span>
+            <span className="text-muted">Precio de cada BOX</span>
             <strong>{formatCurrency(estimatedTotal)}</strong>
           </div>
           <div className="flex justify-between text-lg font-extrabold">
-            <span>Total mensual</span>
+            <span>Total mensual equivalente</span>
             <span>{formatCurrency(monthlyAmount)}</span>
           </div>
           <p className="text-right text-[11px] leading-4 text-muted">
-            Entrega cada {billingWeeks} semana{billingWeeks === 1 ? '' : 's'} · total equivalente a 4
-            semanas.
+            {frequencyLabel(billingWeeks)} · total equivalente a 4 semanas.
           </p>
           {!shipping.pending && !shipping.freeShippingApplied && freeShippingMin > 0 ? (
             <p className="text-right text-[11px] leading-4 text-muted">
@@ -972,7 +985,7 @@ export default function CustomSubscriptionWizard({
           )}
           <p className="mt-2 flex justify-between gap-2 border-t border-border pt-2">
             <span className="text-muted">Entrega</span>
-            <strong>cada {billingWeeks} semana{billingWeeks === 1 ? '' : 's'}</strong>
+            <strong>{frequencyLabel(billingWeeks).toLowerCase()}</strong>
           </p>
         </div>
 
@@ -986,9 +999,9 @@ export default function CustomSubscriptionWizard({
           {loading ? 'Creando suscripción...' : 'Confirmar suscripción'}
         </button>
         <p className="mt-3 text-xs leading-5 text-muted">
-          El descuento del {discountPercent}% se aplica todos los meses sobre el subtotal de
-          productos. El total es mensual y puede ajustarse si cambia el costo de envío o el precio de
-          algún producto.
+          El descuento del {discountPercent}% se aplica en cada entrega sobre el subtotal de
+          productos. Las cantidades son las de cada BOX y el total mensual es equivalente a 4
+          semanas; puede ajustarse si cambia el costo de envío o el precio de algún producto.
         </p>
       </aside>
     </form>

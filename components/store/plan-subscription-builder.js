@@ -36,6 +36,13 @@ function levelLabel(level) {
   return { basico: 'Básico', premium: 'Premium', completo: 'Completo' }[level] || '';
 }
 
+function frequencyLabel(frequency) {
+  const weeks = Number(frequency) || 1;
+  if (weeks === 1) return 'Semanal (1 BOX por semana)';
+  if (weeks === 4) return 'Cada 4 semanas';
+  return `Cada ${weeks} semanas`;
+}
+
 function extraSubtotal(extra) {
   if (extra.modality === 'kilo') {
     return Math.round((Number(extra.pricePerKg) || 0) * (Number(extra.kg) || 0));
@@ -123,7 +130,7 @@ export default function PlanSubscriptionBuilder({
   const [search, setSearch] = useState('');
   const [visibleCount, setVisibleCount] = useState(12);
   const [frequencyWeeks, setFrequencyWeeks] = useState(
-    Number(plan.frequencies?.[0]) || Number(plan.deliveryFrequencyWeeks) || 4
+    Number(plan.frequencies?.[0]) || Number(plan.deliveryFrequencyWeeks) || 1
   );
   const [deliveryDay, setDeliveryDay] = useState(
     subscriptionSettings.deliveryDays?.[0] || 'Lunes'
@@ -139,7 +146,10 @@ export default function PlanSubscriptionBuilder({
 
   const variant = variants.find((item) => item.key === variantKey) || variants[0] || null;
   const basePrice = Number(variant?.price) || Number(plan.price) || 0;
-  const extrasTotal = extras.reduce((sum, item) => sum + extraSubtotal(item), 0);
+  const isWeeklyMonthly = Number(frequencyWeeks) === 1 && (plan.billingPeriod || 'monthly') === 'monthly';
+  const boxesPerMonth = isWeeklyMonthly ? 4 : 1;
+  const extrasPerDelivery = extras.reduce((sum, item) => sum + extraSubtotal(item), 0);
+  const extrasTotal = extrasPerDelivery * boxesPerMonth;
   const discountPercent = Number(plan.discountPercent) || 0;
   const discount = Math.round(((basePrice + extrasTotal) * discountPercent) / 100);
   const discountedSubtotal = Math.max(basePrice + extrasTotal - discount, 0);
@@ -287,9 +297,12 @@ export default function PlanSubscriptionBuilder({
           <div className="mt-6 rounded-2xl bg-brand-cream p-4 text-left text-sm text-brand-ink/70">
             <p><strong>Plan:</strong> {created.subscription.planName}</p>
             <p className="mt-1"><strong>Referencia:</strong> {created.subscription.id}</p>
-            <p className="mt-1"><strong>Frecuencia:</strong> {Number(created.subscription.frequencyWeeks) === 4 ? 'mensual (cada 4 semanas)' : `cada ${created.subscription.frequencyWeeks} semanas`}</p>
+            <p className="mt-1"><strong>Frecuencia:</strong> {frequencyLabel(created.subscription.frequencyWeeks)}</p>
             <p className="mt-1"><strong>Día de entrega:</strong> {created.subscription.preferredDeliveryDay || deliveryDay}</p>
             <p className="mt-1"><strong>Total mensual:</strong> {formatCurrency(created.subscription.totals?.total || total)}</p>
+            <p className="mt-2 text-xs leading-5 text-brand-ink/50">
+              Las cantidades de tu plan son por semana y el total es mensual.
+            </p>
           </div>
           <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
             {whatsappUrl ? (
@@ -316,7 +329,7 @@ export default function PlanSubscriptionBuilder({
 
   return (
     <div className="container-page pb-16 pt-2">
-      <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
         <div>
           <header className="rounded-[2rem] border border-brand-ink/5 bg-white p-6 shadow-soft sm:p-8">
             <p className="inline-flex items-center gap-2 rounded-full border border-brand-ink/10 bg-brand-cream px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-ink/60">
@@ -331,6 +344,15 @@ export default function PlanSubscriptionBuilder({
             <p className="mt-3 max-w-xl text-sm leading-6 text-brand-ink/55 sm:text-base">
               {plan.description}
             </p>
+            <div className="mt-4 rounded-2xl bg-brand-orange px-4 py-3 text-white">
+              <p className="text-sm font-extrabold">
+                Suscripción mensual = 1 BOX por semana (4 entregas al mes)
+              </p>
+              <p className="mt-1 text-xs leading-5 text-white/90">
+                El precio es mensual. Las cantidades de este plan están indicadas por semana y se
+                entregan en cada BOX semanal.
+              </p>
+            </div>
             <div className="mt-4 flex flex-wrap items-end gap-2">
               <p className="text-3xl font-black text-brand-orange">
                 {basePrice > 0 ? formatCurrency(basePrice) : 'A cotizar'}
@@ -377,7 +399,7 @@ export default function PlanSubscriptionBuilder({
                     >
                       <span className="block text-sm font-black">{option.label}</span>
                       <span className="mt-0.5 block text-[11px] font-bold">
-                        {formatCurrency(option.price)}
+                        {formatCurrency(option.price)} / mes
                       </span>
                     </button>
                   ))}
@@ -408,14 +430,19 @@ export default function PlanSubscriptionBuilder({
                   value={frequencyWeeks}
                   onChange={(event) => setFrequencyWeeks(event.target.value)}
                 >
-                  {(plan.frequencies?.length ? plan.frequencies : [4]).map((frequency) => (
+                  {(plan.frequencies?.length ? plan.frequencies : [1]).map((frequency) => (
                     <option key={frequency} value={frequency}>
-                      {Number(frequency) === 4 ? 'Mensual (cada 4 semanas)' : `Cada ${frequency} semanas`}
+                      {frequencyLabel(frequency)}
                     </option>
                   ))}
                 </select>
               </label>
             </div>
+            <p className="mt-2 text-xs leading-5 text-brand-ink/50">
+              {isWeeklyMonthly
+                ? 'Recibís 1 BOX por semana (4 entregas al mes). Las cantidades del plan son por semana y el precio es mensual.'
+                : `Entrega ${frequencyLabel(frequencyWeeks)}. El precio es mensual.`}
+            </p>
 
             {plan.allowExtras !== false && catalog.length ? (
               <div className="mt-6 border-t border-brand-ink/5 pt-5">
@@ -425,7 +452,8 @@ export default function PlanSubscriptionBuilder({
                       Productos extra
                     </p>
                     <p className="mt-1 text-xs text-brand-ink/45">
-                      Sumá lo que quieras a la entrega.
+                      Sumá lo que quieras a cada entrega. Se cobran por entrega y se multiplican por
+                      las entregas del mes.
                     </p>
                   </div>
                   <input
@@ -436,7 +464,7 @@ export default function PlanSubscriptionBuilder({
                   />
                 </div>
 
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {availableExtras.map((product) => (
                     <button
                       key={product.id}
@@ -506,8 +534,11 @@ export default function PlanSubscriptionBuilder({
                         >
                           +
                         </button>
-                        <span className="w-20 text-right font-black">
+                        <span className="w-24 text-right font-black">
                           {formatCurrency(extraSubtotal(item))}
+                          <span className="block text-[9px] font-bold uppercase text-brand-ink/40">
+                            por entrega
+                          </span>
                         </span>
                       </div>
                     ))}
@@ -698,9 +729,18 @@ export default function PlanSubscriptionBuilder({
                     ? ` (${formatNumber(item.kg, { maximumFractionDigits: 2 })} kg)`
                     : ` (${item.quantity} u.)`}
                 </span>
-                <strong>{formatCurrency(extraSubtotal(item))}</strong>
+                <strong>
+                  {formatCurrency(extraSubtotal(item))}
+                  {boxesPerMonth > 1 ? ' / entrega' : ''}
+                </strong>
               </div>
             ))}
+            {extras.length && boxesPerMonth > 1 ? (
+              <p className="text-right text-[10px] leading-4 text-brand-ink/45">
+                Extras: {formatCurrency(extrasPerDelivery)} por entrega × {boxesPerMonth} entregas ={' '}
+                {formatCurrency(extrasTotal)} / mes
+              </p>
+            ) : null}
             {discount > 0 ? (
               <div className="flex justify-between gap-3 text-brand-teal">
                 <span>Descuento ({discountPercent}%)</span>
@@ -717,7 +757,7 @@ export default function PlanSubscriptionBuilder({
             </div>
             {weightKg > 0 ? (
               <p className="text-right text-[10px] text-brand-ink/40">
-                Peso estimado: {formatNumber(weightKg, { maximumFractionDigits: 2 })} kg
+                Peso estimado por entrega: {formatNumber(weightKg, { maximumFractionDigits: 2 })} kg
               </p>
             ) : null}
             {shipping > 0 && freeShippingMin > 0 ? (
@@ -731,10 +771,11 @@ export default function PlanSubscriptionBuilder({
           <div className="mt-4 rounded-2xl bg-brand-cream p-3 text-xs leading-5 text-brand-ink/55">
             <p><strong className="text-brand-ink">Entrega:</strong> {deliveryDay}</p>
             <p>
-              <strong className="text-brand-ink">Frecuencia:</strong>{' '}
-              {Number(frequencyWeeks) === 4
-                ? 'mensual (cada 4 semanas)'
-                : `cada ${frequencyWeeks} semanas`}
+              <strong className="text-brand-ink">Frecuencia:</strong> {frequencyLabel(frequencyWeeks)}
+            </p>
+            <p>
+              <strong className="text-brand-ink">Cantidades:</strong> las de cada BOX son por semana.
+              El total es mensual.
             </p>
             <p><strong className="text-brand-ink">Pago:</strong> coordinamos por WhatsApp/transferencia</p>
           </div>
@@ -748,10 +789,10 @@ export default function PlanSubscriptionBuilder({
             </span>
             <p className="mt-2 text-sm font-black text-brand-ink">¿Querés armarla a tu medida?</p>
             <p className="mt-1 text-xs leading-5 text-brand-ink/55">
-              Elegí tus productos y aprovechá el descuento recurrente todos los meses.
+              Elegí tus productos y aprovechá el descuento recurrente en cada entrega.
             </p>
             <span className="mt-2 inline-flex items-center gap-1 text-xs font-extrabold text-brand-purple">
-              Armar mi BOX SEMANAL →
+              Armar mi BOX a medida →
             </span>
           </Link>
 

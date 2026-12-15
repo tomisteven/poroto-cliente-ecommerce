@@ -3,11 +3,13 @@
 import { useEffect, useState } from 'react';
 
 const FACTS = [
+  'Suscripción mensual = 1 BOX por semana (4 entregas al mes)',
+  'Las cantidades de cada plan son por semana: Premium incluye 3 kg de piedritas, 1 kg de maderitas y 1 juguete por semana',
   'Planes desde $20.000 por mes',
-  'Envío gratis desde $30.000 · Si no, $1.500 por zona',
-  '25% OFF en tu BOX SEMANAL, todos los meses',
-  'Elegís lunes o viernes para la entrega',
-  'Piedras sanitarias, comida y accesorios para tu gato',
+  'En el BOX a medida elegís la frecuencia: cada 1, 2, 4, 6 u 8 semanas',
+  'Envío gratis desde $30.000 por mes · Si no, $1.500 por zona',
+  '25% OFF en tu BOX a medida, en cada entrega',
+  'Piedritas, comida y accesorios para tu gato',
   'Cancela la suscripción cuando quieras sin costo adicional',
 ];
 

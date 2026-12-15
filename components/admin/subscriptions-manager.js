@@ -94,6 +94,27 @@ function paymentMethodLabel(value) {
   return label(PAYMENT_METHODS, value);
 }
 
+function frequencyLabel(frequency) {
+  const weeks = Number(frequency) || 1;
+  if (weeks === 1) return 'Semanal (1 BOX por semana · 4 al mes)';
+  if (weeks === 4) return 'Cada 4 semanas';
+  return `Cada ${weeks} semanas`;
+}
+
+function frequencyShort(frequency) {
+  const weeks = Number(frequency) || 1;
+  if (weeks === 1) return 'Semanal';
+  return `Cada ${weeks} sem.`;
+}
+
+function frequenciesLabel(frequencies = []) {
+  const sorted = [...new Set((frequencies || []).map(Number).filter(Boolean))].sort((a, b) => a - b);
+  if (!sorted.length) return '—';
+  return sorted
+    .map((frequency) => (frequency === 1 ? 'Semanal (4 por mes)' : `Cada ${frequency} sem.`))
+    .join(' · ');
+}
+
 function formatAddress(address = {}) {
   return [address.street, address.number, address.floor, address.city, address.province]
     .filter(Boolean)
@@ -663,7 +684,7 @@ export default function SubscriptionsManager() {
                     </div>
                     <div className="rounded-base bg-surface p-2.5">
                       <p className="text-muted">Frecuencias</p>
-                      <p className="mt-1 text-sm font-bold">{plan.frequencies.join(' · ')} sem.</p>
+                      <p className="mt-1 text-sm font-bold">{frequenciesLabel(plan.frequencies)}</p>
                     </div>
                     <div className="rounded-base bg-surface p-2.5">
                       <p className="text-muted">Ítems</p>
@@ -799,7 +820,7 @@ export default function SubscriptionsManager() {
                 >
                   <option value="">Todas</option>
                   {FREQUENCIES.map((frequency) => (
-                    <option key={frequency} value={frequency}>{frequency} semanas</option>
+                    <option key={frequency} value={frequency}>{frequencyLabel(frequency)}</option>
                   ))}
                 </select>
               </Field>
@@ -860,7 +881,7 @@ export default function SubscriptionsManager() {
                           <p>{subscription.plan?.name || '—'}</p>
                           {subscription.isFounder ? <span className="text-[10px] font-bold text-secondary">FUNDADOR</span> : null}
                         </td>
-                        <td className="px-4 py-3">{subscription.frequencyWeeks} sem.</td>
+                        <td className="px-4 py-3">{frequencyShort(subscription.frequencyWeeks)}</td>
                         <td className="px-4 py-3">{formatDate(subscription.nextBillingDate)}</td>
                         <td className="px-4 py-3">{formatDate(subscription.nextDeliveryDate)}</td>
                         <td className="px-4 py-3">
@@ -899,7 +920,7 @@ export default function SubscriptionsManager() {
                         {label(STATUS_OPTIONS, subscription.status)}
                       </Badge>
                     </div>
-                    <p className="mt-2 text-sm">{subscription.plan?.name || '—'} · {subscription.frequencyWeeks} semanas</p>
+                    <p className="mt-2 text-sm">{subscription.plan?.name || '—'} · {frequencyLabel(subscription.frequencyWeeks)}</p>
                     <p className="mt-1 text-xs text-muted">
                       Cobro: {formatDate(subscription.nextBillingDate)} · Entrega: {formatDate(subscription.nextDeliveryDate)}
                     </p>
@@ -1074,7 +1095,10 @@ export default function SubscriptionsManager() {
 
                 <div className="mt-4">
                   <p className="field-label">Frecuencias permitidas</p>
-                  <div className="flex flex-wrap gap-2">
+                  <p className="mt-0.5 text-xs text-muted">
+                    En planes fijos mensuales, frecuencia 1 = 1 BOX por semana (4 entregas al mes).
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
                     {FREQUENCIES.map((frequency) => (
                       <label key={frequency} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${settingsForm.frequencies?.includes(frequency) ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-background text-muted'}`}>
                         <input
@@ -1089,7 +1113,7 @@ export default function SubscriptionsManager() {
                             setSettingsField('frequencies', frequencies);
                           }}
                         />
-                        {frequency} sem.
+                        {frequency === 1 ? 'Semanal' : `${frequency} sem.`}
                       </label>
                     ))}
                   </div>
@@ -1234,7 +1258,7 @@ export default function SubscriptionsManager() {
               <div>
                 <p className="text-sm font-bold">{detail.subscription.user?.name}</p>
                 <p className="text-xs text-muted">{detail.subscription.user?.email} {detail.subscription.user?.phone ? `· ${detail.subscription.user.phone}` : ''}</p>
-                <p className="mt-1 text-sm font-semibold">{detail.subscription.plan?.name} · cada {detail.subscription.frequencyWeeks} semanas</p>
+                <p className="mt-1 text-sm font-semibold">{detail.subscription.plan?.name} · {frequencyLabel(detail.subscription.frequencyWeeks)}</p>
                 {detail.subscription.isFounder ? <Badge tone="warning">Fundador #{detail.subscription.founderNumber}</Badge> : null}
               </div>
               <Badge tone={STATUS_TONES[detail.subscription.status] || 'neutral'}>
@@ -1325,6 +1349,12 @@ export default function SubscriptionsManager() {
                       })}{' '}
                       semanas
                     </p>
+                    {Number(detail.subscription.frequencyWeeks) === 1 &&
+                    detail.subscription.billingPlan.cycle === 'monthly' ? (
+                      <p className="mt-1 text-primary/80">
+                        Se entrega 1 BOX por semana (4 entregas al mes).
+                      </p>
+                    ) : null}
                   </div>
                 </div>
               </div>
@@ -1349,7 +1379,7 @@ export default function SubscriptionsManager() {
             </div>
 
             <div className="rounded-base border border-border p-4">
-              <h3 className="text-sm font-extrabold">Ítems del ciclo</h3>
+              <h3 className="text-sm font-extrabold">Ítems de cada entrega (BOX)</h3>
               <div className="mt-2 space-y-2 text-sm">
                 {(detail.subscription.items || []).length ? detail.subscription.items.map((item) => (
                   <div key={item.id} className="flex flex-wrap justify-between gap-2 border-b border-border pb-2 last:border-0 last:pb-0">
@@ -1442,8 +1472,8 @@ export default function SubscriptionsManager() {
                 ) : null}
                 <div className="mt-3 flex flex-wrap items-end gap-2">
                   <label className="text-xs font-semibold text-muted" htmlFor="subscription-frequency">Cambiar frecuencia</label>
-                  <select id="subscription-frequency" className="field-input h-9 w-28 py-1 text-xs" value={newFrequency} onChange={(event) => setNewFrequency(event.target.value)}>
-                    {FREQUENCIES.map((frequency) => <option key={frequency} value={frequency}>{frequency} sem.</option>)}
+                  <select id="subscription-frequency" className="field-input h-9 w-40 py-1 text-xs" value={newFrequency} onChange={(event) => setNewFrequency(event.target.value)}>
+                    {FREQUENCIES.map((frequency) => <option key={frequency} value={frequency}>{frequencyShort(frequency)}</option>)}
                   </select>
                   <button
                     type="button"

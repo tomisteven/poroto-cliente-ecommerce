@@ -153,7 +153,7 @@ function defaultHomeContent(type) {
     case 'subscriptionPlans':
       return {
         title: 'Programa de suscripciones',
-        text: 'Recibí alimento, piedras sanitarias y snacks cada 1, 2, 4, 6 u 8 semanas.',
+        text: 'Un BOX por semana en tu puerta: 4 entregas al mes con precio mensual.',
         limit: 4,
       };
     case 'brands':

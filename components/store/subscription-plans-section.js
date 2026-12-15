@@ -46,13 +46,24 @@ function planPrice(plan) {
   return 'A cotizar';
 }
 
-function isMonthlyPlan(plan) {
+function isWeeklyFixedPlan(plan) {
   const frequencies = (plan.frequencies || []).map(Number).filter(Boolean);
-  return !frequencies.length || (frequencies.length === 1 && frequencies[0] === 4);
+  const frequency =
+    Number(plan.deliveryFrequencyWeeks) ||
+    (frequencies.length === 1 ? frequencies[0] : 0);
+  return (
+    !plan.isCustom &&
+    (plan.billingPeriod || 'monthly') === 'monthly' &&
+    frequency === 1
+  );
+}
+
+function isMonthlyBilledPlan(plan) {
+  return !plan.isCustom && (plan.billingPeriod || 'monthly') === 'monthly';
 }
 
 function frequencyLabel(plan) {
-  if (isMonthlyPlan(plan)) return 'Entrega mensual';
+  if (isWeeklyFixedPlan(plan)) return 'BOX semanal · 4 entregas al mes';
   const frequencies = (plan.frequencies || []).map(Number).filter(Boolean).sort((a, b) => a - b);
   if (!frequencies.length) return 'Frecuencia a elección';
   if (frequencies.length === 1) {
@@ -62,7 +73,7 @@ function frequencyLabel(plan) {
 }
 
 function pricePeriodLabel(plan) {
-  return isMonthlyPlan(plan) ? 'por mes' : 'por entrega';
+  return isMonthlyBilledPlan(plan) ? 'por mes' : 'por entrega';
 }
 
 function planItems(plan) {
@@ -212,13 +223,13 @@ export default function SubscriptionPlansSection({ section, plans = [], settings
         <div className="max-w-2xl">
           <p className="inline-flex items-center gap-2 rounded-full border border-brand-orange/20 bg-white/70 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" aria-hidden="true" />
-            Suscripciones mensuales
+            Suscripciones mensuales con BOX semanal
           </p>
           <h2 className="mt-4 text-3xl font-black tracking-[-0.03em] text-brand-ink md:text-4xl">
             {content.title || 'Programa de suscripciones'}
           </h2>
           <p className="mt-3 max-w-xl text-sm leading-6 text-brand-ink/55 md:text-base">
-            {content.text || 'Piedritas y comida para tu gato, todos los meses en tu puerta.'}
+            {content.text || 'Un BOX por semana en tu puerta: 4 entregas al mes con precio mensual.'}
           </p>
         </div>
         <Link
@@ -232,7 +243,17 @@ export default function SubscriptionPlansSection({ section, plans = [], settings
         </Link>
       </div>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-6 flex flex-col gap-2 rounded-[1.5rem] bg-brand-orange px-5 py-4 text-white shadow-soft sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p className="text-sm font-extrabold sm:text-base">
+          Suscripción mensual = 1 BOX por semana (4 entregas al mes)
+        </p>
+        <p className="text-xs font-semibold leading-5 text-white/90 sm:max-w-md sm:text-right">
+          El precio es mensual y las cantidades de cada plan son por semana. En el BOX a medida
+          elegís la frecuencia: cada 1, 2, 4, 6 u 8 semanas.
+        </p>
+      </div>
+
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {standardPlans.slice(0, limit).map((plan) => (
           <SubscriptionPlanCard key={plan.id || plan.slug} plan={plan} />
         ))}
@@ -257,15 +278,16 @@ export default function SubscriptionPlansSection({ section, plans = [], settings
                 </span>
               </div>
               <h3 className="mt-2 text-lg font-black leading-tight text-brand-ink sm:text-xl">
-                ¿Tu gato tiene gustos propios? Armale su BOX SEMANAL.
+                ¿Tu gato tiene gustos propios? Armale su BOX a medida.
               </h3>
               <p className="mt-1 text-sm leading-6 text-brand-ink/55">
-                Elegí productos y cantidades, con {discount}% OFF en cada entrega.
+                Elegí productos y cantidades, con {discount}% OFF en cada entrega. Vos elegís la
+                frecuencia: cada 1, 2, 4, 6 u 8 semanas.
               </p>
             </div>
           </div>
           <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-brand-ink px-5 py-2.5 text-xs font-extrabold text-white transition group-hover:bg-brand-orange sm:self-auto">
-            Armar su BOX SEMANAL
+            Armar su BOX a medida
             <ArrowUpRightIcon className="h-4 w-4" />
           </span>
         </Link>

@@ -8,14 +8,16 @@ import { getPublicSettings } from '@/lib/settings';
 import { getStoreSubscriptions } from '@/lib/storefront';
 
 export const metadata = {
-  title: 'Club Suscripciones Poroto | Suscripción mensual de piedritas y comida para tu gato',
+  title: 'Club Suscripciones Poroto | Suscripción mensual con BOX semanal para tu gato',
   description:
-    'Piedras sanitarias, comida para tu gato, accesorios y más en tu BOX SEMANAL. Planes desde $20.000, envío gratis desde $30.000 y cancela la suscripción cuando quieras sin costo adicional.',
+    'Suscripción mensual con entrega semanal: 1 BOX por semana (4 entregas al mes). Piedras sanitarias, comida y accesorios para tu gato, con cantidades por semana. Planes desde $20.000/mes, envío gratis desde $30.000 y cancela cuando quieras.',
   keywords: [
     'piedritas sanitarias para gatos',
     'piedras sanitarias a domicilio',
     'suscripción comida para gatos',
     'suscripción mensual para gatos',
+    'suscripción semanal para gatos',
+    'box semanal para gatos',
     'programa de suscripciones petshop',
   ],
   alternates: {
@@ -24,7 +26,7 @@ export const metadata = {
   openGraph: {
     title: 'Club Suscripciones Poroto | Con tu suscripción te olvidás de que te falten las piedras y comidas',
     description:
-      'Piedras sanitarias, comida para tu gato, accesorios y más en tu BOX SEMANAL.',
+      'Suscripción mensual con entrega semanal: 1 BOX por semana (4 al mes). Piedras sanitarias, comida y accesorios para tu gato, con cantidades por semana.',
     url: '/suscripcion',
     type: 'website',
   },
@@ -32,29 +34,34 @@ export const metadata = {
 
 const FAQS = [
   {
+    question: '¿Cómo funciona la suscripción mensual?',
+    answer:
+      'La suscripción mensual te llega una vez por semana: recibís un BOX SEMANAL por semana, es decir, 4 entregas al mes. El precio del plan es mensual y las cantidades de cada plan están indicadas por semana.',
+  },
+  {
     question: '¿Qué viene en mi BOX SEMANAL?',
     answer:
-      'Podés elegir entre piedras sanitarias, piedras + comida o completo + accesorios. El BOX SEMANAL se arma con los productos, cantidades y frecuencia que elijas.',
+      'Cada plan indica sus cantidades por semana. Por ejemplo, Piedras Premium incluye 3 kg de piedras sanitarias por semana (12 kg al mes), 1 kg de maderitas por semana y 1 juguete por semana. En los combos con comida, la comida también se indica por semana.',
   },
   {
     question: '¿Cada cuánto me llega?',
     answer:
-      'La entrega es mensual, cada 4 semanas. Elegís lunes o viernes y coordinamos la primera entrega.',
+      'En los planes fijos, todas las semanas: elegís lunes o viernes y recibís 4 boxes al mes. Si armás tu BOX a medida, elegís la frecuencia: cada 1, 2, 4, 6 u 8 semanas.',
   },
   {
     question: '¿Cómo pago?',
     answer:
-      'El cobro es mensual y anticipado, entre 3 y 5 días antes de cada entrega. El precio se calcula con la lista vigente ese día.',
+      'El precio publicado es mensual y se reparte entre las entregas: 4 BOX semanales en los planes fijos, o la frecuencia que elijas en el BOX a medida. Coordinamos el medio de pago por WhatsApp y el precio se calcula con la lista vigente ese día.',
   },
   {
     question: '¿Puedo pausar o cancelar cuando quiera?',
     answer:
-      'Sí. Podés pausar, saltear una entrega, cambiar el día o cancelar sin penalidad hasta 48 horas antes del armado.',
+      'Sí. Podés pausar, saltear una entrega, cambiar el día o cancelar sin penalidad hasta 48 horas antes del armado de cada entrega.',
   },
   {
     question: '¿Cómo funciona el 25% OFF?',
     answer:
-      'El 25% se aplica todos los meses sobre los productos de tu BOX SEMANAL. Los planes fijos ya tienen su precio final y no acumulan otro descuento.',
+      'El 25% se aplica en cada entrega de tu BOX a medida, con la frecuencia que elijas. Los planes fijos ya tienen su precio final y no acumulan otro descuento.',
   },
   {
     question: '¿Cuánto sale el envío?',
@@ -105,7 +112,7 @@ const CATEGORY_THEMES = {
   piedras: {
     icon: SparklesIcon,
     paletteIndex: 1,
-    description: 'Piedritas y maderitas sin salir de casa.',
+    description: 'Piedritas y maderitas en tu BOX SEMANAL, sin salir de casa.',
     tone: 'border-brand-teal/15 bg-brand-mint/55',
     iconTone: 'bg-brand-teal text-white',
     chip: 'bg-white/85 text-brand-teal',
@@ -114,7 +121,7 @@ const CATEGORY_THEMES = {
     icon: BagIcon,
     paletteIndex: 0,
     description:
-      'Comida y piedritas en una sola entrega, con envío gratis. El precio depende de la comida que elijas.',
+      'Comida y piedritas en tu BOX SEMANAL, con envío gratis. El precio depende de la comida que elijas.',
     tone: 'border-brand-orange/20 bg-brand-sun/45',
     iconTone: 'bg-brand-orange text-white',
     chip: 'bg-white/85 text-brand-orange',
@@ -123,7 +130,7 @@ const CATEGORY_THEMES = {
     icon: HomeIcon,
     paletteIndex: 2,
     description:
-      'Comida, piedras, accesorios y litera para que no tengas que pensar en nada.',
+      'Comida, piedras, accesorios y litera en tu BOX SEMANAL para que no tengas que pensar en nada.',
     tone: 'border-brand-purple/15 bg-brand-lilac/55',
     iconTone: 'bg-brand-purple text-white',
     chip: 'bg-white/85 text-brand-purple',
@@ -142,13 +149,24 @@ function categoryTheme(category) {
   return CATEGORY_THEMES[category?.slug] || CATEGORY_THEMES.otros;
 }
 
-function planIsMonthly(plan) {
+function isWeeklyFixedPlan(plan) {
   const frequencies = (plan.frequencies || []).map(Number).filter(Boolean);
-  return !frequencies.length || (frequencies.length === 1 && frequencies[0] === 4);
+  const frequency =
+    Number(plan.deliveryFrequencyWeeks) ||
+    (frequencies.length === 1 ? frequencies[0] : 0);
+  return (
+    !plan.isCustom &&
+    (plan.billingPeriod || 'monthly') === 'monthly' &&
+    frequency === 1
+  );
+}
+
+function isMonthlyBilledPlan(plan) {
+  return !plan.isCustom && (plan.billingPeriod || 'monthly') === 'monthly';
 }
 
 function pricePeriodLabel(plan) {
-  return planIsMonthly(plan) ? 'por mes' : 'por entrega';
+  return isMonthlyBilledPlan(plan) ? 'por mes' : 'por entrega';
 }
 
 function planStartingPrice(plan) {
@@ -179,7 +197,7 @@ function priceLabel(plan) {
 }
 
 function frequencyLabel(plan) {
-  if (planIsMonthly(plan)) return 'Entrega mensual';
+  if (isWeeklyFixedPlan(plan)) return 'BOX semanal · 4 entregas al mes';
   const frequencies = (plan.frequencies || []).map(Number).filter(Boolean).sort((a, b) => a - b);
   if (!frequencies.length) return 'Frecuencia a elección';
   if (frequencies.length === 1) {
@@ -435,11 +453,9 @@ function PlanCard({ plan, index, comingSoon, site, tone }) {
 
       <div className="flex flex-1 flex-col p-5 pt-4">
         <h3 className="text-xl font-black leading-6 text-brand-ink">{plan.name}</h3>
-        {planIsMonthly(plan) ? null : (
-          <p className="mt-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/40">
-            {frequencyLabel(plan)}
-          </p>
-        )}
+        <p className="mt-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/40">
+          {frequencyLabel(plan)}
+        </p>
         <p className="mt-3 min-h-12 text-sm leading-6 text-brand-ink/60">
           {plan.description}
         </p>
@@ -524,14 +540,15 @@ function CustomPlanBanner({ plan }) {
             </span>
           </div>
           <h3 className="mt-3 text-2xl font-black leading-tight text-white sm:text-3xl">
-            ¿Tu gato tiene gustos propios? Armale su BOX SEMANAL.
+            ¿Tu gato tiene gustos propios? Armale su BOX a medida.
           </h3>
           <p className="mt-2 text-sm leading-6 text-white/90">
-            Elegís productos y cantidades, con {discount}% OFF en cada entrega.
+            Elegí productos y cantidades para cada BOX, con {discount}% OFF en cada entrega. Vos
+            elegís la frecuencia: cada 1, 2, 4, 6 u 8 semanas.
           </p>
         </div>
         <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-white px-5 py-3 text-sm font-extrabold text-brand-orange transition group-hover:bg-brand-cream md:self-auto">
-          Armar su BOX SEMANAL
+          Armar su BOX a medida
           <ArrowUpRightIcon className="h-4 w-4" />
         </span>
       </div>
@@ -610,6 +627,9 @@ export default async function SubscriptionsPage() {
                 Piedras sanitarias, comida para tu gato, accesorios y más en tu{' '}
                 <strong className="font-extrabold text-brand-ink">BOX SEMANAL</strong>.
               </p>
+              <p className="mt-4 inline-flex rounded-full bg-brand-orange px-4 py-2 text-xs font-extrabold leading-5 text-white sm:text-sm">
+                Suscripción mensual = 1 BOX por semana (4 entregas al mes)
+              </p>
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
                 <a
                   href="#planes"
@@ -664,15 +684,31 @@ export default async function SubscriptionsPage() {
         {customPlan && !comingSoon ? <CustomPlanBanner plan={customPlan} /> : null}
         <header className="max-w-3xl">
           <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
-            {comingSoon ? 'Vista previa de planes' : 'Planes mensuales'}
+            {comingSoon ? 'Vista previa de planes' : 'Planes mensuales · BOX semanal'}
           </p>
           <h2 className="mt-2 text-3xl font-black tracking-[-0.02em] text-brand-ink md:text-4xl">
             Elegí cuánto querés mimarlo
           </h2>
           <p className="mt-3 text-sm leading-6 text-brand-ink/55">
-            Precio por mes y entrega coordinada.
+            Precio mensual y 1 BOX por semana (4 entregas al mes). Las cantidades de cada plan están
+            indicadas por semana.
           </p>
         </header>
+
+        {!comingSoon ? (
+          <div className="mt-6 flex flex-col gap-2 rounded-[1.6rem] bg-brand-orange p-5 text-white shadow-soft sm:p-6">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/80">
+              Cómo funciona tu suscripción mensual
+            </p>
+            <p className="text-lg font-black leading-tight text-white sm:text-xl">
+              Te llega 1 BOX por semana: 4 entregas al mes.
+            </p>
+            <p className="max-w-3xl text-xs leading-5 text-white/90 sm:text-sm">
+              El precio es mensual y las cantidades de cada plan son por semana. En el BOX a medida
+              vos elegís la frecuencia: todas las semanas o cada 1, 2, 4, 6 u 8 semanas.
+            </p>
+          </div>
+        ) : null}
 
         {comingSoon ? (
           <div className="mt-6 flex flex-col gap-4 rounded-[1.6rem] border border-brand-sun/60 bg-brand-sun/25 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -793,7 +829,7 @@ export default async function SubscriptionsPage() {
               {
                 step: '1',
                 title: 'Elegí tu plan',
-                text: 'Piedritas, combo con comida o BOX SEMANAL.',
+                text: 'Piedritas, combo con comida, BOX semanal o BOX a medida.',
                 tone: 'bg-brand-sun text-brand-ink',
                 icon: <BagIcon className="h-5 w-5" />,
               },
@@ -807,14 +843,14 @@ export default async function SubscriptionsPage() {
               {
                 step: '3',
                 title: 'Elegí cuándo',
-                text: 'Día, horario y dirección.',
+                text: 'Día, horario y dirección. En planes fijos, 1 BOX por semana; en el BOX a medida, la frecuencia que elijas.',
                 tone: 'bg-brand-lilac text-brand-purple',
                 icon: <TruckIcon className="h-5 w-5" />,
               },
               {
                 step: '4',
                 title: 'Recibí y relajate',
-                text: 'Pausá, salteá o cambiá cuando lo necesites.',
+                text: 'Pausá, salteá una entrega o cambiala cuando lo necesites.',
                 tone: 'bg-brand-rose text-brand-coral',
                 icon: <RefreshIcon className="h-5 w-5" />,
               },
@@ -852,16 +888,20 @@ export default async function SubscriptionsPage() {
             />
             <div className="relative">
               <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/80">
-                Entrega mensual
+                Entrega semanal
               </p>
               <h2 className="mt-2 max-w-lg text-2xl font-black leading-tight text-white md:text-3xl">
                 Vos elegís el día y nosotros nos encargamos del resto!
               </h2>
               <p className="mt-3 max-w-md text-sm leading-6 text-white/90">
-                Una entrega por mes.
+                Suscripción mensual: recibís 1 BOX por semana (4 entregas al mes). Si armás tu BOX a
+                medida, elegís la frecuencia: cada 1, 2, 4, 6 u 8 semanas.
               </p>
 
-              <div className="mt-6 grid grid-cols-2 gap-2">
+              <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.14em] text-white/80">
+                Días de entrega disponibles
+              </p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
                 {(settings.deliveryDays?.length
                   ? settings.deliveryDays
                   : ['Lunes', 'Viernes']
@@ -893,6 +933,13 @@ export default async function SubscriptionsPage() {
             <div className="mt-6 space-y-2.5">
               {[
                 {
+                  icon: <RefreshIcon className="h-4 w-4" />,
+                  label: 'Frecuencia',
+                  value:
+                    '1 BOX por semana (4 entregas al mes). En el BOX a medida, la frecuencia que elijas.',
+                  tone: 'bg-brand-sun text-brand-ink',
+                },
+                {
                   icon: <ClockIcon className="h-4 w-4" />,
                   label: 'Horarios',
                   value: joinList(settings.deliveryWindows, '10:00 a 19:00'),
@@ -907,7 +954,7 @@ export default async function SubscriptionsPage() {
                 {
                   icon: <TruckIcon className="h-4 w-4" />,
                   label: 'Envío',
-                  value: `Gratis desde $${formatNumber(freeShippingMin)} · Si no, $${formatNumber(shippingFee)} por zona`,
+                  value: `Gratis desde $${formatNumber(freeShippingMin)} por mes · Si no, $${formatNumber(shippingFee)} por zona`,
                   tone: 'bg-brand-rose text-brand-coral',
                 },
               ].map((row) => (
@@ -1007,13 +1054,13 @@ export default async function SubscriptionsPage() {
               <h2 className="mt-2 text-3xl font-black leading-tight text-white md:text-4xl">
                 {comingSoon
                   ? 'Muy pronto vas a poder sumarte.'
-                  : 'Que la próxima bolsa llegue sola'}
+                  : 'Que tu próximo BOX llegue solo'}
               </h2>
               <p className="mt-2 max-w-xl text-sm leading-6 text-white/90">
                 {comingSoon
                   ? settings.comingSoonText ||
                     'Dejanos tus datos y te avisamos cuando el club esté disponible.'
-                  : 'Escribinos, contanos qué come tu gato y armamos su plan juntos.'}
+                  : 'Escribinos, contanos qué come tu gato y armamos su BOX semanal juntos.'}
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">

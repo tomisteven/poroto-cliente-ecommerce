@@ -5,31 +5,31 @@ import { getStoreSubscriptions } from '@/lib/storefront';
 const COPY = {
   default: {
     title: 'Todo lo de tu gato, siempre a mano.',
-    text: 'Sumate al Club Poroto y recibí todos los meses lo que tu gato necesita, sin volver a pedirlo.',
+    text: 'Sumate al Club Poroto: con tu suscripción mensual recibís 1 BOX por semana (4 entregas al mes), sin volver a pedirlo.',
   },
   product: {
-    title: '¿Este producto lo usás todos los meses?',
-    text: 'Pasalo a suscripción y recibilo en tu puerta sin volver a pedirlo. Armá tu BOX SEMANAL y ahorrá {discount}% todos los meses.',
+    title: '¿Este producto lo usás todas las semanas?',
+    text: 'Pasalo a suscripción y recibilo en tu puerta cada semana. Armá tu BOX a medida con la frecuencia que elijas y ahorrá {discount}% en cada entrega.',
   },
   listing: {
     title: '¿Comprás siempre lo mismo?',
-    text: 'Con una suscripción mensual te lo llevamos a casa y aprovechás beneficios exclusivos.',
+    text: 'Con una suscripción mensual recibís tu BOX 1 vez por semana (4 entregas al mes). En el BOX a medida elegís la frecuencia: cada 1, 2, 4, 6 u 8 semanas.',
   },
   blog: {
     title: 'Que nunca le falte lo esencial',
-    text: 'Recibí su alimento y sus piedritas todos los meses. Cancela la suscripción cuando quieras sin costo adicional.',
+    text: 'Recibí su alimento y sus piedritas cada semana en tu BOX. El precio es mensual y podés cancelar cuando quieras sin costo adicional.',
   },
   article: {
-    title: '¿Sabías que podés recibirlo todos los meses?',
-    text: 'Armá tu BOX SEMANAL con los productos que ya usás y ahorrá {discount}% en cada entrega mensual.',
+    title: '¿Sabías que podés recibirlo todas las semanas?',
+    text: 'Armá tu BOX con los productos que ya usás y ahorrá {discount}% en cada entrega. Vos elegís la frecuencia: cada 1, 2, 4, 6 u 8 semanas.',
   },
   footer: {
     title: 'Sumate al Club Poroto',
-    text: 'Todo lo de tu gato en tu puerta, sin acordarte a último momento.',
+    text: 'Todo lo de tu gato en tu puerta, en un BOX semanal. Suscripción mensual con 4 entregas al mes o la frecuencia que elijas en el BOX a medida.',
   },
   cart: {
-    title: '¿Ya sabés que lo querés todos los meses?',
-    text: 'Convertilo en suscripción y ahorrá tiempo y plata en cada entrega.',
+    title: '¿Ya sabés que lo querés todas las semanas?',
+    text: 'Convertilo en suscripción y recibilo en tu BOX semanal (o en la frecuencia que elijas) con {discount}% OFF en el BOX a medida.',
   },
 };
 
@@ -129,7 +129,7 @@ export default async function SubscriptionPromo({
               </h3>
               <p className="mt-1 max-w-2xl text-sm leading-6 text-brand-ink/60">{text}</p>
               <p className="mt-2 text-[11px] font-bold text-brand-ink/55">
-                {discount}% OFF en tu BOX SEMANAL · Envío gratis desde $
+                1 BOX por semana · {discount}% OFF en el BOX a medida · Envío gratis desde $
                 {formatNumber(freeShippingMin)}
               </p>
             </div>
@@ -146,7 +146,7 @@ export default async function SubscriptionPromo({
               href="/suscripcion/personalizada"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-brand-ink/10 bg-white px-4 py-2.5 text-xs font-extrabold text-brand-ink transition hover:border-brand-purple hover:text-brand-purple"
             >
-              Armar mi BOX SEMANAL
+              Armar mi BOX a medida
             </Link>
           </div>
         </div>
@@ -178,13 +178,19 @@ export default async function SubscriptionPromo({
           <p className="mt-2 max-w-2xl text-sm leading-6 text-white/85 sm:text-base">{text}</p>
           <ul className="mt-4 flex flex-wrap gap-2 text-[11px] font-bold text-white">
             <li className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">
-              {discount}% OFF en tu BOX SEMANAL
+              Suscripción mensual: 1 BOX por semana
             </li>
             <li className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">
-              Envío gratis desde ${formatNumber(freeShippingMin)}
+              {discount}% OFF en el BOX a medida
             </li>
             <li className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">
-              {isFooter ? footerDeliveryLabel : `Entrega ${deliveryLabel}`}
+              Envío gratis desde ${formatNumber(freeShippingMin)} por mes
+            </li>
+            <li className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">
+              {isFooter ? footerDeliveryLabel : `Entrega semanal: ${deliveryLabel}`}
+            </li>
+            <li className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">
+              BOX a medida: frecuencia a elección
             </li>
             <li className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">
               Cancela la suscripción cuando quieras sin costo adicional
@@ -197,17 +203,18 @@ export default async function SubscriptionPromo({
             Elegí tu plan
           </p>
           <p className="mt-1 text-lg font-black leading-tight text-white">
-            Piedritas, combo con comida o tu BOX SEMANAL.
+            Piedritas, combo con comida o tu BOX a medida.
           </p>
           <p className="mt-2 text-xs leading-5 text-white/85">
-            Precio mensual y pausá o cancelá cuando quieras.
+            Precio mensual con 1 BOX por semana (4 entregas al mes). En el BOX a medida elegís la
+            frecuencia: cada 1, 2, 4, 6 u 8 semanas.
           </p>
           <div className="mt-4 flex flex-col gap-2">
             <PromoLink href="/suscripcion">
               {isFooter ? 'Ver planes' : 'Ver planes y precios'}
             </PromoLink>
             <PromoLink href="/suscripcion/personalizada" tone="secondary">
-              Armar mi BOX SEMANAL con {discount}% OFF
+              Armar mi BOX a medida con {discount}% OFF
             </PromoLink>
           </div>
         </div>
