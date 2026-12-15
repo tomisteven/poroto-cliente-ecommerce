@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { apiFetch } from '@/lib/api';
@@ -8,7 +9,7 @@ const WELCOME_MESSAGE = {
   id: 'welcome',
   role: 'assistant',
   content:
-    '¡Hola! Soy el asistente de Poroto Petshop. Te puedo ayudar a encontrar productos, resolver dudas sobre envíos, pagos, preguntas frecuentes o suscripciones. ¿Qué necesitás?',
+    '¡Hola! Soy Porotito, el asistente de Poroto Petshop. Te puedo ayudar a encontrar productos, resolver dudas sobre envíos, pagos, preguntas frecuentes o suscripciones. ¿Qué necesitás?',
 };
 
 const QUICK_PROMPTS = [
@@ -17,24 +18,6 @@ const QUICK_PROMPTS = [
   { label: 'Envíos', message: '¿Cómo funcionan los envíos?' },
   { label: 'Cómo comprar', message: '¿Cómo puedo hacer una compra?' },
 ];
-
-function ChatIcon({ className = 'h-5 w-5' }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M21 12a8.5 8.5 0 0 1-8.5 8.5 8.7 8.7 0 0 1-4-.9L3 21l1.3-5.1A8.5 8.5 0 1 1 21 12Z" />
-      <path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01" />
-    </svg>
-  );
-}
 
 function CloseIcon({ className = 'h-4 w-4' }) {
   return (
@@ -67,6 +50,28 @@ function SendIcon({ className = 'h-4 w-4' }) {
       <path d="M12 19V5" />
       <path d="m6 11 6-6 6 6" />
     </svg>
+  );
+}
+
+function PorotitoAvatar({ className = 'h-9 w-9', showStatus = true }) {
+  return (
+    <span className={`relative flex shrink-0 items-center justify-center ${className}`}>
+      <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-brand-ink/10">
+        <Image
+          src="/images/porotito.png"
+          alt=""
+          width={96}
+          height={96}
+          className="h-full w-full object-cover"
+        />
+      </span>
+      {showStatus ? (
+        <span
+          className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#28c76f]"
+          aria-hidden="true"
+        />
+      ) : null}
+    </span>
   );
 }
 
@@ -249,159 +254,168 @@ export default function StoreChatWidget({ whatsappUrl = null }) {
     sendMessage(input);
   };
 
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        aria-expanded={open}
-        aria-controls="store-chat-panel"
-        className="fixed bottom-4 left-3 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-brand-orange px-4 text-sm font-extrabold text-white shadow-lift transition duration-200 hover:-translate-y-0.5 hover:bg-brand-orange/90 sm:bottom-6 sm:left-6"
-      >
-        <ChatIcon className="h-5 w-5" />
-        <span>{open ? 'Cerrar' : 'Asistente'}</span>
-      </button>
-
-      {open ? (
-        <section
-          id="store-chat-panel"
-          role="dialog"
-          aria-label="Asistente de Poroto Petshop"
-          className="fixed bottom-20 left-3 right-3 z-50 flex h-[min(600px,calc(100dvh-6.5rem))] flex-col overflow-hidden rounded-[1.5rem] border border-brand-ink/10 bg-white shadow-2xl sm:bottom-24 sm:left-6 sm:right-auto sm:w-[390px]"
+  if (!open) {
+    return (
+      <div className="porotito-launcher fixed bottom-4 left-3 z-40 sm:bottom-6 sm:left-6">
+        <span
+          className="porotito-launcher-glow pointer-events-none absolute -inset-1.5 rounded-full bg-brand-orange/35 blur-md"
+          aria-hidden="true"
+        />
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="Abrir chat de Porotito"
+          aria-controls="store-chat-panel"
+          className="porotito-launcher-float group relative inline-flex h-14 items-center gap-2.5 rounded-full border-2 border-white/80 bg-brand-orange pl-1.5 pr-4 text-white shadow-lift transition-colors duration-200 hover:bg-brand-orange/95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50 focus-visible:ring-offset-2"
         >
-          <header className="flex items-center justify-between gap-3 border-b border-brand-ink/10 bg-brand-cream/70 px-4 py-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-orange text-white">
-                <ChatIcon className="h-4 w-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-black leading-tight text-brand-ink">
-                  Asistente Poroto
-                </p>
-                <p className="truncate text-[10px] font-semibold text-brand-ink/50">
-                  Productos, envíos y suscripciones
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Cerrar chat"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-brand-ink/55 transition hover:text-brand-ink"
-            >
-              <CloseIcon />
-            </button>
-          </header>
+          <PorotitoAvatar className="h-11 w-11" />
+          <span className="text-left leading-tight">
+            <span className="block text-sm font-black tracking-[-0.01em]">Porotito</span>
+            <span className="block text-[9px] font-extrabold uppercase tracking-[0.12em] text-white/85">
+              Asistente IA
+            </span>
+          </span>
+        </button>
+      </div>
+    );
+  }
 
-          <div
-            ref={listRef}
-            role="log"
-            aria-live="polite"
-            aria-label="Conversación con el asistente"
-            className="flex-1 space-y-3 overflow-y-auto bg-[#fffaf4] px-4 py-3"
-          >
-            {messages.map((message) => (
-              <div
-                key={message.id}
-                className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
-              >
-                <div
-                  className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-5 shadow-sm ${
-                    message.role === 'user'
-                      ? 'rounded-br-md bg-brand-ink text-white'
-                      : `rounded-bl-md border bg-white text-brand-ink ${
-                          message.isError ? 'border-brand-orange/35' : 'border-brand-ink/10'
-                        }`
-                  }`}
-                >
-                  {message.role === 'assistant' ? (
-                    <RichMessage content={message.content} onNavigate={() => setOpen(false)} />
-                  ) : (
-                    <p className="whitespace-pre-wrap break-words">{message.content}</p>
-                  )}
-                </div>
-              </div>
-            ))}
-
-            {messages.length === 1 && !loading ? (
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {QUICK_PROMPTS.map((prompt) => (
-                  <button
-                    key={prompt.label}
-                    type="button"
-                    onClick={() => sendMessage(prompt.message)}
-                    className="rounded-full border border-brand-orange/25 bg-white px-2.5 py-1.5 text-[11px] font-bold text-brand-ink/70 transition hover:border-brand-orange/60 hover:text-brand-orange"
-                  >
-                    {prompt.label}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-
-            {loading ? (
-              <div className="flex justify-start">
-                <div
-                  className="flex items-center gap-1 rounded-2xl rounded-bl-md border border-brand-ink/10 bg-white px-3.5 py-3 shadow-sm"
-                  aria-label="El asistente está escribiendo"
-                >
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-orange [animation-delay:-0.2s]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-orange [animation-delay:-0.1s]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-orange" />
-                </div>
-              </div>
-            ) : null}
+  return (
+    <section
+      id="store-chat-panel"
+      role="dialog"
+      aria-label="Chat de Porotito, asistente de Poroto Petshop"
+      className="fixed bottom-4 left-3 right-3 z-50 flex h-[min(600px,calc(100dvh-2rem))] flex-col overflow-hidden rounded-[1.5rem] border border-brand-ink/10 bg-white shadow-2xl sm:bottom-6 sm:left-6 sm:right-auto sm:w-[390px]"
+    >
+      <header className="flex items-center justify-between gap-3 border-b border-brand-ink/10 bg-brand-cream/70 px-4 py-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <PorotitoAvatar className="h-10 w-10" />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-black leading-tight text-brand-ink">Porotito</p>
+            <p className="truncate text-[10px] font-semibold text-brand-ink/50">
+              Asistente virtual de Poroto Petshop
+            </p>
           </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          aria-label="Cerrar chat de Porotito"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-brand-ink/55 transition hover:text-brand-ink"
+        >
+          <CloseIcon />
+        </button>
+      </header>
 
-          <form
-            onSubmit={handleSubmit}
-            className="border-t border-brand-ink/10 bg-white px-3 pb-2.5 pt-2.5"
-          >
-            <div className="flex items-end gap-2">
-              <textarea
-                ref={inputRef}
-                value={input}
-                onChange={(event) => {
-                  setInput(event.target.value);
-                  event.target.style.height = 'auto';
-                  event.target.style.height = `${Math.min(event.target.scrollHeight, 96)}px`;
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' && !event.shiftKey) {
-                    event.preventDefault();
-                    sendMessage(input);
-                  }
-                }}
-                rows={1}
-                maxLength={800}
-                placeholder="Escribí tu consulta..."
-                aria-label="Mensaje para el asistente"
-                className="max-h-24 min-h-[42px] flex-1 resize-none rounded-2xl border border-brand-ink/15 bg-brand-cream/35 px-3.5 py-2.5 text-sm leading-5 text-brand-ink outline-none placeholder:text-brand-ink/35 focus:border-brand-orange/60"
-              />
-              <button
-                type="submit"
-                disabled={loading || !input.trim()}
-                aria-label="Enviar mensaje"
-                className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-brand-orange text-white transition hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-40"
+      <div
+        ref={listRef}
+        role="log"
+        aria-live="polite"
+        aria-label="Conversación con Porotito"
+        className="flex-1 space-y-3 overflow-y-auto bg-[#fffaf4] px-4 py-3"
+      >
+        {messages.map((message) => {
+          const isUser = message.role === 'user';
+          return (
+            <div
+              key={message.id}
+              className={`flex items-end gap-2 ${isUser ? 'justify-end' : 'justify-start'}`}
+            >
+              {!isUser ? <PorotitoAvatar className="mb-0.5 h-7 w-7" showStatus={false} /> : null}
+              <div
+                className={`max-w-[84%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-5 shadow-sm ${
+                  isUser
+                    ? 'rounded-br-md bg-brand-ink text-white'
+                    : `rounded-bl-md border bg-white text-brand-ink ${
+                        message.isError ? 'border-brand-orange/35' : 'border-brand-ink/10'
+                      }`
+                }`}
               >
-                <SendIcon />
+                {isUser ? (
+                  <p className="whitespace-pre-wrap break-words">{message.content}</p>
+                ) : (
+                  <RichMessage content={message.content} onNavigate={() => setOpen(false)} />
+                )}
+              </div>
+            </div>
+          );
+        })}
+
+        {messages.length === 1 && !loading ? (
+          <div className="flex flex-wrap gap-1.5 pl-9">
+            {QUICK_PROMPTS.map((prompt) => (
+              <button
+                key={prompt.label}
+                type="button"
+                onClick={() => sendMessage(prompt.message)}
+                className="rounded-full border border-brand-orange/25 bg-white px-2.5 py-1.5 text-[11px] font-bold text-brand-ink/70 transition hover:border-brand-orange/60 hover:text-brand-orange"
+              >
+                {prompt.label}
               </button>
+            ))}
+          </div>
+        ) : null}
+
+        {loading ? (
+          <div className="flex items-end gap-2">
+            <PorotitoAvatar className="mb-0.5 h-7 w-7" showStatus={false} />
+            <div
+              className="flex items-center gap-1 rounded-2xl rounded-bl-md border border-brand-ink/10 bg-white px-3.5 py-3 shadow-sm"
+              aria-label="Porotito está escribiendo"
+            >
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-orange [animation-delay:-0.2s]" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-orange [animation-delay:-0.1s]" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-orange" />
             </div>
-            <div className="mt-2 flex items-center justify-between gap-2 text-[10px] leading-4 text-brand-ink/40">
-              <span>Respuestas con IA · pueden equivocarse</span>
-              {whatsappUrl ? (
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="shrink-0 font-extrabold text-brand-orange hover:underline"
-                >
-                  Escribinos por WhatsApp
-                </a>
-              ) : null}
-            </div>
-          </form>
-        </section>
-      ) : null}
-    </>
+          </div>
+        ) : null}
+      </div>
+
+      <form onSubmit={handleSubmit} className="border-t border-brand-ink/10 bg-white px-3 pb-2.5 pt-2.5">
+        <div className="flex items-end gap-2">
+          <textarea
+            ref={inputRef}
+            value={input}
+            onChange={(event) => {
+              setInput(event.target.value);
+              event.target.style.height = 'auto';
+              event.target.style.height = `${Math.min(event.target.scrollHeight, 96)}px`;
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage(input);
+              }
+            }}
+            rows={1}
+            maxLength={800}
+            placeholder="Escribile a Porotito..."
+            aria-label="Mensaje para Porotito"
+            className="max-h-24 min-h-[42px] flex-1 resize-none rounded-2xl border border-brand-ink/15 bg-brand-cream/35 px-3.5 py-2.5 text-sm leading-5 text-brand-ink outline-none placeholder:text-brand-ink/35 focus:border-brand-orange/60"
+          />
+          <button
+            type="submit"
+            disabled={loading || !input.trim()}
+            aria-label="Enviar mensaje a Porotito"
+            className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-brand-orange text-white transition hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <SendIcon />
+          </button>
+        </div>
+        <div className="mt-2 flex items-center justify-between gap-2 text-[10px] leading-4 text-brand-ink/40">
+          <span>Porotito usa IA · puede equivocarse</span>
+          {whatsappUrl ? (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 font-extrabold text-brand-orange hover:underline"
+            >
+              Escribinos por WhatsApp
+            </a>
+          ) : null}
+        </div>
+      </form>
+    </section>
   );
 }

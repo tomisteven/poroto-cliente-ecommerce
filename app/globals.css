@@ -148,6 +148,44 @@ body {
   animation-play-state: paused;
 }
 
+@keyframes porotito-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(-1deg);
+  }
+}
+
+@keyframes porotito-glow {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.12;
+  }
+}
+
+.porotito-launcher-float {
+  animation: porotito-float 3.1s ease-in-out infinite;
+  will-change: transform;
+}
+
+.porotito-launcher:hover .porotito-launcher-float,
+.porotito-launcher:focus-visible .porotito-launcher-float,
+.porotito-launcher:active .porotito-launcher-float {
+  animation-play-state: paused;
+}
+
+.porotito-launcher-glow {
+  animation: porotito-glow 2.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -159,7 +197,9 @@ body {
   }
 
   .brands-marquee-track,
-  .marquee-track {
+  .marquee-track,
+  .porotito-launcher-float,
+  .porotito-launcher-glow {
     animation: none !important;
     transform: none !important;
   }
