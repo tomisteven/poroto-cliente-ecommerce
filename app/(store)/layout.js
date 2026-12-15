@@ -1,6 +1,7 @@
 import FloatingSocial from '@/components/layout/floating-social';
 import SiteFooter from '@/components/layout/site-footer';
 import SiteHeader from '@/components/layout/site-header';
+import StoreChatWidget from '@/components/store/store-chat-widget';
 import { getPublicSettings } from '@/lib/settings';
 
 function whatsappLink(whatsapp) {
@@ -50,6 +51,8 @@ export default async function StoreLayout({ children }) {
     );
   }
 
+  const whatsappUrl = whatsappLink(site?.whatsapp);
+
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
@@ -59,9 +62,10 @@ export default async function StoreLayout({ children }) {
       <SiteFooter />
       <FloatingSocial
         instagramUrl={site?.business?.socials?.instagram}
-        whatsappUrl={whatsappLink(site?.whatsapp)}
+        whatsappUrl={whatsappUrl}
         tiktokUrl={site?.business?.socials?.tiktok}
       />
+      <StoreChatWidget whatsappUrl={whatsappUrl} />
     </div>
   );
 }
