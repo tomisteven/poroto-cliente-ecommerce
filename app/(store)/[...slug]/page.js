@@ -6,7 +6,14 @@ import ProductGrid from '@/components/store/product-grid';
 import Pagination from '@/components/store/pagination';
 import SubscriptionPromo from '@/components/store/subscription-promo';
 import { getStoreBrands, getStoreCategories, getStoreCategory, getStorePage, getStoreProducts } from '@/lib/storefront';
-import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import {
+  buildBreadcrumbJsonLd,
+  buildCollectionPageJsonLd,
+  buildMetadata,
+  buildWebPageJsonLd,
+  plainText,
+  uniqueKeywords,
+} from '@/lib/seo';
 
 function flattenCategories(categories, depth = 0) {
   return categories.flatMap((category) => [
@@ -15,30 +22,66 @@ function flattenCategories(categories, depth = 0) {
   ]);
 }
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params, searchParams }) {
   const { slug } = await params;
+  const queryParams = (await searchParams) || {};
   const path = slug.join('/');
+  const hasFilters = Object.values(queryParams).some(
+    (value) => value !== undefined && value !== null && value !== ''
+  );
   const category = await getStoreCategory(path);
   if (category?.category) {
     const seo = category.category.seo || {};
-    return {
-      title: seo.metaTitle || category.category.name,
-      description: seo.metaDescription || category.category.description,
-      alternates: seo.canonical ? { canonical: seo.canonical } : undefined,
-      robots: seo.noindex ? { index: false, follow: false } : undefined,
-    };
+    const categoryName = category.category.name;
+    const description =
+      seo.metaDescription ||
+      category.category.description ||
+      plainText(category.category.seoText, 160) ||
+      `Comprá ${categoryName} para tu mascota en Poroto Petshop, petshop en Caballito, CABA. Envíos a domicilio y retiro en el local.`;
+    return buildMetadata({
+      title: seo.metaTitle || `${categoryName} en Caballito`,
+      description,
+      path: seo.canonical || `/${path}`,
+      keywords: uniqueKeywords(
+        categoryName,
+        `${categoryName} en Caballito`,
+        `${categoryName} para mascotas`,
+        'petshop en Caballito',
+        'tienda de mascotas CABA',
+        'envío a domicilio CABA',
+        'Poroto Petshop'
+      ),
+      images: category.category.image?.url ? [category.category.image] : [],
+      robots:
+        seo.noindex || category.category.productCount === 0
+          ? { index: false, follow: false }
+          : hasFilters
+            ? { index: false, follow: true }
+            : undefined,
+    });
   }
   const page = await getStorePage(path);
   if (page?.title) {
     const seo = page.seo || {};
-    return {
+    return buildMetadata({
       title: seo.metaTitle || page.title,
-      description: seo.metaDescription || page.excerpt,
-      alternates: seo.canonical ? { canonical: seo.canonical } : undefined,
+      description:
+        seo.metaDescription ||
+        page.excerpt ||
+        plainText(page.content, 160) ||
+        `${page.title} de Poroto Petshop, petshop en Caballito, CABA.`,
+      path: seo.canonical || `/${page.slug || path}`,
+      keywords: uniqueKeywords(
+        page.title,
+        'Poroto Petshop',
+        'petshop en Caballito',
+        'tienda de mascotas CABA'
+      ),
+      images: page.coverImage?.url ? [page.coverImage] : [],
       robots: seo.noindex ? { index: false, follow: false } : undefined,
-    };
+    });
   }
-  return { title: 'Página no encontrada' };
+  return { title: 'Página no encontrada', robots: { index: false, follow: false } };
 }
 
 export default async function CatchAllPage({ params, searchParams }) {
@@ -64,10 +107,20 @@ export default async function CatchAllPage({ params, searchParams }) {
       { name: 'Inicio', url: '/' },
       ...breadcrumbs.map((crumb) => ({ name: crumb.name, url: `/${crumb.slug}` })),
     ]);
+    const collectionJsonLd = buildCollectionPageJsonLd({
+      name: category.name,
+      description: category.description || plainText(category.seoText, 160),
+      url: `/${path}`,
+      items: (products?.items || []).map((product) => ({
+        name: product.name,
+        url: `/producto/${product.slug}`,
+      })),
+    });
 
     return (
       <div className="container-page py-8">
         <JsonLd data={breadcrumbJsonLd} />
+        <JsonLd data={collectionJsonLd} />
         <nav className="flex flex-wrap items-center gap-2 text-xs text-muted" aria-label="Miga de pan">
           <Link href="/" className="hover:text-primary">Inicio</Link>
           {breadcrumbs.map((crumb) => (
@@ -115,7 +168,18 @@ export default async function CatchAllPage({ params, searchParams }) {
 
         {category.seoText ? (
           <div className="prose prose-sm mt-10 max-w-none text-sm leading-7 text-muted" dangerouslySetInnerHTML={{ __html: category.seoText }} />
-        ) : null}
+        ) : (
+          <div className="mt-10 max-w-3xl rounded-[1.4rem] border border-brand-ink/5 bg-white p-6 shadow-soft">
+            <h2 className="text-xl font-black text-brand-ink">
+              Comprá {category.name.toLowerCase()} en Caballito
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-muted">
+              En Poroto Petshop encontrás {category.name.toLowerCase()} para tu mascota. Hacé tu pedido
+              online y coordinamos envío a domicilio en CABA y GBA o retiro sin costo en nuestro local
+              de Caballito.
+            </p>
+          </div>
+        )}
       </div>
     );
   }
@@ -127,10 +191,17 @@ export default async function CatchAllPage({ params, searchParams }) {
     { name: 'Inicio', url: '/' },
     { name: page.title, url: `/${page.slug}` },
   ]);
+  const webPageJsonLd = buildWebPageJsonLd({
+    name: page.title,
+    description: page.excerpt || plainText(page.content, 160),
+    url: `/${page.slug}`,
+    image: page.coverImage?.url || null,
+  });
 
   return (
     <article className="container-page py-10">
       <JsonLd data={breadcrumbJsonLd} />
+      <JsonLd data={webPageJsonLd} />
       <nav className="flex items-center gap-2 text-xs text-muted" aria-label="Miga de pan">
         <Link href="/" className="hover:text-primary">Inicio</Link>
         <span>/</span>

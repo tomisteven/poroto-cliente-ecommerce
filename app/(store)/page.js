@@ -2,6 +2,23 @@ import Link from 'next/link';
 import HomeSections from '@/components/store/home-sections';
 import { getPublicSettings } from '@/lib/settings';
 import { getStoreHome } from '@/lib/storefront';
+import { SITE_KEYWORDS, buildMetadata } from '@/lib/seo';
+
+export async function generateMetadata() {
+  const settings = await getPublicSettings();
+  const seo = settings?.site?.seo || {};
+  return buildMetadata({
+    title:
+      seo.defaultTitle ||
+      'Poroto Petshop | Petshop en Caballito, alimento y accesorios',
+    description:
+      seo.defaultDescription ||
+      'Petshop en Caballito, CABA. Alimento para perros y gatos por kilo o en bolsa cerrada, piedras sanitarias, accesorios y suscripciones con envío a domicilio.',
+    path: '/',
+    keywords: SITE_KEYWORDS,
+    absoluteTitle: true,
+  });
+}
 
 function whatsappLink(whatsapp) {
   if (!whatsapp?.enabled || !whatsapp?.number) return null;

@@ -5,11 +5,13 @@ export const revalidate = 300;
 
 const DEFAULT_DISALLOW = [
   '/admin',
+  '/api',
   '/carrito',
   '/checkout',
   '/cuenta',
   '/pedido',
   '/buscar',
+  '/*?*',
 ];
 
 function normalizePath(path) {
@@ -31,13 +33,13 @@ export async function GET() {
     'User-agent: *',
     'Allow: /',
     ...disallow.map((path) => `Disallow: ${path}`),
+    '',
+    `Sitemap: ${SITE_URL}/sitemap.xml`,
   ];
 
   if (extra) {
     lines.push('', extra);
   }
-
-  lines.push('', `Sitemap: ${SITE_URL}/sitemap.xml`);
 
   return new Response(`${lines.join('\n')}\n`, {
     headers: {

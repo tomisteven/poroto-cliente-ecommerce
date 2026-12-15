@@ -2,12 +2,37 @@ import ProductFilters from '@/components/store/product-filters';
 import ProductGrid from '@/components/store/product-grid';
 import Pagination from '@/components/store/pagination';
 import SubscriptionPromo from '@/components/store/subscription-promo';
+import JsonLd from '@/components/seo/json-ld';
 import { getStoreBrands, getStoreCategories, getStoreProducts } from '@/lib/storefront';
+import {
+  SITE_KEYWORDS,
+  buildBreadcrumbJsonLd,
+  buildCollectionPageJsonLd,
+  buildMetadata,
+  uniqueKeywords,
+} from '@/lib/seo';
 
-export const metadata = {
-  title: 'Productos',
-  description: 'Alimento balanceado, accesorios y más para perros y gatos.',
-};
+export async function generateMetadata({ searchParams }) {
+  const params = (await searchParams) || {};
+  const hasFilters = Object.values(params).some(
+    (value) => value !== undefined && value !== null && value !== ''
+  );
+  return buildMetadata({
+    title: 'Productos para perros y gatos',
+    description:
+      'Comprá alimento por kilo o en bolsa, piedras sanitarias, snacks, juguetes y accesorios para perros y gatos en Poroto Petshop, Caballito, CABA. Envíos a domicilio.',
+    path: '/productos',
+    keywords: uniqueKeywords(
+      SITE_KEYWORDS,
+      'productos para mascotas',
+      'tienda de mascotas Caballito',
+      'comprar alimento para perros',
+      'comprar alimento para gatos',
+      'accesorios para perros y gatos'
+    ),
+    robots: hasFilters ? { index: false, follow: true } : undefined,
+  });
+}
 
 function flattenCategories(categories, depth = 0) {
   return categories.flatMap((category) => [
@@ -29,14 +54,32 @@ export default async function ProductsPage({ searchParams }) {
   ]);
 
   const flatCategories = flattenCategories(categories?.items || []);
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: 'Inicio', url: '/' },
+    { name: 'Productos', url: '/productos' },
+  ]);
+  const collectionJsonLd = buildCollectionPageJsonLd({
+    name: 'Productos para perros y gatos',
+    description:
+      'Catálogo de alimento, piedras sanitarias, accesorios y juguetes para perros y gatos en Poroto Petshop.',
+    url: '/productos',
+    items: (products?.items || []).map((product) => ({
+      name: product.name,
+      url: `/producto/${product.slug}`,
+    })),
+  });
 
   return (
     <div className="container-page py-10">
+      <JsonLd data={breadcrumbJsonLd} />
+      <JsonLd data={collectionJsonLd} />
       <header className="mb-6">
         <p className="text-xs font-bold uppercase tracking-wide text-primary">Catálogo</p>
-        <h1 className="mt-1 text-3xl font-extrabold">Todos los productos</h1>
+        <h1 className="mt-1 text-3xl font-extrabold">Productos para perros y gatos</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-          Filtrá por especie, edad, marca o formato. También podés comprar alimento fraccionado por kilo.
+          Filtrá por especie, edad, marca o formato. Comprá alimento balanceado por kilo o en bolsa
+          cerrada, piedras sanitarias, snacks, juguetes y accesorios en nuestro petshop de
+          Caballito, con envíos a domicilio.
         </p>
       </header>
 

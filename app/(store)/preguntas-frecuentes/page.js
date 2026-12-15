@@ -1,20 +1,49 @@
 import JsonLd from '@/components/seo/json-ld';
 import { getStoreFaqs } from '@/lib/storefront';
-import { buildFaqJsonLd } from '@/lib/seo';
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildMetadata,
+  buildWebPageJsonLd,
+  uniqueKeywords,
+} from '@/lib/seo';
 
-export const metadata = {
-  title: 'Preguntas frecuentes',
-  description: 'Respuestas sobre envíos, pagos, retiro y productos.',
-};
+export const metadata = buildMetadata({
+  title: 'Preguntas frecuentes: compras, envíos y mascotas',
+  description:
+    'Respuestas frecuentes sobre compras, envíos, pagos, retiro en local y productos para perros y gatos en Poroto Petshop, petshop en Caballito, CABA.',
+  path: '/preguntas-frecuentes',
+  keywords: uniqueKeywords(
+    'preguntas frecuentes petshop',
+    'cómo comprar alimento para mascotas',
+    'envíos de productos para mascotas',
+    'medios de pago petshop',
+    'comprar alimento por kilo',
+    'petshop en Caballito',
+    'Poroto Petshop'
+  ),
+});
 
 export default async function FaqsPage() {
   const data = await getStoreFaqs();
   const groups = data?.groups || [];
   const faqJsonLd = buildFaqJsonLd(groups);
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: 'Inicio', url: '/' },
+    { name: 'Preguntas frecuentes', url: '/preguntas-frecuentes' },
+  ]);
+  const pageJsonLd = buildWebPageJsonLd({
+    name: 'Preguntas frecuentes',
+    description:
+      'Respuestas sobre compras, envíos, pagos y productos para perros y gatos en Poroto Petshop.',
+    url: '/preguntas-frecuentes',
+  });
 
   return (
     <div className="container-page py-10">
       <JsonLd data={faqJsonLd} />
+      <JsonLd data={breadcrumbJsonLd} />
+      <JsonLd data={pageJsonLd} />
       <header className="mx-auto max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-wide text-primary">Ayuda</p>
         <h1 className="mt-1 text-3xl font-extrabold">Preguntas frecuentes</h1>

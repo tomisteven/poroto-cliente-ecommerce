@@ -5,24 +5,43 @@ import SubscriptionPromo from '@/components/store/subscription-promo';
 import { formatDate } from '@/lib/format';
 import { getPublicSettings } from '@/lib/settings';
 import { getStorePost } from '@/lib/storefront';
-import { buildArticleJsonLd, buildBreadcrumbJsonLd } from '@/lib/seo';
+import {
+  buildArticleJsonLd,
+  buildBreadcrumbJsonLd,
+  buildMetadata,
+  plainText,
+  uniqueKeywords,
+} from '@/lib/seo';
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const data = await getStorePost(slug);
-  if (!data?.post) return { title: 'Artículo no encontrado' };
-  const seo = data.post.seo || {};
-  return {
-    title: seo.metaTitle || data.post.title,
-    description: seo.metaDescription || data.post.excerpt,
-    alternates: seo.canonical ? { canonical: seo.canonical } : undefined,
+  if (!data?.post) return { title: 'Artículo no encontrado', robots: { index: false, follow: false } };
+  const post = data.post;
+  const seo = post.seo || {};
+  return buildMetadata({
+    title: seo.metaTitle || post.title,
+    description:
+      seo.metaDescription ||
+      post.excerpt ||
+      plainText(post.content, 160) ||
+      `${post.title}: consejos para el cuidado de tu mascota en Poroto Petshop.`,
+    path: seo.canonical || `/blog/${post.slug}`,
+    keywords: uniqueKeywords(
+      post.title,
+      'blog de mascotas',
+      'consejos para perros y gatos',
+      'cuidado de mascotas',
+      'Poroto Petshop',
+      'petshop en Caballito'
+    ),
+    images: post.coverImage?.url ? [post.coverImage] : [],
+    type: 'article',
+    publishedTime: post.publishedAt || undefined,
+    modifiedTime: post.updatedAt || post.publishedAt || undefined,
+    authors: [post.author || 'Poroto Petshop'],
     robots: seo.noindex ? { index: false, follow: false } : undefined,
-    openGraph: {
-      title: data.post.title,
-      description: data.post.excerpt,
-      images: data.post.coverImage?.url ? [{ url: data.post.coverImage.url }] : undefined,
-    },
-  };
+  });
 }
 
 export default async function BlogPostPage({ params }) {

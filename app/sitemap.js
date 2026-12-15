@@ -1,12 +1,41 @@
+import { SITE_URL, absoluteUrl } from '@/lib/seo';
 import { getPublicSettings } from '@/lib/settings';
 import { getStoreSitemap } from '@/lib/storefront';
 
-const BASE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+const STATIC_PAGES = [
+  { path: '/', changeFrequency: 'daily', priority: 1 },
+  { path: '/productos', changeFrequency: 'daily', priority: 0.9 },
+  { path: '/suscripcion', changeFrequency: 'weekly', priority: 0.9 },
+  { path: '/suscripcion/personalizada', changeFrequency: 'weekly', priority: 0.7 },
+  { path: '/blog', changeFrequency: 'weekly', priority: 0.7 },
+  { path: '/contacto', changeFrequency: 'monthly', priority: 0.6 },
+  { path: '/envios', changeFrequency: 'monthly', priority: 0.6 },
+  { path: '/preguntas-frecuentes', changeFrequency: 'monthly', priority: 0.6 },
+];
 
 function normalizePath(path) {
   const value = String(path || '').trim();
   if (!value || value === '/') return '/';
   return (value.startsWith('/') ? value : `/${value}`).replace(/\/$/, '');
+}
+
+function validDate(value, fallback) {
+  if (!value) return fallback;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? fallback : date;
+}
+
+function absoluteImages(images = []) {
+  return [
+    ...new Set(
+      (Array.isArray(images) ? images : [images])
+        .map((image) => {
+          const value = typeof image === 'string' ? image : image?.url;
+          return value ? absoluteUrl(value) : '';
+        })
+        .filter(Boolean)
+    ),
+  ];
 }
 
 export default async function sitemap() {
@@ -15,61 +44,99 @@ export default async function sitemap() {
   const excluded = new Set(
     (settings?.site?.seo?.sitemapExcludedPaths || []).map(normalizePath)
   );
-  const isExcluded = (path) => excluded.has(normalizePath(path));
+  const entries = new Map();
 
-  const staticPages = [
-    '',
-    '/productos',
-    '/suscripcion',
-    '/suscripcion/personalizada',
-    '/blog',
-    '/contacto',
-    '/envios',
-    '/preguntas-frecuentes',
-  ]
-    .filter((path) => !isExcluded(path))
-    .map((path) => ({
-      url: `${BASE_URL}${path}`,
-      lastModified: now,
-      changeFrequency: path === '' ? 'daily' : 'weekly',
-      priority: path === '' ? 1 : 0.7,
-    }));
+  const add = (
+    path,
+    {
+      lastModified,
+      changeFrequency = 'weekly',
+      priority = 0.5,
+      images = [],
+    } = {}
+  ) => {
+    const normalized = normalizePath(path);
+    if (excluded.has(normalized)) return;
+    const url = normalized === '/' ? SITE_URL : `${SITE_URL}${normalized}`;
+    const date = validDate(lastModified, now);
+    const imageUrls = absoluteImages(images);
+    const existing = entries.get(url);
+    if (existing) {
+      if (imageUrls.length) {
+        existing.images = [...new Set([...(existing.images || []), ...imageUrls])];
+      }
+      if (date > existing.lastModified) existing.lastModified = date;
+      if (priority > existing.priority) {
+        existing.priority = priority;
+        existing.changeFrequency = changeFrequency;
+      }
+      return;
+    }
+    entries.set(url, {
+      url,
+      lastModified: date,
+      changeFrequency,
+      priority,
+      ...(imageUrls.length ? { images: imageUrls } : {}),
+    });
+  };
 
-  const products = (data?.products || [])
-    .filter((item) => !isExcluded(`/producto/${item.slug}`))
-    .map((item) => ({
-      url: `${BASE_URL}/producto/${item.slug}`,
-      lastModified: item.updatedAt ? new Date(item.updatedAt) : now,
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    }));
+  for (const page of STATIC_PAGES) {
+    add(page.path, page);
+  }
 
-  const categories = (data?.categories || [])
-    .filter((item) => !isExcluded(`/${item.slug}`))
-    .map((item) => ({
-      url: `${BASE_URL}/${item.slug}`,
-      lastModified: item.updatedAt ? new Date(item.updatedAt) : now,
+  for (const item of data?.categories || []) {
+    add(`/${item.slug}`, {
+      lastModified: item.updatedAt,
       changeFrequency: 'weekly',
       priority: 0.7,
-    }));
+      images: item.images || [],
+    });
+  }
 
-  const pages = (data?.pages || [])
-    .filter((item) => !isExcluded(`/${item.slug}`))
-    .map((item) => ({
-      url: `${BASE_URL}/${item.slug}`,
-      lastModified: item.updatedAt ? new Date(item.updatedAt) : now,
-      changeFrequency: 'monthly',
-      priority: 0.5,
-    }));
+  for (const item of data?.products || []) {
+    add(`/producto/${item.slug}`, {
+      lastModified: item.updatedAt,
+      changeFrequency: 'weekly',
+      priority: 0.8,
+      images: item.images || [],
+    });
+  }
 
-  const posts = (data?.posts || [])
-    .filter((item) => !isExcluded(`/blog/${item.slug}`))
-    .map((item) => ({
-      url: `${BASE_URL}/blog/${item.slug}`,
-      lastModified: item.updatedAt ? new Date(item.updatedAt) : now,
+  for (const item of data?.brands || []) {
+    add(`/marca/${item.slug}`, {
+      lastModified: item.updatedAt,
+      changeFrequency: 'weekly',
+      priority: 0.6,
+      images: item.images || [],
+    });
+  }
+
+  for (const item of data?.plans || []) {
+    add(`/suscripcion/plan/${item.slug}`, {
+      lastModified: item.updatedAt,
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    });
+  }
+
+  for (const item of data?.posts || []) {
+    add(`/blog/${item.slug}`, {
+      lastModified: item.updatedAt,
       changeFrequency: 'monthly',
       priority: 0.6,
-    }));
+      images: item.images || [],
+    });
+  }
 
-  return [...staticPages, ...products, ...categories, ...pages, ...posts];
+  for (const item of data?.pages || []) {
+    add(`/${item.slug}`, {
+      lastModified: item.updatedAt,
+      changeFrequency: 'monthly',
+      priority: 0.5,
+      images: item.images || [],
+    });
+  }
+
+  return [...entries.values()];
 }

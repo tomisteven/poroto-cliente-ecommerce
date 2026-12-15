@@ -9,24 +9,53 @@ import SubscriptionPromo from '@/components/store/subscription-promo';
 import { getPublicSettings } from '@/lib/settings';
 import { getStoreProduct } from '@/lib/storefront';
 import { formatCurrency } from '@/lib/format';
-import { buildBreadcrumbJsonLd, buildProductJsonLd } from '@/lib/seo';
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildMetadata,
+  buildProductJsonLd,
+  plainText,
+  uniqueKeywords,
+} from '@/lib/seo';
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const data = await getStoreProduct(slug);
-  if (!data) return { title: 'Producto no encontrado' };
+  if (!data) return { title: 'Producto no encontrado', robots: { index: false, follow: false } };
   const product = data.product;
-  return {
-    title: product.seo?.metaTitle || product.name,
-    description: product.seo?.metaDescription || product.shortDescription,
-    alternates: product.seo?.canonical ? { canonical: product.seo.canonical } : undefined,
-    robots: product.seo?.noindex ? { index: false, follow: false } : undefined,
-    openGraph: {
-      title: product.seo?.metaTitle || product.name,
-      description: product.seo?.metaDescription || product.shortDescription,
-      images: product.image?.url ? [{ url: product.image.url, alt: product.image.alt }] : undefined,
-    },
-  };
+  const seo = product.seo || {};
+  const speciesKeyword =
+    product.species === 'gato'
+      ? 'gatos'
+      : product.species === 'perro'
+        ? 'perros'
+        : 'mascotas';
+  const description =
+    seo.metaDescription ||
+    product.shortDescription ||
+    plainText(product.description, 160) ||
+    `Comprá ${product.name} en Poroto Petshop, petshop en Caballito, CABA. Envíos a domicilio y retiro en el local.`;
+  const images = (product.images || [])
+    .map((image) => ({ url: image.url, alt: image.alt || product.name }))
+    .slice(0, 4);
+  return buildMetadata({
+    title: seo.metaTitle || product.name,
+    description,
+    path: seo.canonical || `/producto/${product.slug}`,
+    keywords: uniqueKeywords(
+      product.name,
+      product.brand?.name,
+      product.category?.name,
+      `${product.name} precio`,
+      `comprar ${product.name.toLowerCase()}`,
+      `alimento o producto para ${speciesKeyword}`,
+      'petshop en Caballito',
+      'tienda de mascotas CABA',
+      'envío a domicilio CABA'
+    ),
+    images: images.length ? images : product.image?.url ? [product.image] : [],
+    robots: seo.noindex ? { index: false, follow: false } : undefined,
+  });
 }
 
 const SPECIES_LABELS = { perro: 'Perro', gato: 'Gato' };
@@ -78,6 +107,9 @@ export default async function ProductPage({ params }) {
     })),
     { name: product.name, url: `/producto/${product.slug}` },
   ]);
+  const productFaqJsonLd = product.faqs?.length
+    ? buildFaqJsonLd([{ items: product.faqs }])
+    : null;
 
   const attributes = [];
   if (product.species && product.species !== 'otros') {
@@ -101,6 +133,7 @@ export default async function ProductPage({ params }) {
       <div className="container-page py-5 md:py-8">
         <JsonLd data={productJsonLd} />
         <JsonLd data={breadcrumbJsonLd} />
+        {productFaqJsonLd ? <JsonLd data={productFaqJsonLd} /> : null}
 
         <nav
           className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-brand-ink/5 bg-white/75 px-4 py-2 text-[11px] font-semibold text-muted shadow-sm backdrop-blur"

@@ -1,23 +1,62 @@
 import Link from 'next/link';
+import JsonLd from '@/components/seo/json-ld';
 import Pagination from '@/components/store/pagination';
 import SubscriptionPromo from '@/components/store/subscription-promo';
 import { formatDate } from '@/lib/format';
+import {
+  SITE_KEYWORDS,
+  buildBreadcrumbJsonLd,
+  buildCollectionPageJsonLd,
+  buildMetadata,
+  uniqueKeywords,
+} from '@/lib/seo';
 import { getStorePosts } from '@/lib/storefront';
 
-export const metadata = {
-  title: 'Blog',
-  description: 'Consejos, novedades y cuidados para perros y gatos.',
-};
+export async function generateMetadata({ searchParams }) {
+  const params = (await searchParams) || {};
+  const hasFilters = Object.values(params).some(
+    (value) => value !== undefined && value !== null && value !== ''
+  );
+  return buildMetadata({
+    title: 'Blog de mascotas: consejos para perros y gatos',
+    description:
+      'Consejos de alimentación, cuidado y bienestar para perros y gatos. Guías prácticas de Poroto Petshop, tu petshop en Caballito, CABA.',
+    path: '/blog',
+    keywords: uniqueKeywords(
+      SITE_KEYWORDS,
+      'blog de mascotas',
+      'consejos para perros y gatos',
+      'cuidado de mascotas',
+      'alimentación para mascotas'
+    ),
+    robots: hasFilters ? { index: false, follow: true } : undefined,
+  });
+}
 
 export default async function BlogPage({ searchParams }) {
   const params = await searchParams;
   const posts = await getStorePosts(params || {});
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: 'Inicio', url: '/' },
+    { name: 'Blog', url: '/blog' },
+  ]);
+  const collectionJsonLd = buildCollectionPageJsonLd({
+    name: 'Blog de Poroto Petshop',
+    description: 'Consejos y guías para el cuidado de perros y gatos.',
+    url: '/blog',
+    items: (posts?.items || []).map((post) => ({
+      name: post.title,
+      url: `/blog/${post.slug}`,
+    })),
+  });
 
   return (
     <div className="container-page py-10">
+      <JsonLd data={breadcrumbJsonLd} />
+      <JsonLd data={collectionJsonLd} />
       <header className="max-w-2xl">
         <p className="text-xs font-bold uppercase tracking-wide text-primary">Blog</p>
-        <h1 className="mt-1 text-3xl font-extrabold">Consejos y novedades</h1>
+        <h1 className="mt-1 text-3xl font-extrabold">Consejos para perros y gatos</h1>
         <p className="mt-2 text-sm leading-6 text-muted">
           Información útil para el cuidado y la alimentación de tus mascotas.
         </p>

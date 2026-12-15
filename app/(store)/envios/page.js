@@ -1,25 +1,61 @@
 import Link from 'next/link';
+import JsonLd from '@/components/seo/json-ld';
 import { getPublicSettings } from '@/lib/settings';
 import { formatCurrency } from '@/lib/format';
+import {
+  buildBreadcrumbJsonLd,
+  buildMetadata,
+  buildWebPageJsonLd,
+  uniqueKeywords,
+} from '@/lib/seo';
 
-export const metadata = {
-  title: 'Envíos y retiro',
-  description: 'Información sobre envíos a domicilio y retiro en el local.',
-};
+export async function generateMetadata() {
+  const settings = await getPublicSettings();
+  const business = settings?.site?.business || {};
+  return buildMetadata({
+    title: 'Envíos a domicilio en CABA y GBA y retiro en Caballito',
+    description:
+      business.shipping?.estimatedDeliveryText ||
+      'Envíos a domicilio en Caballito, CABA y GBA. Retiro sin costo en el local. Conocé zonas, costos y tiempos de entrega de Poroto Petshop.',
+    path: '/envios',
+    keywords: uniqueKeywords(
+      'envíos a domicilio CABA',
+      'envío de alimento para mascotas CABA',
+      'petshop con envío a domicilio',
+      'retiro en local Caballito',
+      'petshop en Caballito',
+      'tienda de mascotas CABA',
+      'Poroto Petshop'
+    ),
+  });
+}
 
 export default async function ShippingPage() {
   const settings = await getPublicSettings();
   const site = settings?.site;
   const shipping = site?.shipping || {};
   const business = site?.business || {};
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: 'Inicio', url: '/' },
+    { name: 'Envíos y retiro', url: '/envios' },
+  ]);
+  const pageJsonLd = buildWebPageJsonLd({
+    name: 'Envíos a domicilio y retiro en Caballito',
+    description:
+      'Información sobre envíos a domicilio en CABA y GBA y retiro sin costo en el local de Poroto Petshop.',
+    url: '/envios',
+  });
 
   return (
     <div className="container-page py-10">
+      <JsonLd data={breadcrumbJsonLd} />
+      <JsonLd data={pageJsonLd} />
       <header className="max-w-2xl">
         <p className="text-xs font-bold uppercase tracking-wide text-primary">Envíos</p>
-        <h1 className="mt-1 text-3xl font-extrabold">Envíos y retiro</h1>
+        <h1 className="mt-1 text-3xl font-extrabold">Envíos a domicilio y retiro en Caballito</h1>
         <p className="mt-2 text-sm leading-6 text-muted">
-          Calculamos el costo de envío según la distancia desde nuestro local. También podés retirar sin costo.
+          Calculamos el costo de envío según la distancia desde nuestro local en Caballito. También
+          podés retirar sin costo.
         </p>
       </header>
 

@@ -1,10 +1,27 @@
 import ContactForm from '@/components/store/contact-form';
+import JsonLd from '@/components/seo/json-ld';
 import { getPublicSettings } from '@/lib/settings';
+import {
+  buildBreadcrumbJsonLd,
+  buildMetadata,
+  buildWebPageJsonLd,
+  uniqueKeywords,
+} from '@/lib/seo';
 
-export const metadata = {
-  title: 'Contacto',
-  description: 'Escribinos o visitanos en el local.',
-};
+export const metadata = buildMetadata({
+  title: 'Contacto y ubicación del petshop en Caballito',
+  description:
+    'Contactate con Poroto Petshop en Caballito, CABA. Escribinos por WhatsApp o formulario para consultas sobre alimento, accesorios, envíos y suscripciones.',
+  path: '/contacto',
+  keywords: uniqueKeywords(
+    'contacto petshop Caballito',
+    'petshop en Caballito',
+    'tienda de mascotas CABA',
+    'Poroto Petshop contacto',
+    'petshop con envío a domicilio CABA',
+    'Poroto Petshop'
+  ),
+});
 
 function whatsappLink(whatsapp) {
   if (!whatsapp?.enabled || !whatsapp?.number) return null;
@@ -18,14 +35,29 @@ export default async function ContactPage() {
   const business = settings?.site?.business || {};
   const waLink = whatsappLink(settings?.site?.whatsapp);
 
+  const companyName = business.name || 'Poroto Petshop';
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: 'Inicio', url: '/' },
+    { name: 'Contacto', url: '/contacto' },
+  ]);
+  const pageJsonLd = buildWebPageJsonLd({
+    name: 'Contacto y ubicación',
+    description: `Contacto y ubicación de ${companyName} en Caballito, CABA.`,
+    url: '/contacto',
+    type: 'ContactPage',
+  });
+
   return (
     <div className="container-page py-10">
+      <JsonLd data={breadcrumbJsonLd} />
+      <JsonLd data={pageJsonLd} />
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <div>
           <p className="text-xs font-bold uppercase tracking-wide text-primary">Contacto</p>
-          <h1 className="mt-1 text-3xl font-extrabold">¿En qué podemos ayudarte?</h1>
+          <h1 className="mt-1 text-3xl font-extrabold">Contacto y ubicación en Caballito</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-            Completá el formulario y te respondemos a la brevedad.
+            Completá el formulario y te respondemos a la brevedad. También podés escribirnos por
+            WhatsApp o visitarnos en nuestro petshop de Caballito, CABA.
           </p>
           <div className="surface-card mt-6 p-6">
             <ContactForm />

@@ -1,5 +1,12 @@
 import Link from 'next/link';
+import JsonLd from '@/components/seo/json-ld';
 import CustomSubscriptionWizard from '@/components/store/custom-subscription-wizard';
+import {
+  buildBreadcrumbJsonLd,
+  buildMetadata,
+  buildWebPageJsonLd,
+  uniqueKeywords,
+} from '@/lib/seo';
 import { getPublicSettings } from '@/lib/settings';
 import {
   getStoreCustomSubscription,
@@ -10,15 +17,24 @@ import {
 export async function generateMetadata() {
   const data = await getStoreCustomSubscription();
   const plan = data?.plan;
-  return {
-    title:
-      plan?.seo?.metaTitle ||
-      'BOX a medida | Suscripción con la frecuencia que elijas',
+  const seo = plan?.seo || {};
+  return buildMetadata({
+    title: seo.metaTitle || 'BOX a medida: suscripción con la frecuencia que elijas',
     description:
-      plan?.seo?.metaDescription ||
-      'Armá tu suscripción con los productos de la tienda, las cantidades de cada BOX y la frecuencia que elijas: todas las semanas o cada 2, 4, 6 u 8 semanas. 25% de descuento en cada entrega. Total mensual equivalente.',
-    alternates: { canonical: '/suscripcion/personalizada' },
-  };
+      seo.metaDescription ||
+      'Armá tu BOX a medida con los productos y cantidades que elijas. Elegí la frecuencia de entrega: todas las semanas o cada 2, 4, 6 u 8 semanas. 25% de descuento en cada entrega.',
+    path: seo.canonical || '/suscripcion/personalizada',
+    keywords: uniqueKeywords(
+      'BOX a medida',
+      'suscripción personalizada para mascotas',
+      'suscripción a gusto del cliente',
+      'BOX semanal para gatos',
+      'suscripción con frecuencia a elección',
+      'petshop en Caballito',
+      'Poroto Petshop'
+    ),
+    robots: seo.noindex ? { index: false, follow: false } : undefined,
+  });
 }
 
 function whatsappLink(whatsapp, message) {
@@ -253,9 +269,22 @@ export default async function CustomSubscriptionPage() {
     'Hola, quiero que me avisen cuando esté disponible la suscripción a gusto del cliente.'
   );
   const discountPercent = Number(plan?.discountPercent) || 25;
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: 'Inicio', url: '/' },
+    { name: 'Suscripciones', url: '/suscripcion' },
+    { name: 'BOX a medida', url: '/suscripcion/personalizada' },
+  ]);
+  const pageJsonLd = buildWebPageJsonLd({
+    name: 'BOX a medida: suscripción con la frecuencia que elijas',
+    description:
+      'Armá tu BOX a medida con los productos, cantidades y frecuencia de entrega que elijas.',
+    url: '/suscripcion/personalizada',
+  });
 
   return (
     <div className="bg-brand-cream">
+      <JsonLd data={breadcrumbJsonLd} />
+      <JsonLd data={pageJsonLd} />
       <section className="relative overflow-hidden bg-brand-cream">
         <PawPattern />
         <div

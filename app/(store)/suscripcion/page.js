@@ -2,34 +2,33 @@ import Image from 'next/image';
 import Link from 'next/link';
 import JsonLd from '@/components/seo/json-ld';
 import { formatCurrency, formatNumber } from '@/lib/format';
-import { buildFaqJsonLd } from '@/lib/seo';
+import {
+  buildBreadcrumbJsonLd,
+  buildCollectionPageJsonLd,
+  buildFaqJsonLd,
+  buildMetadata,
+  buildWebPageJsonLd,
+  uniqueKeywords,
+} from '@/lib/seo';
 import { getPublicSettings } from '@/lib/settings';
 import { getStoreSubscriptions } from '@/lib/storefront';
 
-export const metadata = {
-  title: 'Club Suscripciones Poroto | Suscripción mensual con BOX semanal para tu gato',
+export const metadata = buildMetadata({
+  title: 'Suscripción mensual para gatos con BOX semanal',
   description:
-    'Suscripción mensual con entrega semanal: 1 BOX por semana (4 entregas al mes). Piedras sanitarias, comida y accesorios para tu gato, con cantidades por semana. Planes desde $20.000/mes, envío gratis desde $30.000 y cancela cuando quieras.',
-  keywords: [
-    'piedritas sanitarias para gatos',
-    'piedras sanitarias a domicilio',
-    'suscripción comida para gatos',
+    'Suscripción mensual para gatos con BOX semanal: 1 entrega por semana (4 al mes). Piedras sanitarias, comida y accesorios. Envíos en CABA y GBA.',
+  path: '/suscripcion',
+  keywords: uniqueKeywords(
     'suscripción mensual para gatos',
-    'suscripción semanal para gatos',
-    'box semanal para gatos',
-    'programa de suscripciones petshop',
-  ],
-  alternates: {
-    canonical: '/suscripcion',
-  },
-  openGraph: {
-    title: 'Club Suscripciones Poroto | Con tu suscripción te olvidás de que te falten las piedras y comidas',
-    description:
-      'Suscripción mensual con entrega semanal: 1 BOX por semana (4 al mes). Piedras sanitarias, comida y accesorios para tu gato, con cantidades por semana.',
-    url: '/suscripcion',
-    type: 'website',
-  },
-};
+    'BOX semanal para gatos',
+    'suscripción de piedras sanitarias',
+    'arena para gatos a domicilio',
+    'alimento para gatos con envío',
+    'suscripción para mascotas CABA',
+    'petshop en Caballito',
+    'Poroto Petshop'
+  ),
+});
 
 const FAQS = [
   {
@@ -479,6 +478,28 @@ export default async function SubscriptionsPage() {
     .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
   const settings = subscriptionsData?.settings || {};
   const faqJsonLd = buildFaqJsonLd([{ category: 'Suscripciones', items: FAQS }]);
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: 'Inicio', url: '/' },
+    { name: 'Suscripciones', url: '/suscripcion' },
+  ]);
+  const pageJsonLd = buildWebPageJsonLd({
+    name: 'Suscripción mensual para gatos con BOX semanal',
+    description:
+      'Suscripción mensual con BOX semanal: 1 entrega por semana (4 al mes). Piedras sanitarias, comida y accesorios para tu gato.',
+    url: '/suscripcion',
+  });
+  const planListJsonLd = buildCollectionPageJsonLd({
+    name: 'Planes de suscripción de Poroto Petshop',
+    description:
+      'Planes mensuales con BOX semanal y BOX a medida para gatos, con envío a domicilio en CABA y GBA.',
+    url: '/suscripcion',
+    items: plans.map((plan) => ({
+      name: plan.name,
+      url: plan.isCustom
+        ? '/suscripcion/personalizada'
+        : `/suscripcion/plan/${plan.slug}`,
+    })),
+  });
   const generalWhatsapp = whatsappLink(
     site.whatsapp,
     'Hola, quiero información sobre las suscripciones de Poroto Petshop.'
@@ -499,6 +520,9 @@ export default async function SubscriptionsPage() {
   return (
     <div className="bg-brand-cream">
       <JsonLd data={faqJsonLd} />
+      <JsonLd data={breadcrumbJsonLd} />
+      <JsonLd data={pageJsonLd} />
+      <JsonLd data={planListJsonLd} />
 
       <section className="bg-brand-cream">
         <div className="container-page">

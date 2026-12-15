@@ -5,19 +5,46 @@ import ProductGrid from '@/components/store/product-grid';
 import Pagination from '@/components/store/pagination';
 import SubscriptionPromo from '@/components/store/subscription-promo';
 import { getStoreBrand, getStoreProducts } from '@/lib/storefront';
-import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import {
+  buildBreadcrumbJsonLd,
+  buildCollectionPageJsonLd,
+  buildMetadata,
+  uniqueKeywords,
+} from '@/lib/seo';
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params, searchParams }) {
   const { slug } = await params;
+  const queryParams = (await searchParams) || {};
+  const hasFilters = Object.values(queryParams).some(
+    (value) => value !== undefined && value !== null && value !== ''
+  );
   const brand = await getStoreBrand(slug);
-  if (!brand) return { title: 'Marca no encontrada' };
+  if (!brand) return { title: 'Marca no encontrada', robots: { index: false, follow: false } };
   const seo = brand.seo || {};
-  return {
-    title: seo.metaTitle || brand.name,
-    description: seo.metaDescription || brand.description,
-    alternates: seo.canonical ? { canonical: seo.canonical } : undefined,
-    robots: seo.noindex ? { index: false, follow: false } : undefined,
-  };
+  return buildMetadata({
+    title: seo.metaTitle || `${brand.name}: productos para mascotas`,
+    description:
+      seo.metaDescription ||
+      brand.description ||
+      `Comprá productos ${brand.name} para perros y gatos en Poroto Petshop, petshop en Caballito, CABA. Alimento, accesorios y envíos a domicilio.`,
+    path: seo.canonical || `/marca/${brand.slug}`,
+    keywords: uniqueKeywords(
+      brand.name,
+      `${brand.name} en Caballito`,
+      `productos ${brand.name}`,
+      `${brand.name} para perros`,
+      `${brand.name} para gatos`,
+      'petshop en Caballito',
+      'tienda de mascotas CABA'
+    ),
+    images: brand.logo?.url ? [brand.logo] : [],
+    robots:
+      seo.noindex || brand.productCount === 0
+        ? { index: false, follow: false }
+        : hasFilters
+          ? { index: false, follow: true }
+          : undefined,
+  });
 }
 
 export default async function BrandPage({ params, searchParams }) {
@@ -35,10 +62,20 @@ export default async function BrandPage({ params, searchParams }) {
     { name: 'Productos', url: '/productos' },
     { name: brand.name, url: `/marca/${brand.slug}` },
   ]);
+  const collectionJsonLd = buildCollectionPageJsonLd({
+    name: `Productos ${brand.name}`,
+    description: brand.description || `Productos de la marca ${brand.name} para perros y gatos.`,
+    url: `/marca/${brand.slug}`,
+    items: (products?.items || []).map((product) => ({
+      name: product.name,
+      url: `/producto/${product.slug}`,
+    })),
+  });
 
   return (
     <div className="container-page py-8">
       <JsonLd data={breadcrumbJsonLd} />
+      <JsonLd data={collectionJsonLd} />
       <nav className="flex items-center gap-2 text-xs text-muted" aria-label="Miga de pan">
         <Link href="/" className="hover:text-primary">Inicio</Link>
         <span>/</span>
