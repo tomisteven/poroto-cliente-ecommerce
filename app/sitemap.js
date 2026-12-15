@@ -26,16 +26,22 @@ function validDate(value, fallback) {
 }
 
 function absoluteImages(images = []) {
-  return [
-    ...new Set(
-      (Array.isArray(images) ? images : [images])
-        .map((image) => {
-          const value = typeof image === 'string' ? image : image?.url;
-          return value ? absoluteUrl(value) : '';
-        })
-        .filter(Boolean)
-    ),
-  ];
+  const urls = (Array.isArray(images) ? images : [images])
+    .map((image) => {
+      const value = typeof image === 'string' ? image : image?.url;
+      if (!value) return '';
+      try {
+        const url = new URL(absoluteUrl(value));
+        url.search = '';
+        url.hash = '';
+        const clean = url.toString();
+        return /[&<>"']/.test(clean) ? '' : clean;
+      } catch (error) {
+        return '';
+      }
+    })
+    .filter(Boolean);
+  return [...new Set(urls)];
 }
 
 export default async function sitemap() {
