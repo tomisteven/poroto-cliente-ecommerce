@@ -272,7 +272,7 @@ export default function StoreChatWidget({ whatsappUrl = null }) {
           <span className="text-left leading-tight">
             <span className="block text-sm font-black tracking-[-0.01em]">Porotito</span>
             <span className="block text-[9px] font-extrabold uppercase tracking-[0.12em] text-white/85">
-              Asistente IA
+              Asistente
             </span>
           </span>
         </button>
