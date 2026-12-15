@@ -1,73 +1,88 @@
 # Deploy del cliente en Netlify
 
+Sitio de producción: **https://porotopetshop.com.ar** (apex). `https://www.porotopetshop.com.ar`
+redirige 301 al apex. La API vive en Vercel en **https://api.porotopetshop.com.ar**.
+
 Este repositorio contiene solo el cliente Next.js. Se despliega en Netlify con el
 adaptador oficial de Next.js (OpenNext), que Netlify detecta automáticamente.
 
-## 1. Crear el repositorio
-
-Subí **solamente el contenido de la carpeta `client/`** como raíz del repositorio.
-No incluyas `node_modules/`, `.next/`, `.env.local` ni archivos locales.
-
-El `.gitignore` de esta carpeta ya excluye esos archivos.
-
-## 2. Configurar Netlify
+## 1. Configuración de Netlify
 
 - **Build command:** `npm run build`
 - **Node.js:** 22 (definido en `netlify.toml` y `.nvmrc`)
-- **Publish directory:** `.next` (ya definido en `netlify.toml`).
-- No hace falta instalar `@netlify/plugin-nextjs` manualmente: Netlify lo detecta
-  y actualiza solo. No lo fijes en `package.json`.
+- **Publish directory:** `.next` (definido en `netlify.toml`).
+- No fijar `@netlify/plugin-nextjs` en `package.json`: Netlify lo detecta y actualiza solo.
+- DNS: `porotopetshop.com.ar` usa los nameservers de Netlify (`dns1-4.p08.nsone.net`).
+  El registro CNAME `api` se crea en Netlify DNS para apuntar a Vercel.
 
-Netlify soporta Next.js 16 con App Router, SSR, ISR, Route Handlers, middleware y
-revalidación on-demand sin configuración extra.
+## 2. Variables de entorno (Netlify → Production)
 
-## 3. Variables de entorno
+| Variable | Valor final |
+| --- | --- |
+| `NEXT_PUBLIC_API_URL` | `https://api.porotopetshop.com.ar` |
+| `NEXT_PUBLIC_SITE_URL` | `https://porotopetshop.com.ar` |
+| `NEXT_PUBLIC_SITE_NAME` | `Poroto Petshop` |
+| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | `rgdqfigi` (opcional; el cliente actual no lo usa) |
+| `REVALIDATE_SECRET` | El mismo valor de 48 caracteres cargado en Vercel (copiar de `client/.env.netlify`) |
 
-Configurarlas en **Site configuration → Environment variables** antes del build:
+> `NEXT_PUBLIC_*` se fija en el bundle durante el build. Después de cambiar
+> `NEXT_PUBLIC_API_URL` o `NEXT_PUBLIC_SITE_URL` hay que hacer
+> **Deploys → Trigger deploy → Clear cache and deploy site**.
 
-| Variable | Obligatoria | Ejemplo |
-| --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | Sí | `https://api.tudominio.com` |
-| `NEXT_PUBLIC_SITE_URL` | Sí | `https://tienda.tudominio.com` |
-| `NEXT_PUBLIC_SITE_NAME` | Sí | `Poroto Petshop` |
-| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | No | `mi-cloud` |
-| `REVALIDATE_SECRET` | Sí | mismo valor que en el servidor |
+El archivo local `client/.env.netlify` (ignorado por Git) ya tiene estos valores finales.
 
-> `NEXT_PUBLIC_*` se incorpora al bundle durante el build. Si cambiás
-> `NEXT_PUBLIC_API_URL` o `NEXT_PUBLIC_SITE_URL`, tenés que volver a desplegar.
+### Alternativa provisoria sin `api.porotopetshop.com.ar`
 
-## 4. Dominios y cookies (importante)
+Si todavía no se creó el subdominio:
 
-El panel de administración usa cookies httpOnly contra la API. Para que el login
-funcione de forma confiable:
+```env
+NEXT_PUBLIC_API_URL=https://poroto-servidor-ecommerce.vercel.app
+NEXT_PUBLIC_SITE_URL=https://porotopetshop.com.ar
+```
 
-- **Recomendado:** usar subdominios del mismo dominio, por ejemplo
-  `tienda.tudominio.com` (Netlify) y `api.tudominio.com` (Vercel). Así las cookies
-  son same-site y no dependen de cookies de terceros.
-- Si usás `algo.netlify.app` y `algo.vercel.app`, son sitios distintos. En el
-  servidor hay que configurar `COOKIE_SAMESITE=none`, pero algunos navegadores
-  (Safari, Chrome con bloqueo de terceros) pueden bloquear la sesión del admin.
+En Vercel hay que usar `COOKIE_SAMESITE=none` y `SERVER_PUBLIC_URL`/`MP_WEBHOOK_URL`
+con la URL de Vercel. El storefront público funciona, pero el login del admin en
+Safari/Firefox/incógnito puede fallar por bloqueo de cookies de terceros. Cuando el
+subdominio esté listo, volver a los valores finales y redeployar con caché limpia.
 
-## 5. Revalidación
+## 3. Dominios y cookies
 
-El servidor llama a `https://TU-SITIO/api/revalidate` cuando se guardan cambios
-en el admin. Para eso tiene que coincidir `REVALIDATE_SECRET` en ambos proyectos.
-Si no coincide, el sitio igual se actualiza por tiempo (ISR), pero no al instante.
+El sitio (apex) y la API (`api.porotopetshop.com.ar`) comparten el dominio padre
+`porotopetshop.com.ar`: las cookies son same-site. En Vercel:
 
-Los videos de portada se suben directo desde el navegador a Cloudinary, usando una
-firma temporal de la API. No pasan por Netlify ni por el límite de Vercel.
+```env
+COOKIE_SAMESITE=lax
+COOKIE_DOMAIN=
+```
 
-## 6. Checklist después del deploy
+Las cookies se emiten host-only en `api.porotopetshop.com.ar` con `httpOnly` y `secure`
+en producción. El cliente envía `credentials: 'include'` en `lib/api.js`.
 
-1. Abrir la home y verificar que carguen productos y categorías.
-2. Probar `/suscripcion` y `/suscripcion/personalizada`.
-3. Iniciar sesión en `/admin/login` y navegar el panel.
-4. Guardar un producto y confirmar que el storefront se revalide.
-5. Subir una imagen de hasta 4 MB.
-6. Probar un pedido por WhatsApp y el checkout clásico.
-7. Verificar que `sitemap.xml` y `robots.txt` usen el dominio final.
+## 4. Revalidación on-demand
 
-## 7. Build local
+Vercel llama a `https://porotopetshop.com.ar/api/revalidate` (`CLIENT_REVALIDATE_URL`)
+cuando se guardan cambios en el admin. `REVALIDATE_SECRET` tiene que ser idéntico en
+Vercel y Netlify. Si no coincide, el sitio se actualiza igual por ISR, pero no al instante.
+
+Los videos de portada se suben directo desde el navegador a Cloudinary con una firma
+temporal de la API; no pasan por Netlify ni por el límite de Vercel.
+
+## 5. Checklist después del deploy
+
+1. `https://porotopetshop.com.ar` responde 200 y `https://www.porotopetshop.com.ar`
+   redirige 301 al apex.
+2. Cargar la home, categorías, productos, `/suscripcion` y `/suscripcion/personalizada`.
+3. Iniciar sesión en `/admin/login` desde el dominio apex y recargar para confirmar
+   que la cookie persiste.
+4. Guardar un producto y verificar que el storefront se revalide.
+5. Probar el chat "Porotito" y una consulta a la API desde el navegador.
+6. Probar el pedido por WhatsApp y el checkout clásico.
+7. Verificar `https://porotopetshop.com.ar/sitemap.xml` y `/robots.txt`: las URLs y el
+   `Sitemap:` deben apuntar a `https://porotopetshop.com.ar`.
+8. Google Search Console: verificar la propiedad `https://porotopetshop.com.ar` (o la
+   propiedad de dominio `porotopetshop.com.ar`) y enviar el sitemap apex.
+
+## 6. Build local
 
 ```bash
 npm install
@@ -75,4 +90,5 @@ npm run build
 npm run start
 ```
 
-Para desarrollo, `npm run dev` usa el puerto 3000.
+Para desarrollo, `npm run dev` usa el puerto 3000 y la API local en
+`http://localhost:9090` (según `.env.local`).
