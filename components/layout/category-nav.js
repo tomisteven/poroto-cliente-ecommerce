@@ -56,30 +56,77 @@ function CloseIcon({ className = 'h-4 w-4' }) {
   );
 }
 
+function PawIcon({ className = 'h-3.5 w-3.5' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <circle cx="7" cy="8" r="1.7" />
+      <circle cx="12" cy="6.5" r="1.7" />
+      <circle cx="17" cy="8" r="1.7" />
+      <path d="M12 11c-3.2 0-6 2.5-6 5.2 0 1.6 1.4 2.4 2.9 2 1-.3 2-.9 3.1-.9s2.1.6 3.1.9c1.5.4 2.9-.4 2.9-2C18 13.5 15.2 11 12 11Z" />
+    </svg>
+  );
+}
+
 export default function CategoryNav({ categories = [], extraItems = [], embedded = false }) {
   const [open, setOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [panelStyle, setPanelStyle] = useState(null);
+  const [morePanelStyle, setMorePanelStyle] = useState(null);
   const containerRef = useRef(null);
+  const navRef = useRef(null);
+  const moreButtonRef = useRef(null);
   const pathname = usePathname();
+  const anyOpen = open || moreOpen;
 
   const computePanelStyle = () => {
     const container = containerRef.current;
-    if (!container || typeof window === 'undefined') return null;
-    const rect = container.getBoundingClientRect();
+    const nav = navRef.current;
+    if (!container || !nav || typeof window === 'undefined') return null;
+    const containerRect = container.getBoundingClientRect();
+    const navRect = nav.getBoundingClientRect();
     const width = Math.min(896, Math.max(280, window.innerWidth - 32));
-    const center = rect.left + rect.width / 2;
+    const center = navRect.left + navRect.width / 2;
     const maxLeft = Math.max(16, window.innerWidth - width - 16);
     const viewportLeft = Math.min(Math.max(center - width / 2, 16), maxLeft);
-    return { width, left: viewportLeft - rect.left };
+    return { width, left: viewportLeft - containerRect.left };
   };
 
-  const toggleOpen = () => {
-    if (!open) setPanelStyle(computePanelStyle());
-    setOpen((value) => !value);
+  const computeMorePanelStyle = () => {
+    const container = containerRef.current;
+    const button = moreButtonRef.current;
+    if (!container || !button || typeof window === 'undefined') return null;
+    const containerRect = container.getBoundingClientRect();
+    const buttonRect = button.getBoundingClientRect();
+    const width = Math.min(224, Math.max(176, window.innerWidth - 24));
+    const preferredLeft = buttonRect.right - containerRect.left - width;
+    const maxLeft = Math.max(8, window.innerWidth - width - 12 - containerRect.left);
+    const left = Math.min(Math.max(preferredLeft, 8), maxLeft);
+    return { width, left };
+  };
+
+  const toggleCategories = () => {
+    if (open) {
+      setOpen(false);
+      return;
+    }
+    setPanelStyle(computePanelStyle());
+    setMoreOpen(false);
+    setOpen(true);
+  };
+
+  const toggleMore = () => {
+    if (moreOpen) {
+      setMoreOpen(false);
+      return;
+    }
+    setMorePanelStyle(computeMorePanelStyle());
+    setOpen(false);
+    setMoreOpen(true);
   };
 
   useEffect(() => {
     setOpen(false);
+    setMoreOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -94,16 +141,31 @@ export default function CategoryNav({ categories = [], extraItems = [], embedded
   }, [open]);
 
   useEffect(() => {
-    if (!open) return undefined;
+    if (!moreOpen) return undefined;
+    const updatePosition = () => setMorePanelStyle(computeMorePanelStyle());
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+    return () => {
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [moreOpen]);
+
+  useEffect(() => {
+    if (!anyOpen) return undefined;
 
     const handlePointerDown = (event) => {
       if (containerRef.current && !containerRef.current.contains(event.target)) {
         setOpen(false);
+        setMoreOpen(false);
       }
     };
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') {
+        setOpen(false);
+        setMoreOpen(false);
+      }
     };
 
     document.addEventListener('pointerdown', handlePointerDown);
@@ -112,139 +174,162 @@ export default function CategoryNav({ categories = [], extraItems = [], embedded
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [open]);
+  }, [anyOpen]);
 
-  const linkClass = embedded
-    ? 'whitespace-nowrap rounded-full px-2.5 py-2 text-[11px] font-extrabold uppercase tracking-[0.06em] text-brand-ink/65 transition hover:bg-brand-cream hover:text-brand-ink xl:text-xs'
-    : 'whitespace-nowrap rounded-full px-3 py-2 text-xs font-extrabold uppercase tracking-[0.06em] text-text transition hover:bg-surface hover:text-primary';
-  const strongLinkClass = embedded
-    ? 'whitespace-nowrap rounded-full bg-brand-cream/70 px-2.5 py-2 text-[11px] font-black uppercase tracking-[0.06em] text-brand-ink transition hover:bg-brand-orange hover:text-white xl:text-xs'
-    : 'whitespace-nowrap rounded-full px-3 py-2 text-xs font-black uppercase tracking-[0.06em] text-text transition hover:bg-surface hover:text-primary';
+  const linkClass =
+    'inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-extrabold text-brand-ink/75 transition hover:bg-brand-cream hover:text-brand-ink sm:gap-1.5 sm:px-3.5 sm:text-[13px]';
 
   return (
-    <div className={embedded ? '' : 'border-t border-border/70 bg-background'}>
-      <div ref={containerRef} className={embedded ? 'relative' : 'container-page relative py-2'}>
+    <div
+      ref={containerRef}
+      className={`relative ${embedded ? '' : 'border-t border-border/70 bg-background'}`}
+    >
+      <div className={embedded ? '' : 'container-page py-2'}>
         <nav
-          className={`flex items-center gap-0.5 overflow-x-auto no-scrollbar lg:flex-wrap lg:justify-center lg:overflow-visible ${
-            embedded ? 'py-1 lg:py-0' : 'flex-wrap py-2'
-          }`}
-          aria-label="Categorías y navegación"
+          ref={navRef}
+          aria-label="Navegación principal"
+          className="no-scrollbar inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-brand-ink/10 bg-white p-1 shadow-[0_14px_35px_-26px_rgba(23,33,43,0.55)] sm:gap-1"
         >
-          <Link href="/" className={linkClass}>
-            Inicio
-          </Link>
-
           <button
             type="button"
-            onClick={toggleOpen}
+            onClick={toggleCategories}
             aria-expanded={open}
             aria-controls="category-nav-panel"
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[11px] font-extrabold uppercase tracking-[0.06em] transition xl:text-xs ${
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-extrabold transition sm:gap-1.5 sm:px-3.5 sm:text-[13px] ${
               open
-                ? 'bg-brand-orange text-white shadow-glow'
-                : 'border border-brand-ink/10 bg-white text-brand-ink hover:border-brand-orange hover:text-brand-orange'
+                ? 'bg-brand-ink text-white'
+                : 'text-brand-ink hover:bg-brand-cream'
             }`}
           >
             Productos
             <Chevron open={open} />
           </button>
 
-          <Link href="/productos?offers=true" className={strongLinkClass}>
+          <Link href="/productos?offers=true" className={linkClass}>
+            <span
+              className="hidden h-1.5 w-1.5 shrink-0 rounded-full bg-brand-coral sm:inline-block"
+              aria-hidden="true"
+            />
             Ofertas
           </Link>
 
-          <Link href="/suscripcion" className={strongLinkClass}>
-            Suscripción al Club Poroto
+          <Link
+            href="/suscripcion"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-brand-orange to-brand-coral px-2.5 py-1.5 text-[11px] font-black text-white shadow-[0_12px_25px_-14px_rgba(252,139,44,0.9)] transition hover:brightness-105 sm:gap-1.5 sm:px-4 sm:text-[13px]"
+          >
+            <PawIcon className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
+            <span className="sm:hidden">Suscripción</span>
+            <span className="hidden sm:inline">Suscripción al Club Poroto</span>
           </Link>
 
+          {extraItems.length ? (
+            <button
+              ref={moreButtonRef}
+              type="button"
+              onClick={toggleMore}
+              aria-expanded={moreOpen}
+              aria-controls="more-nav-panel"
+              className={`inline-flex shrink-0 items-center gap-0.5 rounded-full px-2.5 py-1.5 text-[11px] font-extrabold transition sm:gap-1 sm:px-3.5 sm:text-[13px] ${
+                moreOpen
+                  ? 'bg-brand-ink text-white'
+                  : 'text-brand-ink/75 hover:bg-brand-cream hover:text-brand-ink'
+              }`}
+            >
+              Más
+              <Chevron open={moreOpen} />
+            </button>
+          ) : null}
+        </nav>
+      </div>
+
+      {open ? (
+        <div
+          id="category-nav-panel"
+          style={panelStyle || undefined}
+          className={`absolute top-full z-50 mt-2 animate-fade-up overflow-hidden rounded-[1.75rem] border border-brand-ink/10 bg-white shadow-[0_34px_90px_-32px_rgba(23,33,43,0.45)] ${
+            panelStyle ? '' : 'left-1/2 w-[min(56rem,calc(100vw-2rem))] -translate-x-1/2'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-3 border-b border-brand-ink/5 bg-gradient-to-r from-brand-lilac/70 via-white to-brand-cream px-4 py-3 sm:px-5">
+            <div>
+              <p className="text-[9px] font-extrabold uppercase tracking-[0.2em] text-brand-orange">
+                Tienda Poroto
+              </p>
+              <p className="mt-0.5 text-base font-black leading-none tracking-[-0.01em] text-brand-ink sm:text-lg">
+                Categorías
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/productos"
+                onClick={() => setOpen(false)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-brand-ink px-3.5 py-2 text-[10px] font-black uppercase tracking-[0.08em] text-white shadow-sm transition hover:bg-brand-orange sm:text-[11px]"
+              >
+                Ver todos
+                <ArrowUpRightIcon />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Cerrar menú de categorías"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand-ink/60 shadow-sm ring-1 ring-brand-ink/5 transition hover:text-brand-orange"
+              >
+                <CloseIcon />
+              </button>
+            </div>
+          </div>
+
+          <div className="max-h-[min(62vh,430px)] overflow-y-auto p-3 sm:p-4">
+            {categories.length ? (
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+                {categories.map((category) => (
+                  <Link
+                    key={category.id || category.slug}
+                    href={`/${category.slug}`}
+                    onClick={() => setOpen(false)}
+                    className="group flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-brand-ink/5 bg-brand-cream/60 px-3 py-2 transition duration-200 hover:-translate-y-0.5 hover:border-brand-orange hover:bg-brand-orange hover:shadow-glow"
+                  >
+                    <span className="min-w-0 text-[10px] font-black uppercase leading-tight tracking-[0.04em] text-brand-ink transition group-hover:text-white sm:text-[11px]">
+                      {category.name}
+                    </span>
+                    <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-white px-1.5 text-[10px] font-extrabold text-brand-orange shadow-sm transition group-hover:bg-white/25 group-hover:text-white">
+                      {category.productCount}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <p className="p-4 text-center text-xs font-bold uppercase tracking-wide text-brand-ink/50">
+                Próximamente
+              </p>
+            )}
+          </div>
+        </div>
+      ) : null}
+
+      {moreOpen && extraItems.length ? (
+        <div
+          id="more-nav-panel"
+          style={morePanelStyle || undefined}
+          className={`absolute top-full z-50 mt-2 animate-fade-up overflow-hidden rounded-2xl border border-brand-ink/10 bg-white p-1.5 shadow-[0_24px_60px_-28px_rgba(23,33,43,0.45)] ${
+            morePanelStyle ? '' : 'right-0 w-52'
+          }`}
+        >
           {extraItems.map((item) => (
             <Link
               key={item._id || item.url || item.label}
               href={item.url || '/'}
               target={item.openInNewTab ? '_blank' : undefined}
               rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
-              className={linkClass}
+              onClick={() => setMoreOpen(false)}
+              className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-[13px] font-bold text-brand-ink transition hover:bg-brand-cream hover:text-brand-orange"
             >
               {item.label}
+              {item.openInNewTab ? <ArrowUpRightIcon className="h-3.5 w-3.5" /> : null}
             </Link>
           ))}
-        </nav>
-
-        {open ? (
-          <div
-            id="category-nav-panel"
-            style={panelStyle || undefined}
-            className={`absolute top-full z-50 mt-3 animate-fade-up overflow-hidden rounded-[1.75rem] border border-brand-ink/10 bg-white shadow-[0_34px_90px_-32px_rgba(23,33,43,0.45)] ${
-              panelStyle ? '' : 'left-1/2 w-[min(56rem,calc(100vw-2rem))] -translate-x-1/2'
-            }`}
-          >
-            <div className="relative overflow-hidden bg-gradient-to-r from-brand-orange via-brand-orange to-brand-coral px-4 py-4 text-white sm:px-5">
-              <span
-                className="pointer-events-none absolute -right-8 -top-12 h-28 w-28 rounded-full bg-white/20 blur-2xl"
-                aria-hidden="true"
-              />
-              <span
-                className="pointer-events-none absolute -bottom-12 left-1/3 h-24 w-24 rounded-full bg-brand-sun/40 blur-2xl"
-                aria-hidden="true"
-              />
-              <div className="relative flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-[9px] font-extrabold uppercase tracking-[0.22em] text-white/80">
-                    Tienda Poroto
-                  </p>
-                  <p className="mt-0.5 text-base font-black uppercase leading-none tracking-[0.05em] sm:text-lg">
-                    Categorías
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Link
-                    href="/productos"
-                    onClick={() => setOpen(false)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-[10px] font-black uppercase tracking-[0.08em] text-brand-orange shadow-sm transition hover:bg-brand-cream sm:text-[11px]"
-                  >
-                    Ver todos
-                    <ArrowUpRightIcon />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setOpen(false)}
-                    aria-label="Cerrar menú de categorías"
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
-                  >
-                    <CloseIcon />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="max-h-[min(62vh,430px)] overflow-y-auto p-3 sm:p-4">
-              {categories.length ? (
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-                  {categories.map((category) => (
-                    <Link
-                      key={category.id || category.slug}
-                      href={`/${category.slug}`}
-                      onClick={() => setOpen(false)}
-                      className="group flex min-h-[46px] items-center justify-between gap-2 rounded-2xl border border-brand-ink/5 bg-brand-cream/65 px-3 py-2 transition duration-200 hover:-translate-y-0.5 hover:border-brand-orange hover:bg-brand-orange hover:shadow-glow"
-                    >
-                      <span className="min-w-0 text-[10px] font-black uppercase leading-tight tracking-[0.04em] text-brand-ink transition group-hover:text-white sm:text-[11px]">
-                        {category.name}
-                      </span>
-                      <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-white px-1.5 text-[10px] font-extrabold text-brand-orange shadow-sm transition group-hover:bg-white/25 group-hover:text-white">
-                        {category.productCount}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <p className="p-4 text-center text-xs font-bold uppercase tracking-wide text-brand-ink/50">
-                  Próximamente
-                </p>
-              )}
-            </div>
-          </div>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
     </div>
   );
 }

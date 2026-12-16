@@ -137,10 +137,10 @@ export default async function SiteHeader() {
       <AnnouncementCarousel items={announcementItems} />
 
       <div className="relative bg-background shadow-[0_20px_45px_-38px_rgba(23,33,43,0.55)]">
-        <div className="container-page flex flex-wrap items-center gap-x-4 py-1.5 xl:flex-nowrap xl:gap-x-6">
+        <div className="container-page flex flex-wrap items-center gap-x-3 py-2 sm:gap-x-4 xl:flex-nowrap xl:gap-x-5 xl:py-2.5">
           <Link
             href="/"
-            className="order-1 flex shrink-0 items-center gap-2 py-1 xl:flex-1"
+            className="order-1 flex shrink-0 items-center gap-2 xl:flex-1"
             aria-label="Ir al inicio"
           >
             {logo?.url ? (
@@ -149,7 +149,7 @@ export default async function SiteHeader() {
                 alt={logo.alt || business.name || 'Logo'}
                 width={360}
                 height={166}
-                className="h-[min(var(--logo-height),56px)] w-auto max-w-[260px] object-contain sm:h-[var(--logo-height)]"
+                className="h-[min(var(--logo-height),42px)] w-auto max-w-[220px] object-contain sm:h-[min(var(--logo-height),48px)]"
                 style={{ '--logo-height': `${logoHeight}px` }}
                 priority
               />
@@ -160,10 +160,10 @@ export default async function SiteHeader() {
             )}
           </Link>
 
-          <div className="order-2 ml-auto flex items-center gap-2 xl:order-3 xl:ml-0 xl:flex-1 xl:justify-end">
+          <div className="order-2 ml-auto flex items-center gap-1.5 sm:gap-2 xl:order-3 xl:ml-0 xl:flex-1 xl:justify-end">
             <Link
               href="/cuenta"
-              className="hidden h-10 items-center rounded-full px-3 text-sm font-semibold text-brand-ink/70 transition hover:text-brand-orange md:inline-flex"
+              className="hidden h-9 items-center rounded-full px-2.5 text-[13px] font-bold text-brand-ink/70 transition hover:text-brand-orange md:inline-flex"
             >
               Mi cuenta
             </Link>
@@ -174,17 +174,17 @@ export default async function SiteHeader() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Contactanos por WhatsApp"
-                className="group inline-flex items-center gap-2 rounded-full bg-brand-ink py-1.5 pl-2 pr-1.5 text-sm font-bold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-brand-ink/90 sm:pl-5 lg:pl-2 xl:pl-5"
+                className="group inline-flex h-10 items-center gap-2 rounded-full bg-brand-ink pl-2 pr-1 text-[13px] font-bold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-brand-ink/90 sm:pl-4"
               >
                 <span className="hidden sm:inline lg:hidden xl:inline">Contactanos</span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-ink transition group-hover:bg-brand-sun">
-                  <ArrowUpRightIcon className="h-4 w-4" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand-ink transition group-hover:bg-brand-sun">
+                  <ArrowUpRightIcon className="h-3.5 w-3.5" />
                 </span>
               </a>
             ) : null}
           </div>
 
-          <div className="order-3 w-full border-t border-brand-ink/5 xl:order-2 xl:w-auto xl:flex-none xl:border-0">
+          <div className="order-3 w-full border-t border-brand-ink/5 pt-1.5 xl:order-2 xl:w-auto xl:flex-none xl:border-0 xl:pt-0">
             <CategoryNav categories={categories} extraItems={extraItems} embedded />
           </div>
         </div>
