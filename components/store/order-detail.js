@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
+import { useAuthStore } from '@/lib/auth-store';
 import { formatCurrency, formatDate } from '@/lib/format';
 
 const STATUS_LABELS = {
@@ -24,6 +25,9 @@ const PAYMENT_LABELS = {
 };
 
 export default function OrderDetail({ orderNumber, initialEmail = '', settings }) {
+  const user = useAuthStore((state) => state.user);
+  const authStatus = useAuthStore((state) => state.status);
+  const fetchMe = useAuthStore((state) => state.fetchMe);
   const [email, setEmail] = useState(initialEmail);
   const [order, setOrder] = useState(null);
   const [error, setError] = useState('');
@@ -34,25 +38,39 @@ export default function OrderDetail({ orderNumber, initialEmail = '', settings }
   const [receiptFile, setReceiptFile] = useState(null);
   const [uploadingReceipt, setUploadingReceipt] = useState(false);
 
-  const load = useCallback(async (emailToUse) => {
-    if (!emailToUse) return;
-    setLoading(true);
-    setError('');
-    try {
-      const data = await apiFetch(
-        `/api/storefront/orders/${encodeURIComponent(orderNumber)}?email=${encodeURIComponent(emailToUse)}`
-      );
-      setOrder(data.order);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [orderNumber]);
+  const load = useCallback(
+    async (emailToUse) => {
+      const trimmedEmail = String(emailToUse || '').trim();
+      const canUseSession = useAuthStore.getState().status === 'authenticated';
+      if (!trimmedEmail && !canUseSession) return;
+      setLoading(true);
+      setError('');
+      try {
+        const query = trimmedEmail ? `?email=${encodeURIComponent(trimmedEmail)}` : '';
+        const data = await apiFetch(
+          `/api/storefront/orders/${encodeURIComponent(orderNumber)}${query}`
+        );
+        setOrder(data.order);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [orderNumber]
+  );
 
   useEffect(() => {
-    if (initialEmail) load(initialEmail);
-  }, [initialEmail, load]);
+    if (authStatus === 'idle') fetchMe();
+  }, [authStatus, fetchMe]);
+
+  useEffect(() => {
+    if (initialEmail) {
+      load(initialEmail);
+      return;
+    }
+    if (authStatus === 'authenticated' && user) load('');
+  }, [initialEmail, authStatus, user, load]);
 
   const cancelOrder = async () => {
     if (!window.confirm('¿Cancelar este pedido? El stock reservado se liberará.')) return;
@@ -62,7 +80,7 @@ export default function OrderDetail({ orderNumber, initialEmail = '', settings }
     try {
       const data = await apiFetch(
         `/api/storefront/orders/${encodeURIComponent(orderNumber)}/cancel`,
-        { method: 'POST', body: { email } }
+        { method: 'POST', body: email ? { email } : {} }
       );
       setOrder(data.order);
       setActionNotice('El pedido fue cancelado.');
@@ -83,7 +101,7 @@ export default function OrderDetail({ orderNumber, initialEmail = '', settings }
     try {
       const body = new FormData();
       body.append('file', receiptFile);
-      body.append('email', email);
+      if (email) body.append('email', email);
       const data = await apiFetch(
         `/api/storefront/orders/${encodeURIComponent(orderNumber)}/receipt`,
         { method: 'POST', body }
@@ -100,11 +118,24 @@ export default function OrderDetail({ orderNumber, initialEmail = '', settings }
   };
 
   if (!order) {
+    const checkingSession =
+      authStatus === 'idle' ||
+      authStatus === 'loading' ||
+      (authStatus === 'authenticated' && loading);
+
+    if (checkingSession) {
+      return <div className="surface-card mx-auto h-48 max-w-md animate-pulse" />;
+    }
+
+    const loggedIn = authStatus === 'authenticated' && Boolean(user);
+
     return (
       <div className="surface-card mx-auto max-w-md p-6">
         <h1 className="text-2xl font-extrabold">Ver pedido {orderNumber}</h1>
         <p className="mt-2 text-sm leading-6 text-muted">
-          Ingresá el email con el que hiciste la compra para ver el estado del pedido.
+          {loggedIn
+            ? 'No pudimos cargar este pedido con tu cuenta. Si lo hiciste con otro email, ingresalo acá para ver el estado.'
+            : 'Ingresá el email con el que hiciste la compra para ver el estado del pedido.'}
         </p>
         <form
           className="mt-5 space-y-3"
@@ -291,7 +322,7 @@ export default function OrderDetail({ orderNumber, initialEmail = '', settings }
               </p>
             ) : null}
             <p className="mt-1">{order.customer.firstName} {order.customer.lastName}</p>
-            <p>{order.customer.email}</p>
+            {order.customer.email ? <p>{order.customer.email}</p> : null}
             <p>{order.customer.phone}</p>
           </div>
           <Link href="/productos" className="btn-outline mt-4 w-full">Seguir comprando</Link>

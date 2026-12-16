@@ -14,6 +14,7 @@ export default function AccountProfile({ user }) {
   const setUser = useAuthStore((state) => state.setUser);
   const [form, setForm] = useState({
     name: user?.name || '',
+    email: user?.email || '',
     phone: user?.phone || '',
     dni: user?.dni || '',
   });
@@ -28,10 +29,11 @@ export default function AccountProfile({ user }) {
   useEffect(() => {
     setForm({
       name: user?.name || '',
+      email: user?.email || '',
       phone: user?.phone || '',
       dni: user?.dni || '',
     });
-  }, [user?._id, user?.name, user?.phone, user?.dni]);
+  }, [user?._id, user?.name, user?.email, user?.phone, user?.dni]);
 
   const saveProfile = async (event) => {
     event.preventDefault();
@@ -86,7 +88,8 @@ export default function AccountProfile({ user }) {
       <section className="surface-card p-6">
         <h2 className="text-lg font-extrabold">Mis datos</h2>
         <p className="mt-1 text-sm text-muted">
-          Usamos estos datos para agilizar tus compras y contactarte por tus pedidos.
+          Usamos estos datos para agilizar tus compras y contactarte por tus pedidos. Con tu DNI o
+          teléfono podés ingresar a tu cuenta.
         </p>
 
         <form className="mt-5 space-y-4" onSubmit={saveProfile}>
@@ -104,14 +107,17 @@ export default function AccountProfile({ user }) {
               />
             </div>
             <div>
-              <label className="field-label" htmlFor="profile-email">Email</label>
+              <label className="field-label" htmlFor="profile-email">Email (opcional)</label>
               <input
                 id="profile-email"
-                value={user?.email || ''}
-                readOnly
-                className="field-input cursor-not-allowed opacity-70"
+                type="email"
+                maxLength={160}
+                autoComplete="email"
+                value={form.email}
+                onChange={(event) => setForm({ ...form, email: event.target.value })}
+                className="field-input"
+                placeholder="Para recuperar tu contraseña"
               />
-              <p className="mt-1 text-xs text-muted">Para cambiar el email, contactanos.</p>
             </div>
             <div>
               <label className="field-label" htmlFor="profile-phone">Teléfono</label>
@@ -128,12 +134,17 @@ export default function AccountProfile({ user }) {
               <input
                 id="profile-dni"
                 maxLength={20}
+                inputMode="numeric"
                 value={form.dni}
                 onChange={(event) => setForm({ ...form, dni: event.target.value })}
                 className="field-input"
               />
             </div>
           </div>
+          <p className="rounded-base bg-surface p-3 text-xs leading-5 text-muted">
+            Ingresás con tu DNI o teléfono. Si cargaste tu DNI, teléfono o email en una compra o
+            suscripción anterior, la vinculamos automáticamente a tu cuenta.
+          </p>
 
           {profileError ? <p className="text-sm text-error">{profileError}</p> : null}
           {profileMessage ? <p className="text-sm text-primary">{profileMessage}</p> : null}

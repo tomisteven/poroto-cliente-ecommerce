@@ -60,6 +60,24 @@ function ArrowUpRightIcon({ className = 'h-4 w-4' }) {
   );
 }
 
+function UserIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5 20a7 7 0 0 1 14 0" />
+    </svg>
+  );
+}
+
 export default async function SiteHeader() {
   const [settings, categoryData, navigation, bannerData] = await Promise.all([
     getPublicSettings(),
@@ -163,9 +181,11 @@ export default async function SiteHeader() {
           <div className="order-2 ml-auto flex items-center gap-1.5 sm:gap-2 xl:order-3 xl:ml-0 xl:flex-1 xl:justify-end">
             <Link
               href="/cuenta"
-              className="hidden h-9 items-center rounded-full px-2.5 text-[13px] font-bold text-brand-ink/70 transition hover:text-brand-orange md:inline-flex"
+              aria-label="Mi cuenta"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-brand-ink/10 bg-background text-brand-ink transition hover:border-brand-orange hover:text-brand-orange xl:h-9 xl:w-auto xl:gap-1.5 xl:border-0 xl:px-2.5 xl:text-[13px] xl:font-bold xl:text-brand-ink/70 xl:hover:text-brand-orange"
             >
-              Mi cuenta
+              <UserIcon className="h-4 w-4" />
+              <span className="hidden xl:inline">Mi cuenta</span>
             </Link>
             <CartLink />
             {waLink ? (

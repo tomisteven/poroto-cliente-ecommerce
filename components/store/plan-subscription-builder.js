@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { apiFetch } from '@/lib/api';
+import { useAuthStore } from '@/lib/auth-store';
 import { formatCurrency, formatNumber } from '@/lib/format';
 
 const initialContact = {
@@ -143,6 +144,42 @@ export default function PlanSubscriptionBuilder({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [created, setCreated] = useState(null);
+  const user = useAuthStore((state) => state.user);
+  const authStatus = useAuthStore((state) => state.status);
+  const fetchMe = useAuthStore((state) => state.fetchMe);
+
+  useEffect(() => {
+    if (authStatus === 'idle') fetchMe();
+  }, [authStatus, fetchMe]);
+
+  useEffect(() => {
+    if (!user) return;
+    setContact((current) => ({
+      ...current,
+      firstName: current.firstName || user.name?.split(' ')[0] || '',
+      lastName: current.lastName || user.name?.split(' ').slice(1).join(' ') || '',
+      email: current.email || user.email || '',
+      phone: current.phone || user.phone || '',
+      dni: current.dni || user.dni || '',
+    }));
+    const saved =
+      user.addresses?.find((item) => item.isDefault) || user.addresses?.[0];
+    if (saved) {
+      setAddress((current) => {
+        if (current.street) return current;
+        return {
+          ...current,
+          street: saved.street || '',
+          number: saved.number || '',
+          floor: saved.floor || '',
+          city: saved.city || '',
+          province: saved.province || '',
+          postalCode: saved.postalCode || '',
+          references: saved.references || '',
+        };
+      });
+    }
+  }, [user]);
 
   const variant = variants.find((item) => item.key === variantKey) || variants[0] || null;
   const basePrice = Number(variant?.price) || Number(plan.price) || 0;
@@ -316,12 +353,22 @@ export default function PlanSubscriptionBuilder({
               </a>
             ) : null}
             <Link
+              href="/cuenta"
+              className="inline-flex items-center justify-center rounded-full bg-brand-purple px-5 py-3 text-sm font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-brand-purple/90"
+            >
+              Seguir mi suscripción en Mi cuenta
+            </Link>
+            <Link
               href="/suscripcion#planes"
               className="inline-flex items-center justify-center rounded-full border border-brand-ink/10 bg-brand-cream/60 px-5 py-3 text-sm font-extrabold text-brand-ink/70"
             >
               Volver a los planes
             </Link>
           </div>
+          <p className="mt-4 text-xs leading-5 text-brand-ink/50">
+            Entrá a Mi cuenta con tu DNI o celular. Si todavía no tenés cuenta, creala en un
+            minuto y vas a ver esta suscripción.
+          </p>
         </div>
       </div>
     );
@@ -591,6 +638,20 @@ export default function PlanSubscriptionBuilder({
                     value={contact.email}
                     onChange={(event) => setContact({ ...contact, email: event.target.value })}
                   />
+                </label>
+                <label className="block sm:col-span-2">
+                  <span className="field-label">DNI (opcional)</span>
+                  <input
+                    className="field-input"
+                    inputMode="numeric"
+                    value={contact.dni}
+                    onChange={(event) => setContact({ ...contact, dni: event.target.value })}
+                    placeholder="Ej: 38.456.789"
+                  />
+                  <span className="mt-1 block text-[11px] leading-4 text-brand-ink/45">
+                    Lo usamos para vincular tu suscripción a Mi cuenta. También podés ingresar
+                    con tu celular.
+                  </span>
                 </label>
                 <label className="block sm:col-span-2">
                   <span className="field-label">Calle *</span>
