@@ -1,6 +1,14 @@
 import Link from 'next/link';
 
-const TEMPLATE_IDS = new Set(['onda', 'bloques', 'editorial', 'impacto']);
+const TEMPLATE_IDS = new Set([
+  'onda',
+  'bloques',
+  'editorial',
+  'impacto',
+  'animal-onda',
+  'animal-circulo',
+  'animal-escenario',
+]);
 
 const DEFAULT_CONTENT = {
   template: 'onda',
@@ -187,6 +195,34 @@ function HeroImage({ image, alt, className = '' }) {
       aria-hidden="true"
     >
       <PawIcon className="h-24 w-24 opacity-40 sm:h-32 sm:w-32" />
+    </div>
+  );
+}
+
+function CutoutPet({ image, alt, className = '' }) {
+  if (!image) {
+    return (
+      <div className={`relative flex items-end justify-center ${className}`} aria-hidden="true">
+        <div className="flex aspect-[4/5] h-[82%] max-w-[82%] items-center justify-center rounded-[45%_55%_46%_54%/52%_44%_56%_48%] bg-white/55 text-brand-orange/75 shadow-inner">
+          <PawIcon className="h-24 w-24 sm:h-32 sm:w-32" />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className={`relative flex items-end justify-center ${className}`}>
+      <span
+        className="pointer-events-none absolute bottom-1 left-1/2 h-6 w-[58%] -translate-x-1/2 rounded-[100%] bg-brand-ink/20 blur-md sm:h-8"
+        aria-hidden="true"
+      />
+      <img
+        src={image}
+        alt={alt}
+        className="relative z-10 h-full w-full object-contain object-bottom drop-shadow-[0_28px_28px_rgba(23,33,43,0.28)]"
+        loading="eager"
+        fetchPriority="high"
+        decoding="async"
+      />
     </div>
   );
 }
@@ -609,6 +645,354 @@ function ImpactoTemplate({ data }) {
   );
 }
 
+function AnimalOndaTemplate({ data }) {
+  return (
+    <section className="relative overflow-hidden bg-brand-cream">
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-sun/30 blur-3xl" />
+        <div className="absolute -right-16 bottom-0 h-80 w-80 rounded-full bg-brand-teal/10 blur-3xl" />
+      </div>
+
+      <div className="container-page relative grid grid-cols-1 items-center gap-6 py-8 sm:gap-8 sm:py-10 lg:grid-cols-[1fr_1fr] lg:gap-10 lg:py-10">
+        <div className="relative z-20 min-w-0">
+          {data.subtitle ? (
+            <p className="inline-flex items-center gap-2 rounded-full border border-brand-ink/10 bg-white/85 px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-ink shadow-sm backdrop-blur sm:text-[11px]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-orange" aria-hidden="true" />
+              {data.subtitle}
+            </p>
+          ) : null}
+
+          <h1 className="mt-4 text-4xl font-black leading-[0.95] tracking-[-0.04em] text-brand-ink sm:text-5xl lg:text-[3.5rem] xl:text-[4rem]">
+            {data.title ? <span className="block">{data.title}</span> : null}
+            {data.titleHighlight ? (
+              <span className="mt-1 block text-brand-orange">{data.titleHighlight}</span>
+            ) : null}
+          </h1>
+
+          {data.text ? (
+            <p className="mt-5 max-w-lg text-base font-medium leading-7 text-brand-ink/65 sm:text-lg sm:leading-8">
+              {data.text}
+            </p>
+          ) : null}
+
+          <div className="mt-7 flex flex-wrap items-center gap-4">
+            <Link
+              href={data.link}
+              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange py-2 pl-7 pr-2.5 text-base font-black uppercase tracking-[0.04em] text-white shadow-[0_20px_45px_-16px_rgba(252,139,44,0.95)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-coral"
+            >
+              {data.buttonText || 'Ver productos'}
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-orange shadow-sm transition group-hover:scale-105">
+                <ArrowUpRightIcon className="h-5 w-5" />
+              </span>
+            </Link>
+            <DoodleArrow className="hidden h-14 w-14 -rotate-12 text-brand-teal sm:block" />
+          </div>
+
+          {data.highlights.length ? (
+            <div className="mt-8 grid max-w-2xl gap-3 sm:grid-cols-3">
+              {data.highlights.map((item, index) => (
+                <div key={`${item.title}-${index}`} className="flex items-start gap-2.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-orange shadow-sm">
+                    <HighlightIcon name={HIGHLIGHT_ICONS[index] || 'shield'} className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-black uppercase leading-tight tracking-[0.04em] text-brand-ink">
+                      {item.title}
+                    </p>
+                    {item.text ? (
+                      <p className="mt-0.5 text-[10px] leading-snug text-brand-ink/55">{item.text}</p>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="relative min-h-[360px] sm:min-h-[440px] lg:min-h-[540px]">
+          <svg
+            viewBox="0 0 600 600"
+            className="absolute inset-0 h-full w-full"
+            aria-hidden="true"
+            preserveAspectRatio="xMidYMid slice"
+          >
+            <defs>
+              <linearGradient id="animal-onda-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#c5ebff" />
+                <stop offset="55%" stopColor="#e4f7ea" />
+                <stop offset="100%" stopColor="#ffe7b3" />
+              </linearGradient>
+              <linearGradient id="animal-onda-hill" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#9addc6" />
+                <stop offset="100%" stopColor="#5cc8a8" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M310 24C458 6 578 110 568 272c-8 152-92 306-254 314C148 594 34 472 34 296 34 152 162 43 310 24Z"
+              fill="url(#animal-onda-sky)"
+            />
+            <path
+              d="M34 438c132-92 332-90 534 18v138H34Z"
+              fill="url(#animal-onda-hill)"
+            />
+            <path
+              d="M34 296C34 152 162 43 310 24c46-6 90-2 130 9-90 494-310 548-406 530-10-86-6-181 0-267Z"
+              fill="#ffffff"
+              opacity="0.24"
+            />
+            <circle cx="472" cy="138" r="64" fill="#ffd23f" opacity="0.95" />
+            <circle cx="118" cy="140" r="12" fill="#fc8b2c" opacity="0.55" />
+            <circle cx="500" cy="342" r="9" fill="#ffffff" opacity="0.85" />
+            <circle cx="88" cy="320" r="8" fill="#ffffff" opacity="0.75" />
+            <circle cx="432" cy="88" r="6" fill="#ffffff" opacity="0.8" />
+          </svg>
+
+          <div className="absolute left-4 top-8 z-20 hidden items-center gap-1.5 sm:flex" aria-hidden="true">
+            <span className="h-1.5 w-7 -rotate-[28deg] rounded-full bg-brand-teal" />
+            <span className="h-1.5 w-7 -rotate-[8deg] rounded-full bg-brand-teal" />
+            <span className="h-1.5 w-7 rotate-[14deg] rounded-full bg-brand-teal" />
+          </div>
+
+          <CutoutPet
+            image={data.image}
+            alt={data.imageAlt}
+            className="relative z-10 h-[360px] w-full sm:h-[440px] lg:h-[540px]"
+          />
+
+          <DoodleHeart className="absolute right-5 top-16 z-20 hidden h-8 w-8 rotate-12 text-brand-orange sm:block" />
+
+          {data.badgeText ? (
+            <HeroBadge
+              text={data.badgeText}
+              className="absolute bottom-3 right-3 z-30 -rotate-6 bg-brand-sun text-brand-ink sm:bottom-5 sm:right-6"
+            />
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function AnimalCirculoTemplate({ data }) {
+  return (
+    <section className="relative overflow-hidden bg-white">
+      <div
+        className="pointer-events-none absolute inset-0 opacity-35"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 1px 1px, rgba(23,33,43,0.12) 1px, transparent 0)",
+          backgroundSize: '26px 26px',
+        }}
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brand-sun/30 blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -left-20 bottom-0 h-72 w-72 rounded-full bg-brand-teal/15 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div className="container-page relative grid grid-cols-1 items-center gap-6 py-8 sm:gap-8 sm:py-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:py-10">
+        <div className="relative z-20 min-w-0">
+          {data.subtitle ? (
+            <p className="inline-flex items-center gap-2 rounded-full bg-brand-orange/10 px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange sm:text-[11px]">
+              <PawIcon className="h-3 w-3" />
+              {data.subtitle}
+            </p>
+          ) : null}
+
+          <h1 className="mt-4 text-4xl font-black leading-[0.96] tracking-[-0.04em] text-brand-ink sm:text-5xl lg:text-[3.5rem] xl:text-[4rem]">
+            {data.title ? <span className="block">{data.title}</span> : null}
+            {data.titleHighlight ? (
+              <span className="mt-1 block text-brand-coral">{data.titleHighlight}</span>
+            ) : null}
+          </h1>
+
+          {data.text ? (
+            <p className="mt-5 max-w-lg text-base leading-7 text-brand-ink/65 sm:text-lg sm:leading-8">
+              {data.text}
+            </p>
+          ) : null}
+
+          <div className="mt-7">
+            <Link
+              href={data.link}
+              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange px-6 py-3.5 text-base font-black text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral"
+            >
+              {data.buttonText || 'Ver productos'}
+              <ArrowUpRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          </div>
+
+          {data.highlights.length ? (
+            <div className="mt-7 max-w-lg space-y-2.5">
+              {data.highlights.map((item, index) => (
+                <div
+                  key={`${item.title}-${index}`}
+                  className="flex items-start gap-3 rounded-2xl border border-brand-ink/5 bg-brand-cream/60 px-3.5 py-2.5"
+                >
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                      index % 3 === 0
+                        ? 'bg-brand-sun text-brand-ink'
+                        : index % 3 === 1
+                          ? 'bg-brand-mint text-brand-teal'
+                          : 'bg-brand-rose text-brand-coral'
+                    }`}
+                  >
+                    <HighlightIcon name={HIGHLIGHT_ICONS[index] || 'shield'} className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-black uppercase leading-tight tracking-[0.04em] text-brand-ink">
+                      {item.title}
+                    </p>
+                    {item.text ? (
+                      <p className="mt-0.5 text-[11px] leading-snug text-brand-ink/55">{item.text}</p>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="relative flex min-h-[360px] items-center justify-center sm:min-h-[450px] lg:min-h-[550px]">
+          <div className="absolute left-1/2 top-1/2 aspect-square h-[82%] max-w-full -translate-x-1/2 -translate-y-[54%] rounded-full bg-brand-sun shadow-glow ring-[10px] ring-brand-orange/15" aria-hidden="true">
+            <div className="absolute inset-[9%] rounded-full border-2 border-dashed border-brand-ink/10" />
+            <PawIcon className="absolute left-[12%] top-[20%] h-8 w-8 rotate-[-18deg] text-white/55" />
+            <PawIcon className="absolute bottom-[16%] right-[12%] h-9 w-9 rotate-[16deg] text-white/50" />
+          </div>
+          <div className="absolute left-[8%] top-[12%] h-5 w-5 rounded-full bg-brand-teal/70" aria-hidden="true" />
+          <div className="absolute right-[10%] top-[18%] h-3.5 w-3.5 rounded-full bg-brand-coral/70" aria-hidden="true" />
+          <div className="absolute bottom-[18%] left-[4%] h-3 w-3 rounded-full bg-brand-orange/70" aria-hidden="true" />
+
+          <CutoutPet
+            image={data.image}
+            alt={data.imageAlt}
+            className="relative z-10 h-[360px] w-full sm:h-[450px] lg:h-[550px]"
+          />
+
+          <DoodleSpark className="absolute -right-1 top-9 z-20 hidden h-10 w-10 text-brand-teal sm:block" />
+          <DoodleHeart className="absolute bottom-10 left-5 z-20 hidden h-8 w-8 -rotate-12 text-brand-coral sm:block" />
+
+          {data.badgeText ? (
+            <div className="absolute bottom-4 left-4 z-30 inline-flex max-w-[82%] rotate-[-4deg] items-center gap-2 rounded-full bg-white px-4 py-2 text-[10px] font-black uppercase tracking-[0.08em] text-brand-orange shadow-soft sm:bottom-6 sm:left-8">
+              <PawIcon className="h-3.5 w-3.5 shrink-0" />
+              <span className="line-clamp-1">{data.badgeText}</span>
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function AnimalEscenarioTemplate({ data }) {
+  return (
+    <section className="relative overflow-hidden bg-gradient-to-br from-brand-lilac via-white to-brand-mint">
+      <div
+        className="pointer-events-none absolute -left-24 top-6 h-72 w-72 rounded-full bg-brand-sun/30 blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-brand-teal/20 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div className="container-page relative grid grid-cols-1 items-center gap-6 py-8 sm:gap-8 sm:py-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-12 lg:py-10">
+        <div className="relative order-2 min-h-[370px] sm:min-h-[450px] lg:order-1 lg:min-h-[550px]">
+          <div className="absolute inset-x-3 bottom-9 top-0 overflow-hidden rounded-t-[12rem] rounded-b-[2.5rem] bg-gradient-to-b from-brand-teal/25 via-brand-mint to-brand-sun/60">
+            <div className="absolute -right-10 top-16 h-32 w-32 rounded-full bg-white/55" aria-hidden="true" />
+            <div className="absolute left-6 top-10 h-16 w-16 rounded-full bg-brand-sun/80" aria-hidden="true" />
+            <PawIcon className="absolute bottom-16 left-7 h-20 w-20 rotate-[-18deg] text-brand-teal/20" />
+            <PawIcon className="absolute right-8 top-32 h-12 w-12 rotate-[16deg] text-white/60" />
+            <span className="absolute left-[24%] top-[22%] h-2.5 w-2.5 rounded-full bg-brand-coral/70" aria-hidden="true" />
+            <span className="absolute right-[26%] top-[18%] h-2 w-2 rounded-full bg-brand-purple/50" aria-hidden="true" />
+            <span className="absolute right-[18%] top-[52%] h-2.5 w-2.5 rounded-full bg-brand-orange/60" aria-hidden="true" />
+          </div>
+          <div
+            className="absolute bottom-2 left-1/2 z-20 h-12 w-[78%] -translate-x-1/2 rounded-[100%] bg-brand-teal/20"
+            aria-hidden="true"
+          />
+
+          <CutoutPet
+            image={data.image}
+            alt={data.imageAlt}
+            className="absolute inset-x-5 bottom-5 top-5 z-10"
+          />
+
+          <DoodleSpark className="absolute -left-1 top-8 z-30 hidden h-9 w-9 text-brand-orange sm:block" />
+          <DoodleHeart className="absolute -right-1 bottom-16 z-30 hidden h-8 w-8 rotate-12 text-brand-coral sm:block" />
+
+          {data.badgeText ? (
+            <div className="absolute left-4 top-5 z-30 inline-flex max-w-[82%] rotate-[-3deg] items-center gap-2 rounded-full bg-white px-4 py-2 text-[10px] font-black uppercase tracking-[0.08em] text-brand-orange shadow-soft sm:left-7 sm:top-7">
+              <PawIcon className="h-3.5 w-3.5 shrink-0" />
+              <span className="line-clamp-1">{data.badgeText}</span>
+            </div>
+          ) : null}
+        </div>
+
+        <div className="order-1 min-w-0 lg:order-2">
+          {data.subtitle ? (
+            <p className="inline-flex items-center gap-2 rounded-full border border-brand-ink/10 bg-white/80 px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-ink shadow-sm backdrop-blur sm:text-[11px]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-teal" aria-hidden="true" />
+              {data.subtitle}
+            </p>
+          ) : null}
+
+          <h1 className="mt-4 text-4xl font-black leading-[0.96] tracking-[-0.04em] text-brand-ink sm:text-5xl lg:text-[3.5rem] xl:text-[4rem]">
+            {data.title ? <span className="block">{data.title}</span> : null}
+            {data.titleHighlight ? (
+              <span className="mt-1 block text-brand-teal">{data.titleHighlight}</span>
+            ) : null}
+          </h1>
+
+          {data.text ? (
+            <p className="mt-5 max-w-xl text-base leading-7 text-brand-ink/65 sm:text-lg sm:leading-8">
+              {data.text}
+            </p>
+          ) : null}
+
+          <div className="mt-7">
+            <Link
+              href={data.link}
+              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange py-2 pl-7 pr-2.5 text-base font-black uppercase tracking-[0.04em] text-white shadow-[0_20px_45px_-16px_rgba(252,139,44,0.95)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-coral"
+            >
+              {data.buttonText || 'Ver productos'}
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-orange shadow-sm transition group-hover:scale-105">
+                <ArrowUpRightIcon className="h-5 w-5" />
+              </span>
+            </Link>
+          </div>
+
+          {data.highlights.length ? (
+            <div className="mt-8 grid max-w-2xl gap-2.5 sm:grid-cols-3">
+              {data.highlights.map((item, index) => (
+                <div
+                  key={`${item.title}-${index}`}
+                  className="rounded-2xl border border-white bg-white/80 p-3 shadow-sm backdrop-blur"
+                >
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-cream text-brand-orange">
+                    <HighlightIcon name={HIGHLIGHT_ICONS[index] || 'shield'} className="h-4 w-4" />
+                  </span>
+                  <p className="mt-2 text-[11px] font-black uppercase leading-tight tracking-[0.04em] text-brand-ink">
+                    {item.title}
+                  </p>
+                  {item.text ? (
+                    <p className="mt-1 text-[10px] leading-snug text-brand-ink/55">{item.text}</p>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function HeroCarousel({ section }) {
   const rawBanner = section?.data?.banners?.[0] || null;
   const data = normalizeBanner(rawBanner);
@@ -620,6 +1004,12 @@ export default function HeroCarousel({ section }) {
       return <EditorialTemplate data={data} />;
     case 'impacto':
       return <ImpactoTemplate data={data} />;
+    case 'animal-onda':
+      return <AnimalOndaTemplate data={data} />;
+    case 'animal-circulo':
+      return <AnimalCirculoTemplate data={data} />;
+    case 'animal-escenario':
+      return <AnimalEscenarioTemplate data={data} />;
     case 'onda':
     default:
       return <OndaTemplate data={data} />;

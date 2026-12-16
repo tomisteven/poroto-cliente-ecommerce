@@ -142,6 +142,24 @@ const HERO_TEMPLATES = [
     label: 'Impacto naranja',
     description: 'Fondo naranja con letras blancas y foto destacada a la derecha.',
   },
+  {
+    value: 'animal-onda',
+    label: 'Onda animal',
+    cutout: true,
+    description: 'PNG sin fondo de tu mascota sobre un paisaje orgánico con estilo de referencia.',
+  },
+  {
+    value: 'animal-circulo',
+    label: 'Círculo pop',
+    cutout: true,
+    description: 'PNG sin fondo de tu mascota sobre un gran círculo amarillo con anillos y detalles.',
+  },
+  {
+    value: 'animal-escenario',
+    label: 'Escenario',
+    cutout: true,
+    description: 'PNG sin fondo de tu mascota sobre un arco pastel con podio y confeti.',
+  },
 ];
 const HERO_TEMPLATE_LABELS = Object.fromEntries(
   HERO_TEMPLATES.map((template) => [template.value, template.label])
@@ -156,6 +174,39 @@ function normalizeHeroHighlights(highlights) {
 }
 
 function TemplateThumb({ template }) {
+  if (template === 'animal-onda') {
+    return (
+      <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-brand-ink/10 bg-brand-cream">
+        <span className="absolute left-2 top-3 h-1 w-6 rounded bg-brand-ink/70" />
+        <span className="absolute left-2 top-5 h-1.5 w-7 rounded bg-brand-orange" />
+        <span className="absolute left-2 bottom-3 h-1 w-5 rounded bg-brand-ink/25" />
+        <span className="absolute right-1.5 top-2 h-12 w-9 rounded-[45%_55%_48%_52%/52%_44%_56%_48%] bg-brand-teal/40" />
+        <span className="absolute bottom-2 right-3 h-5 w-5 rounded-full bg-brand-sun" />
+      </span>
+    );
+  }
+  if (template === 'animal-circulo') {
+    return (
+      <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-brand-ink/10 bg-white">
+        <span className="absolute left-2 top-3 h-1 w-6 rounded bg-brand-ink/70" />
+        <span className="absolute left-2 top-5 h-1.5 w-7 rounded bg-brand-coral" />
+        <span className="absolute left-2 bottom-3 h-1 w-5 rounded bg-brand-ink/25" />
+        <span className="absolute right-2 top-2 h-12 w-12 rounded-full bg-brand-sun" />
+        <span className="absolute right-5 bottom-2 h-5 w-5 rounded-full bg-brand-orange/80" />
+      </span>
+    );
+  }
+  if (template === 'animal-escenario') {
+    return (
+      <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-brand-ink/10 bg-brand-lilac">
+        <span className="absolute left-3 top-2 h-12 w-9 rounded-t-[1.8rem] rounded-b-md bg-brand-mint" />
+        <span className="absolute bottom-2 left-4 h-2 w-7 rounded-full bg-brand-teal/35" />
+        <span className="absolute right-2 top-4 h-1 w-6 rounded bg-brand-ink/70" />
+        <span className="absolute right-2 top-6 h-1.5 w-7 rounded bg-brand-teal" />
+        <span className="absolute right-2 bottom-3 h-1 w-5 rounded bg-brand-ink/25" />
+      </span>
+    );
+  }
   if (template === 'bloques') {
     return (
       <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-brand-ink/10 bg-brand-cream">
@@ -794,7 +845,9 @@ export default function AdminContentPage() {
         <Alert tone="info" title="Plantillas de portada">
           El diseño de cada plantilla es fijo: elegís una, subís la foto y cambiás los textos.
           Al activar una portada, las demás se desactivan automáticamente para que se vea solo
-          esa. Si dejás un texto vacío, ese elemento no se muestra.
+          esa. Si dejás un texto vacío, ese elemento no se muestra. Las plantillas{' '}
+          <strong>Onda animal</strong>, <strong>Círculo pop</strong> y <strong>Escenario</strong>{' '}
+          están pensadas para un <strong>PNG de tu mascota sin fondo</strong> (fondo transparente).
         </Alert>
 
         <div>
@@ -816,8 +869,15 @@ export default function AdminContentPage() {
                 >
                   <TemplateThumb template={template.value} />
                   <span className="min-w-0">
-                    <span className="block text-sm font-extrabold text-text">
-                      {template.label}
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      <span className="block text-sm font-extrabold text-text">
+                        {template.label}
+                      </span>
+                      {template.cutout ? (
+                        <span className="rounded-full bg-brand-teal/10 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-brand-teal">
+                          PNG sin fondo
+                        </span>
+                      ) : null}
                     </span>
                     <span className="mt-1 block text-xs leading-5 text-muted">
                       {template.description}
@@ -834,17 +894,24 @@ export default function AdminContentPage() {
         </div>
 
         <div className="rounded-base border border-border bg-surface p-3">
-          <p className="field-label">Foto principal</p>
+          <p className="field-label">
+            {selectedTemplate.cutout ? 'PNG de tu mascota (sin fondo)' : 'Foto principal'}
+          </p>
           <p className="mb-3 text-xs leading-5 text-muted">
-            Es la única foto que tenés que cargar. Se adapta y recorta automáticamente según la
-            plantilla. Recomendado: una foto nítida de tu mascota o del local.
+            {selectedTemplate.cutout
+              ? 'Subí un PNG de tu mascota con fondo transparente (sin fondo, hasta 4 MB). Se muestra recortada, con sombra y sobre el fondo decorativo de la plantilla. No necesita fondo.'
+              : 'Es la única foto que tenés que cargar. Se adapta y recorta automáticamente según la plantilla. Recomendado: una foto nítida de tu mascota o del local.'}
           </p>
           <div className="flex flex-wrap items-center gap-3">
             {image?.url ? (
               <img
                 src={image.url}
                 alt=""
-                className="h-24 w-40 rounded-base border border-border object-cover"
+                className={`h-24 w-40 rounded-base border border-border ${
+                  selectedTemplate.cutout
+                    ? 'bg-brand-cream object-contain p-1'
+                    : 'object-cover'
+                }`}
               />
             ) : (
               <span className="flex h-24 w-40 items-center justify-center rounded-base border border-dashed border-border bg-background text-[10px] font-semibold text-muted">
