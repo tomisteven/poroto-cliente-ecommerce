@@ -20,6 +20,7 @@ const PAYMENT_LABELS = {
   mercadopago: 'Mercado Pago',
   transferencia: 'Transferencia bancaria',
   efectivo: 'Efectivo al retirar',
+  whatsapp: 'Pago por WhatsApp',
 };
 
 export default function OrderDetail({ orderNumber, initialEmail = '', settings }) {

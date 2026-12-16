@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
-import { cartPayload, cartSubtotal, cartWeight, itemSubtotal, useCartStore } from '@/lib/cart-store';
+import { cartPayload, cartSubtotal, cartWeight, useCartStore } from '@/lib/cart-store';
 import { useAuthStore } from '@/lib/auth-store';
 import { formatCurrency, formatNumber } from '@/lib/format';
 import LocationPicker from '@/components/store/location-picker';
@@ -51,74 +51,68 @@ function normalizeWhatsAppNumber(value) {
   return digits;
 }
 
-function buildWhatsAppOrderMessage({
-  reference,
-  items,
-  customer,
-  address,
-  deliveryMethod,
-  shipping,
-  subtotal,
-  coupon,
-  shippingCost,
-  total,
-  notes,
-  intro,
-}) {
+function buildWhatsAppOrderMessage({ order, intro }) {
   const lines = [];
   if (intro) lines.push(intro, '');
-  lines.push(`Pedido web ${reference}`);
+  lines.push(`Pedido ${order.orderNumber}`);
   lines.push('');
   lines.push('Productos:');
-  items.forEach((item) => {
+  (order.items || []).forEach((item) => {
     const detail =
       item.type === 'bulk'
         ? `${formatNumber(item.kg, { maximumFractionDigits: 3 })} kg de ${item.name}`
         : `${item.quantity} x ${item.name}`;
-    lines.push(`• ${detail} — ${formatCurrency(itemSubtotal(item))}`);
+    lines.push(`• ${detail} — ${formatCurrency(item.subtotal)}`);
   });
   lines.push('');
-  lines.push(`Subtotal: ${formatCurrency(subtotal)}`);
-  if (coupon) {
-    lines.push(`Cupón: ${coupon.code} (-${formatCurrency(coupon.discount || 0)})`);
+  lines.push(`Subtotal: ${formatCurrency(order.totals?.subtotal)}`);
+  if (Number(order.totals?.discount) > 0) {
+    if (order.coupon?.code) {
+      lines.push(`Cupón ${order.coupon.code}: -${formatCurrency(order.coupon.discount || 0)}`);
+    } else {
+      lines.push(`Descuento: -${formatCurrency(order.totals.discount)}`);
+    }
   }
-  if (deliveryMethod === 'pickup') {
+  if (order.deliveryMethod === 'pickup') {
     lines.push('Entrega: retiro en el local');
     lines.push('Envío: sin costo');
   } else {
+    const orderAddress = order.shipping?.address || {};
     const addressLine = [
-      address.street,
-      address.number,
-      address.floor,
-      address.city,
-      address.province,
-      address.postalCode ? `CP ${address.postalCode}` : '',
+      orderAddress.street,
+      orderAddress.number,
+      orderAddress.floor,
+      orderAddress.city,
+      orderAddress.province,
+      orderAddress.postalCode ? `CP ${orderAddress.postalCode}` : '',
     ]
       .filter(Boolean)
       .join(', ');
     lines.push(`Entrega: envío a domicilio — ${addressLine || 'dirección a confirmar'}`);
+    const orderShippingCost = Number(order.shipping?.cost) || 0;
     lines.push(
       `Envío: ${
-        shipping
-          ? shipping.freeShippingApplied
-            ? 'sin costo'
-            : formatCurrency(shippingCost)
-          : 'a coordinar'
+        order.shipping?.freeShippingApplied
+          ? 'sin costo'
+          : orderShippingCost > 0
+            ? formatCurrency(orderShippingCost)
+            : 'a coordinar'
       }`
     );
   }
-  lines.push(`Total estimado: ${formatCurrency(total)}`);
+  lines.push(`Total: ${formatCurrency(order.totals?.total)}`);
   lines.push('Pago: a coordinar por WhatsApp');
   lines.push('');
-  lines.push(
-    `Cliente: ${customer.firstName} ${customer.lastName}`.trim()
-  );
-  lines.push(`Teléfono: ${customer.phone}`);
-  if (customer.email) lines.push(`Email: ${customer.email}`);
-  if (address.references) lines.push(`Referencias: ${address.references}`);
-  if (notes) {
+  const orderCustomer = order.customer || {};
+  const customerName = `${orderCustomer.firstName || ''} ${orderCustomer.lastName || ''}`.trim();
+  lines.push(`Cliente: ${customerName}`);
+  lines.push(`Teléfono: ${orderCustomer.phone || ''}`);
+  if (orderCustomer.email) lines.push(`Email: ${orderCustomer.email}`);
+  const references = order.shipping?.address?.references;
+  if (references) lines.push(`Referencias: ${references}`);
+  if (order.notes) {
     lines.push('');
-    lines.push(`Notas: ${notes}`);
+    lines.push(`Notas: ${order.notes}`);
   }
   return lines.join('\n');
 }
@@ -272,17 +266,17 @@ export default function CheckoutForm({ settings }) {
       <div className="mx-auto max-w-2xl space-y-4">
         <div className="surface-card p-8 text-center">
           <p className="text-4xl">💬</p>
-          <h2 className="mt-3 text-2xl font-extrabold">Pedido listo para enviar</h2>
+          <h2 className="mt-3 text-2xl font-extrabold">Pedido registrado</h2>
           <p className="mt-2 text-sm leading-6 text-muted">
-            Abrí WhatsApp y enviá el mensaje. El pedido queda confirmado cuando lo respondemos.
+            Guardamos tu pedido y te abrimos WhatsApp con el resumen. Enviá el mensaje para
+            coordinar el pago y la entrega.
           </p>
           <div className="mt-4 rounded-base bg-surface p-4 text-left text-xs text-muted">
             <p>
-              <strong className="text-text">Referencia:</strong> {whatsappSent.reference}
+              <strong className="text-text">Pedido:</strong> {whatsappSent.reference}
             </p>
             <p className="mt-1">
-              <strong className="text-text">Total estimado:</strong>{' '}
-              {formatCurrency(whatsappSent.total)}
+              <strong className="text-text">Total:</strong> {formatCurrency(whatsappSent.total)}
             </p>
             <p className="mt-1">
               <strong className="text-text">Productos:</strong> {whatsappSent.itemCount}
@@ -292,27 +286,27 @@ export default function CheckoutForm({ settings }) {
             href={whatsappSent.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-primary mt-5 w-full"
+            className="btn-primary mt-5 block w-full text-center"
           >
             Abrir WhatsApp
           </a>
+          {whatsappSent.email ? (
+            <Link
+              href={`/pedido/${whatsappSent.reference}?email=${encodeURIComponent(whatsappSent.email)}`}
+              className="btn-outline mt-2 block w-full text-center"
+            >
+              Ver estado del pedido
+            </Link>
+          ) : null}
           <button
             type="button"
             onClick={() => {
-              clear();
               setWhatsappSent(null);
               router.push('/productos');
             }}
             className="btn-outline mt-2 w-full"
           >
-            Vaciar carrito y seguir comprando
-          </button>
-          <button
-            type="button"
-            onClick={() => setWhatsappSent(null)}
-            className="mt-3 text-xs font-semibold text-muted hover:text-primary"
-          >
-            Volver a editar el pedido
+            Seguir comprando
           </button>
         </div>
         <p className="text-center text-xs text-muted">
@@ -391,6 +385,7 @@ export default function CheckoutForm({ settings }) {
     setError('');
     setInfo('');
     setLoading(true);
+    let waWindow = null;
 
     try {
       if (isWhatsapp) {
@@ -403,31 +398,60 @@ export default function CheckoutForm({ settings }) {
           );
         }
 
-        const reference = `WEB-${Date.now().toString(36).toUpperCase()}`;
+        // Abrimos la pestaña antes del await para que el navegador no la bloquee.
+        waWindow = window.open('', '_blank');
+
+        const shippingPayload =
+          deliveryMethod === 'delivery'
+            ? {
+                ...address,
+                ...(Number.isFinite(locationCoords.lat) && Number.isFinite(locationCoords.lng)
+                  ? { lat: locationCoords.lat, lng: locationCoords.lng }
+                  : {}),
+              }
+            : {};
+
+        const data = await apiFetch('/api/storefront/orders', {
+          method: 'POST',
+          body: {
+            customer,
+            items: cartPayload(items),
+            deliveryMethod,
+            shipping: shippingPayload,
+            paymentMethod: 'whatsapp',
+            couponCode: coupon?.code || '',
+            notes,
+          },
+        });
+
+        const order = data.order;
         const message = buildWhatsAppOrderMessage({
-          reference,
-          items,
-          customer,
-          address,
-          deliveryMethod,
-          shipping,
-          subtotal,
-          coupon,
-          shippingCost,
-          total,
-          notes,
+          order,
           intro: settings?.checkout?.whatsappMessage || '',
         });
         const link = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 
         setWhatsappSent({
           link,
-          reference,
-          total,
-          itemCount: items.length,
+          reference: order.orderNumber,
+          total: order.totals?.total,
+          itemCount: order.items?.length || items.length,
+          email: order.customer?.email || '',
         });
+        clear();
+
+        if (waWindow) {
+          try {
+            waWindow.opener = null;
+            waWindow.location.href = link;
+          } catch (openError) {
+            waWindow = null;
+          }
+        }
+        if (!waWindow) {
+          window.open(link, '_blank', 'noopener,noreferrer');
+        }
         setLoading(false);
-        window.open(link, '_blank', 'noopener,noreferrer');
         return;
       }
 
@@ -457,6 +481,7 @@ export default function CheckoutForm({ settings }) {
 
       router.push(`/pedido/${data.order.orderNumber}?email=${encodeURIComponent(customer.email)}`);
     } catch (err) {
+      if (waWindow && !waWindow.closed) waWindow.close();
       setError(err.message);
       setLoading(false);
     }

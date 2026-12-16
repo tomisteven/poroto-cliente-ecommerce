@@ -117,6 +117,18 @@ function BusinessSection({ value, onChange }) {
             onChange={(e) => onChange({ ...b, email: e.target.value })}
           />
         </Field>
+        <Field
+          label="Email para avisos de nuevos pedidos"
+          type="email"
+          hint="Ahí llega el aviso cuando entra un pedido. Si queda vacío, se envía a la casilla de Gmail configurada para mandar mails."
+        >
+          <input
+            className="field-input"
+            type="email"
+            value={b.orderNotificationEmail || ''}
+            onChange={(e) => onChange({ ...b, orderNotificationEmail: e.target.value })}
+          />
+        </Field>
         <Field label="Teléfono">
           <input
             className="field-input"

@@ -36,6 +36,7 @@ const PAYMENT_METHODS = [
   ['mercadopago', 'Mercado Pago'],
   ['transferencia', 'Transferencia'],
   ['efectivo', 'Efectivo'],
+  ['whatsapp', 'WhatsApp'],
 ];
 
 const STATUS_TONES = {
@@ -218,7 +219,7 @@ export default function AdminOrdersPage() {
                     </td>
                     <td className="px-4 py-3">
                       <p className="font-semibold">{order.customer?.firstName} {order.customer?.lastName}</p>
-                      <p className="text-xs text-muted">{order.customer?.email}</p>
+                      <p className="text-xs text-muted">{order.customer?.email || order.customer?.phone}</p>
                     </td>
                     <td className="px-4 py-3 text-xs">{order.deliveryMethod === 'pickup' ? 'Retiro' : 'Envío'}</td>
                     <td className="px-4 py-3"><Badge tone={STATUS_TONES[order.status]}>{label(ORDER_STATUS, order.status)}</Badge></td>
@@ -245,7 +246,16 @@ export default function AdminOrdersPage() {
         open={Boolean(selected)}
         onClose={() => setSelected(null)}
         title={selected ? `Pedido ${selected.orderNumber}` : ''}
-        description={selected ? `${selected.customer?.firstName} ${selected.customer?.lastName} · ${selected.customer?.email}` : ''}
+        description={
+          selected
+            ? [
+                `${selected.customer?.firstName || ''} ${selected.customer?.lastName || ''}`.trim(),
+                selected.customer?.email || selected.customer?.phone,
+              ]
+                .filter(Boolean)
+                .join(' · ')
+            : ''
+        }
         footer={(
           <>
             <button type="button" onClick={() => setSelected(null)} className="btn-outline">Cancelar</button>
@@ -274,6 +284,20 @@ export default function AdminOrdersPage() {
               </Field>
             </div>
 
+            <div className="rounded-base border border-border p-4 text-sm">
+              <h3 className="font-bold">Cliente</h3>
+              <p className="mt-1 text-muted">
+                {selected.customer?.firstName} {selected.customer?.lastName}
+              </p>
+              <p className="text-muted">Teléfono: {selected.customer?.phone || '—'}</p>
+              <p className="text-muted">Email: {selected.customer?.email || 'No informado'}</p>
+              {selected.notes ? (
+                <p className="mt-2">
+                  <strong>Notas del cliente:</strong> {selected.notes}
+                </p>
+              ) : null}
+            </div>
+
             <div className="rounded-base border border-border p-4">
               <h3 className="font-bold">Productos</h3>
               <div className="mt-2 divide-y divide-border text-sm">
@@ -298,7 +322,11 @@ export default function AdminOrdersPage() {
                 <p className="mt-1 text-muted">
                   {selected.shipping.address.street} {selected.shipping.address.number}, {selected.shipping.address.city}, {selected.shipping.address.province} ({selected.shipping.address.postalCode})
                 </p>
+                {selected.shipping.address.references ? (
+                  <p className="text-xs text-muted">Referencias: {selected.shipping.address.references}</p>
+                ) : null}
                 {selected.shipping.distanceKm != null ? <p className="text-xs text-muted">{selected.shipping.distanceKm} km</p> : null}
+                {selected.shipping.zoneLabel ? <p className="text-xs text-muted">{selected.shipping.zoneLabel}</p> : null}
               </div>
             ) : null}
 
