@@ -367,7 +367,7 @@ export default function HeroCarousel({ section, settings = {} }) {
                       <>
                         <p className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] backdrop-blur">
                           <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                          {business.city ? `${business.city} · ` : ''}Retiro en local y envíos
+                          {business.city ? `${business.city} y Zonas Aledañas · ` : 'Caballito y Zonas Aledañas · '}Retiro en local y envíos
                         </p>
                         {title ? (
                           <>
@@ -394,7 +394,7 @@ export default function HeroCarousel({ section, settings = {} }) {
                             <Link
                               href={link || '/productos'}
                               tabIndex={index === safeActive ? undefined : -1}
-                              className="btn bg-white text-primary hover:brightness-95"
+                              className="inline-flex items-center justify-center rounded-full bg-brand-orange px-7 py-4 text-base font-black uppercase tracking-[0.04em] text-white shadow-glow ring-2 ring-white/70 transition hover:-translate-y-0.5 hover:bg-brand-coral sm:px-8"
                             >
                               {buttonText || 'Ver más'}
                             </Link>
@@ -470,11 +470,11 @@ export default function HeroCarousel({ section, settings = {} }) {
                               />
                               {subtitle || 'Más que una petshop'}
                             </p>
-                            {business.city ? (
-                              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-ink/35">
-                                {business.city}
-                              </span>
-                            ) : null}
+                            <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-ink/45">
+                              {business.city
+                                ? `${business.city} y Zonas Aledañas`
+                                : 'Caballito y Zonas Aledañas'}
+                            </span>
                           </div>
 
                           {title ? (
@@ -526,11 +526,11 @@ export default function HeroCarousel({ section, settings = {} }) {
                             <Link
                               href={showPrimaryButton ? link || '/productos' : '/productos'}
                               tabIndex={index === safeActive ? undefined : -1}
-                              className="group inline-flex items-center gap-3 rounded-full bg-brand-ink py-1.5 pl-6 pr-1.5 text-sm font-bold text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-ink/90"
+                              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange py-2 pl-7 pr-2.5 text-base font-black uppercase tracking-[0.04em] text-white shadow-[0_22px_50px_-16px_rgba(252,139,44,0.95)] ring-2 ring-white/80 transition duration-300 hover:-translate-y-0.5 hover:bg-brand-coral sm:gap-4 sm:py-2.5 sm:pl-9 sm:pr-3 sm:text-lg"
                             >
                               {showPrimaryButton ? buttonText || 'Ver productos' : 'Ver productos'}
-                              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-sun text-brand-ink transition group-hover:bg-white">
-                                <ArrowUpRightIcon className="h-4 w-4" />
+                              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-brand-orange shadow-sm transition group-hover:scale-105 sm:h-14 sm:w-14">
+                                <ArrowUpRightIcon className="h-5 w-5 sm:h-6 sm:w-6" />
                               </span>
                             </Link>
                             <Link

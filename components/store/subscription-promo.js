@@ -5,7 +5,7 @@ import { getStoreSubscriptions } from '@/lib/storefront';
 const COPY = {
   default: {
     title: 'Todo lo de tu gato, siempre a mano.',
-    text: 'Sumate al Club Poroto: con tu suscripción mensual recibís 1 BOX por semana (4 entregas al mes), sin volver a pedirlo.',
+    text: 'Suscripción al Club Poroto: con tu plan mensual recibís 1 BOX por semana (4 entregas al mes), sin volver a pedirlo.',
   },
   product: {
     title: '¿Este producto lo usás todas las semanas?',
@@ -24,7 +24,7 @@ const COPY = {
     text: 'Armá tu BOX con los productos que ya usás y ahorrá {discount}% en cada entrega. Vos elegís la frecuencia: cada 1, 2, 4, 6 u 8 semanas.',
   },
   footer: {
-    title: 'Sumate al Club Poroto',
+    title: 'Suscripción al Club Poroto',
     text: 'Todo lo de tu gato en tu puerta, en un BOX semanal. Suscripción mensual con 4 entregas al mes o la frecuencia que elijas en el BOX a medida.',
   },
   cart: {
@@ -103,6 +103,7 @@ export default async function SubscriptionPromo({
   const deliveryLabel = deliveryDays.length ? deliveryDays.join(' o ') : 'Lunes o Viernes';
   const footerDeliveryLabel = deliveryLabel.charAt(0).toUpperCase() + deliveryLabel.slice(1).toLowerCase();
   const isFooter = context === 'footer';
+  const bandEyebrow = isFooter ? 'BOX semanal · 4 entregas al mes' : 'Suscripción al Club Poroto';
   const copy = COPY[context] || COPY.default;
   const text = String(copy.text || '').replace('{discount}', String(discount));
 
@@ -122,7 +123,7 @@ export default async function SubscriptionPromo({
             </span>
             <div>
               <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-purple">
-                Club Suscripciones Poroto
+                Suscripción al Club Poroto
               </p>
               <h3 className="mt-1 text-xl font-black leading-tight text-brand-ink sm:text-2xl">
                 {copy.title}
@@ -170,7 +171,7 @@ export default async function SubscriptionPromo({
         <div>
           <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-orange">
             <PromoIcon className="h-3.5 w-3.5" />
-            Club Suscripciones Poroto
+            {bandEyebrow}
           </span>
           <h2 className="mt-3 max-w-2xl text-2xl font-black leading-tight text-white sm:text-3xl lg:text-4xl">
             {copy.title}

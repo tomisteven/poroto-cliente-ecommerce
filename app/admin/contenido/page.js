@@ -92,7 +92,7 @@ const HOME_TYPE_OPTIONS = [
   { value: 'featuredProducts', label: 'Productos destacados', description: 'Productos marcados como destacados en el catálogo.' },
   { value: 'offers', label: 'Ofertas', description: 'Productos con precio de oferta vigente.' },
   { value: 'newProducts', label: 'Novedades', description: 'Últimos productos activos del catálogo.' },
-  { value: 'subscriptionPlans', label: 'Suscripciones', description: 'Muestra los planes activos del programa de suscripciones como tarjetas destacadas.' },
+  { value: 'subscriptionPlans', label: 'Suscripción al Club Poroto', description: 'Muestra los planes activos de Suscripción al Club Poroto como tarjetas destacadas.' },
   { value: 'brands', label: 'Marcas', description: 'Grilla de marcas activas.' },
   { value: 'midBanner', label: 'Banner intermedio', description: 'Banner promocional. Se edita desde Banners con posición "listing".' },
   { value: 'textImage', label: 'Texto con imagen', description: 'Bloque libre con título, texto, imagen y botón.' },

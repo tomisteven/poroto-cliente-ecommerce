@@ -21,7 +21,12 @@ function flattenCategories(categories = []) {
 
 function sortCategories(categories = []) {
   return categories
-    .filter((category) => category.showInMenu !== false && category.isActive !== false)
+    .filter(
+      (category) =>
+        category.showInMenu !== false &&
+        category.isActive !== false &&
+        Number(category.productCount) > 0
+    )
     .sort(
       (a, b) =>
         (b.productCount || 0) - (a.productCount || 0) ||
@@ -132,10 +137,10 @@ export default async function SiteHeader() {
       <AnnouncementCarousel items={announcementItems} />
 
       <div className="relative bg-background shadow-[0_20px_45px_-38px_rgba(23,33,43,0.55)]">
-        <div className="container-page flex flex-wrap items-center gap-x-4 py-1.5 lg:flex-nowrap lg:gap-x-6">
+        <div className="container-page flex flex-wrap items-center gap-x-4 py-1.5 xl:flex-nowrap xl:gap-x-6">
           <Link
             href="/"
-            className="order-1 flex shrink-0 items-center gap-2 py-1 lg:flex-1"
+            className="order-1 flex shrink-0 items-center gap-2 py-1 xl:flex-1"
             aria-label="Ir al inicio"
           >
             {logo?.url ? (
@@ -155,7 +160,7 @@ export default async function SiteHeader() {
             )}
           </Link>
 
-          <div className="order-2 ml-auto flex items-center gap-2 lg:order-3 lg:ml-0 lg:flex-1 lg:justify-end">
+          <div className="order-2 ml-auto flex items-center gap-2 xl:order-3 xl:ml-0 xl:flex-1 xl:justify-end">
             <Link
               href="/cuenta"
               className="hidden h-10 items-center rounded-full px-3 text-sm font-semibold text-brand-ink/70 transition hover:text-brand-orange md:inline-flex"
@@ -179,7 +184,7 @@ export default async function SiteHeader() {
             ) : null}
           </div>
 
-          <div className="order-3 w-full border-t border-brand-ink/5 lg:order-2 lg:w-auto lg:flex-none lg:border-0">
+          <div className="order-3 w-full border-t border-brand-ink/5 xl:order-2 xl:w-auto xl:flex-none xl:border-0">
             <CategoryNav categories={categories} extraItems={extraItems} embedded />
           </div>
         </div>

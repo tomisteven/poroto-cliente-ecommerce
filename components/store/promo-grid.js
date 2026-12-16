@@ -173,48 +173,46 @@ function FallbackCard({ promo }) {
   return (
     <Link
       href={promo.href}
-      className={`group relative flex flex-col overflow-hidden rounded-[1.75rem] p-5 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-6 ${
+      className={`group relative flex flex-col overflow-hidden rounded-[1.4rem] p-4 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift ${
         promo.className
-      } ${promo.big ? 'min-h-[260px] justify-between sm:col-span-2 lg:col-span-6 lg:row-span-2' : 'min-h-[170px] lg:col-span-3'}`}
+      } ${promo.big ? 'col-span-2 min-h-[158px] sm:col-span-2 lg:col-span-1' : 'min-h-[158px]'}`}
     >
       <span
-        className={`pointer-events-none absolute -right-10 -top-10 rounded-full blur-2xl ${promo.big ? 'h-48 w-48' : 'h-32 w-32'} ${promo.decoration}`}
+        className={`pointer-events-none absolute -right-8 -top-8 rounded-full blur-2xl ${promo.big ? 'h-32 w-32' : 'h-24 w-24'} ${promo.decoration}`}
         aria-hidden="true"
       />
       <span
-        className="pointer-events-none absolute -bottom-8 -right-4 select-none opacity-[0.12] transition duration-500 group-hover:scale-110 group-hover:opacity-20"
+        className="pointer-events-none absolute -bottom-6 -right-3 select-none opacity-[0.12] transition duration-500 group-hover:scale-110 group-hover:opacity-20"
         aria-hidden="true"
       >
-        <PromoIcon name={promo.icon} className={promo.big ? 'h-40 w-40' : 'h-24 w-24'} />
+        <PromoIcon name={promo.icon} className="h-20 w-20" />
       </span>
 
       <span
-        className={`relative flex h-11 w-11 items-center justify-center rounded-2xl backdrop-blur ${promo.iconClass}`}
+        className={`relative flex h-9 w-9 items-center justify-center rounded-xl backdrop-blur ${promo.iconClass}`}
       >
-        <PromoIcon name={promo.icon} className="h-5 w-5" />
+        <PromoIcon name={promo.icon} className="h-4 w-4" />
       </span>
 
-      <div className="relative mt-4">
-        <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] opacity-80">
+      <div className="relative mt-2.5">
+        <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] opacity-80">
           {promo.eyebrow}
         </p>
         <h3
-          className={`mt-1.5 font-black leading-tight ${
-            promo.big ? 'max-w-sm text-2xl sm:text-3xl' : 'text-base sm:text-lg'
+          className={`mt-1 font-black leading-tight ${
+            promo.big ? 'text-base sm:text-[17px]' : 'text-sm sm:text-[15px]'
           }`}
         >
           {promo.title}
         </h3>
-        <p className={`mt-2 max-w-sm leading-6 ${promo.big ? 'text-sm' : 'text-xs'} opacity-80`}>
-          {promo.text}
-        </p>
+        <p className="mt-1.5 line-clamp-2 text-[11px] leading-[1.4] opacity-80">{promo.text}</p>
       </div>
 
       <span
-        className={`relative mt-5 inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold transition group-hover:gap-3 ${promo.ctaClass}`}
+        className={`relative mt-3 inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-extrabold transition group-hover:gap-2.5 ${promo.ctaClass}`}
       >
         {promo.cta}
-        <ArrowIcon className="h-3.5 w-3.5" />
+        <ArrowIcon className="h-3 w-3" />
       </span>
     </Link>
   );
@@ -240,9 +238,7 @@ function BannerCard({ banner, index }) {
   return (
     <Link
       href={banner.link || '/productos'}
-      className={`group relative flex min-h-[190px] flex-col justify-end overflow-hidden rounded-[1.75rem] p-5 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-6 ${
-        index === 0 ? 'sm:col-span-2 lg:col-span-6 lg:row-span-2' : 'lg:col-span-3'
-      } ${tone}`}
+      className={`group relative flex min-h-[170px] flex-col justify-end overflow-hidden rounded-[1.4rem] p-4 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift ${tone}`}
     >
       {image ? (
         <>
@@ -275,28 +271,24 @@ function BannerCard({ banner, index }) {
 
       <div className={`relative ${image ? 'text-white' : ''}`}>
         {banner.subtitle ? (
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] opacity-80">
+          <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] opacity-80">
             {banner.subtitle}
           </p>
         ) : null}
-        <h3
-          className={`mt-1.5 font-black leading-tight ${
-            index === 0 ? 'max-w-md text-2xl sm:text-3xl' : 'text-base sm:text-lg'
-          }`}
-        >
+        <h3 className="mt-1.5 text-base font-black leading-tight sm:text-[17px]">
           {banner.title || 'Promoción Poroto'}
         </h3>
         {banner.text ? (
-          <p className={`mt-2 max-w-md leading-6 opacity-80 ${index === 0 ? 'text-sm' : 'text-xs'}`}>
+          <p className="mt-1.5 line-clamp-2 text-[11px] leading-[1.4] opacity-80">
             {banner.text}
           </p>
         ) : null}
         {banner.buttonText ? (
           <span
-            className={`mt-4 inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold transition group-hover:gap-3 ${ctaClass}`}
+            className={`mt-3 inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-extrabold transition group-hover:gap-2.5 ${ctaClass}`}
           >
             {banner.buttonText}
-            <ArrowIcon className="h-3.5 w-3.5" />
+            <ArrowIcon className="h-3 w-3" />
           </span>
         ) : null}
       </div>
@@ -310,29 +302,31 @@ export default function PromoGrid({ section }) {
   const useBanners = banners.length > 0;
 
   return (
-    <section className="container-page py-10 md:py-14">
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-orange">
+    <section className="container-page py-6 md:py-8">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
             {content.eyebrow || 'Comprá como te gusta'}
           </p>
-          <h2 className="mt-2 max-w-2xl text-2xl font-black text-balance md:text-3xl">
+          <h2 className="mt-1 max-w-2xl text-xl font-black text-balance md:text-2xl">
             {content.title || 'Más fácil, más rico, más Poroto'}
           </h2>
           {content.text ? (
-            <p className="mt-2 max-w-xl text-sm leading-6 text-muted">{content.text}</p>
+            <p className="mt-1 hidden max-w-2xl text-xs leading-5 text-muted sm:block">
+              {content.text}
+            </p>
           ) : null}
         </div>
         <Link
           href="/productos"
-          className="inline-flex w-fit items-center gap-2 rounded-full border border-brand-ink/10 bg-white px-4 py-2 text-xs font-extrabold text-brand-ink shadow-sm transition hover:border-brand-orange hover:text-brand-orange"
+          className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-brand-ink/10 bg-white px-3.5 py-2 text-[11px] font-extrabold text-brand-ink shadow-sm transition hover:border-brand-orange hover:text-brand-orange"
         >
           Ver todo el catálogo
           <ArrowIcon className="h-3.5 w-3.5" />
         </Link>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-12">
+      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
         {useBanners
           ? banners.slice(0, 5).map((banner, index) => (
               <BannerCard key={banner.id || banner._id || index} banner={banner} index={index} />

@@ -77,7 +77,7 @@ export default async function SiteFooter() {
           <ul className="mt-4 space-y-2 text-sm">
             <li>
               <Link href="/suscripcion" className="font-semibold text-primary transition hover:underline">
-                Suscripciones
+                Suscripción al Club Poroto
               </Link>
             </li>
             <li>

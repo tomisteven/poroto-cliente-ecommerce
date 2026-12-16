@@ -195,7 +195,7 @@ export default function SubscriptionPlansSection({ section, plans = [], settings
                 {settings.comingSoonBadge || 'Próximamente'}
               </span>
               <h2 className="mt-4 text-2xl font-black text-balance text-white md:text-4xl">
-                {settings.comingSoonTitle || 'Estamos preparando el programa de suscripciones'}
+                {settings.comingSoonTitle || 'Estamos preparando la Suscripción al Club Poroto'}
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-7 text-white/85">
                 {settings.comingSoonText ||
@@ -223,10 +223,10 @@ export default function SubscriptionPlansSection({ section, plans = [], settings
         <div className="max-w-2xl">
           <p className="inline-flex items-center gap-2 rounded-full border border-brand-orange/20 bg-white/70 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" aria-hidden="true" />
-            Suscripciones mensuales con BOX semanal
+            BOX semanal · 4 entregas al mes
           </p>
           <h2 className="mt-4 text-3xl font-black tracking-[-0.03em] text-brand-ink md:text-4xl">
-            {content.title || 'Programa de suscripciones'}
+            {content.title || 'Suscripción al Club Poroto'}
           </h2>
           <p className="mt-3 max-w-xl text-sm leading-6 text-brand-ink/55 md:text-base">
             {content.text || 'Un BOX por semana en tu puerta: 4 entregas al mes con precio mensual.'}
@@ -236,7 +236,7 @@ export default function SubscriptionPlansSection({ section, plans = [], settings
           href="/suscripcion"
           className="group inline-flex w-fit shrink-0 items-center gap-3 rounded-full bg-brand-ink py-2 pl-5 pr-2 text-sm font-bold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-brand-ink/90"
         >
-          Conocer el programa
+          Ver planes
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-sun text-brand-ink transition group-hover:ml-0.5">
             <ArrowUpRightIcon className="h-4 w-4" />
           </span>
