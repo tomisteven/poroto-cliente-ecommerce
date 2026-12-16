@@ -5,6 +5,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import { formatCurrency, formatNumber } from '@/lib/format';
+import LocationPicker from '@/components/store/location-picker';
 
 const initialContact = {
   firstName: '',
@@ -105,6 +106,7 @@ export default function CustomSubscriptionWizard({
   );
   const [contact, setContact] = useState(initialContact);
   const [address, setAddress] = useState(initialAddress);
+  const [locationCoords, setLocationCoords] = useState({ lat: null, lng: null });
   const [notes, setNotes] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [consentAccepted, setConsentAccepted] = useState(false);
@@ -145,6 +147,16 @@ export default function CustomSubscriptionWizard({
           references: saved.references || '',
         };
       });
+      if (
+        saved.lat !== null &&
+        saved.lat !== undefined &&
+        saved.lng !== null &&
+        saved.lng !== undefined &&
+        Number.isFinite(Number(saved.lat)) &&
+        Number.isFinite(Number(saved.lng))
+      ) {
+        setLocationCoords({ lat: Number(saved.lat), lng: Number(saved.lng) });
+      }
     }
   }, [user]);
 
@@ -266,6 +278,30 @@ export default function CustomSubscriptionWizard({
     setSelected((current) => current.filter((item) => item.key !== key));
   };
 
+  const updateAddressField = (field, value) => {
+    setAddress((current) => ({ ...current, [field]: value }));
+    if (['street', 'number', 'city', 'province', 'postalCode'].includes(field)) {
+      setLocationCoords({ lat: null, lng: null });
+    }
+  };
+
+  const applyPickedLocation = (location = {}) => {
+    const nextLat = Number(location.lat);
+    const nextLng = Number(location.lng);
+    setLocationCoords({
+      lat: Number.isFinite(nextLat) ? nextLat : null,
+      lng: Number.isFinite(nextLng) ? nextLng : null,
+    });
+    setAddress((current) => ({
+      ...current,
+      street: location.street || current.street,
+      number: location.number || current.number,
+      city: location.city || current.city,
+      province: location.province || current.province,
+      postalCode: location.postalCode || current.postalCode,
+    }));
+  };
+
   const submit = async (event) => {
     event.preventDefault();
     setError('');
@@ -288,12 +324,18 @@ export default function CustomSubscriptionWizard({
 
     setLoading(true);
     const whatsappTab = window.open('', '_blank');
+    const addressPayload = {
+      ...address,
+      ...(Number.isFinite(locationCoords.lat) && Number.isFinite(locationCoords.lng)
+        ? { lat: locationCoords.lat, lng: locationCoords.lng }
+        : {}),
+    };
     try {
       const data = await apiFetch('/api/storefront/subscriptions/custom', {
         method: 'POST',
         body: {
           contact,
-          address,
+          address: addressPayload,
           frequencyWeeks,
           billingCycle: 'monthly',
           preferredDeliveryDay,
@@ -827,6 +869,12 @@ export default function CustomSubscriptionWizard({
             </div>
           </div>
 
+          <LocationPicker
+            origin={{ lat: settings?.shipping?.originLat, lng: settings?.shipping?.originLng }}
+            value={locationCoords}
+            onPick={applyPickedLocation}
+          />
+
           <div className="mt-5 grid gap-3 sm:grid-cols-[2fr_1fr]">
             <div>
               <label className="field-label" htmlFor="custom-street">Calle *</label>
@@ -835,7 +883,7 @@ export default function CustomSubscriptionWizard({
                 className="field-input"
                 required
                 value={address.street}
-                onChange={(event) => setAddress({ ...address, street: event.target.value })}
+                onChange={(event) => updateAddressField('street', event.target.value)}
               />
             </div>
             <div>
@@ -845,7 +893,7 @@ export default function CustomSubscriptionWizard({
                 className="field-input"
                 required
                 value={address.number}
-                onChange={(event) => setAddress({ ...address, number: event.target.value })}
+                onChange={(event) => updateAddressField('number', event.target.value)}
               />
             </div>
             <div>
@@ -855,7 +903,7 @@ export default function CustomSubscriptionWizard({
                 className="field-input"
                 required
                 value={address.city}
-                onChange={(event) => setAddress({ ...address, city: event.target.value })}
+                onChange={(event) => updateAddressField('city', event.target.value)}
               />
             </div>
             <div>
@@ -865,7 +913,7 @@ export default function CustomSubscriptionWizard({
                 className="field-input"
                 required
                 value={address.province}
-                onChange={(event) => setAddress({ ...address, province: event.target.value })}
+                onChange={(event) => updateAddressField('province', event.target.value)}
               />
             </div>
             <div>
@@ -875,7 +923,7 @@ export default function CustomSubscriptionWizard({
                 className="field-input"
                 required
                 value={address.postalCode}
-                onChange={(event) => setAddress({ ...address, postalCode: event.target.value })}
+                onChange={(event) => updateAddressField('postalCode', event.target.value)}
               />
             </div>
             <div>
@@ -884,7 +932,7 @@ export default function CustomSubscriptionWizard({
                 id="custom-floor"
                 className="field-input"
                 value={address.floor}
-                onChange={(event) => setAddress({ ...address, floor: event.target.value })}
+                onChange={(event) => updateAddressField('floor', event.target.value)}
               />
             </div>
           </div>
@@ -894,7 +942,7 @@ export default function CustomSubscriptionWizard({
               id="custom-references"
               className="field-input"
               value={address.references}
-              onChange={(event) => setAddress({ ...address, references: event.target.value })}
+              onChange={(event) => updateAddressField('references', event.target.value)}
               placeholder="Timbre, entre calles, indicaciones..."
             />
           </div>

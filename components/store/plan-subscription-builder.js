@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import { formatCurrency, formatNumber } from '@/lib/format';
+import LocationPicker from '@/components/store/location-picker';
 
 const initialContact = {
   firstName: '',
@@ -138,6 +139,7 @@ export default function PlanSubscriptionBuilder({
   );
   const [contact, setContact] = useState(initialContact);
   const [address, setAddress] = useState(initialAddress);
+  const [locationCoords, setLocationCoords] = useState({ lat: null, lng: null });
   const [notes, setNotes] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [consentAccepted, setConsentAccepted] = useState(false);
@@ -178,6 +180,16 @@ export default function PlanSubscriptionBuilder({
           references: saved.references || '',
         };
       });
+      if (
+        saved.lat !== null &&
+        saved.lat !== undefined &&
+        saved.lng !== null &&
+        saved.lng !== undefined &&
+        Number.isFinite(Number(saved.lat)) &&
+        Number.isFinite(Number(saved.lng))
+      ) {
+        setLocationCoords({ lat: Number(saved.lat), lng: Number(saved.lng) });
+      }
     }
   }, [user]);
 
@@ -268,11 +280,41 @@ export default function PlanSubscriptionBuilder({
     );
   };
 
+  const updateAddressField = (field, value) => {
+    setAddress((current) => ({ ...current, [field]: value }));
+    if (['street', 'number', 'city', 'province', 'postalCode'].includes(field)) {
+      setLocationCoords({ lat: null, lng: null });
+    }
+  };
+
+  const applyPickedLocation = (location = {}) => {
+    const nextLat = Number(location.lat);
+    const nextLng = Number(location.lng);
+    setLocationCoords({
+      lat: Number.isFinite(nextLat) ? nextLat : null,
+      lng: Number.isFinite(nextLng) ? nextLng : null,
+    });
+    setAddress((current) => ({
+      ...current,
+      street: location.street || current.street,
+      number: location.number || current.number,
+      city: location.city || current.city,
+      province: location.province || current.province,
+      postalCode: location.postalCode || current.postalCode,
+    }));
+  };
+
   const submit = async (event) => {
     event.preventDefault();
     setError('');
     setLoading(true);
     const whatsappTab = window.open('', '_blank');
+    const addressPayload = {
+      ...address,
+      ...(Number.isFinite(locationCoords.lat) && Number.isFinite(locationCoords.lng)
+        ? { lat: locationCoords.lat, lng: locationCoords.lng }
+        : {}),
+    };
     try {
       const data = await apiFetch(`/api/storefront/subscriptions/plans/${encodeURIComponent(plan.slug)}`, {
         method: 'POST',
@@ -285,7 +327,7 @@ export default function PlanSubscriptionBuilder({
             amount: 0,
           })),
           contact,
-          address,
+          address: addressPayload,
           frequencyWeeks: Number(frequencyWeeks),
           billingCycle: 'monthly',
           preferredDeliveryDay: deliveryDay,
@@ -622,6 +664,12 @@ export default function PlanSubscriptionBuilder({
               </p>
               <h2 className="mt-2 text-2xl font-black text-brand-ink">¿Dónde te lo llevamos?</h2>
 
+              <LocationPicker
+                origin={{ lat: site?.shipping?.originLat, lng: site?.shipping?.originLng }}
+                value={locationCoords}
+                onPick={applyPickedLocation}
+              />
+
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 <label className="block">
                   <span className="field-label">Nombre *</span>
@@ -679,7 +727,7 @@ export default function PlanSubscriptionBuilder({
                     className="field-input"
                     required
                     value={address.street}
-                    onChange={(event) => setAddress({ ...address, street: event.target.value })}
+                    onChange={(event) => updateAddressField('street', event.target.value)}
                   />
                 </label>
                 <label className="block">
@@ -688,7 +736,7 @@ export default function PlanSubscriptionBuilder({
                     className="field-input"
                     required
                     value={address.number}
-                    onChange={(event) => setAddress({ ...address, number: event.target.value })}
+                    onChange={(event) => updateAddressField('number', event.target.value)}
                   />
                 </label>
                 <label className="block">
@@ -696,7 +744,7 @@ export default function PlanSubscriptionBuilder({
                   <input
                     className="field-input"
                     value={address.floor}
-                    onChange={(event) => setAddress({ ...address, floor: event.target.value })}
+                    onChange={(event) => updateAddressField('floor', event.target.value)}
                   />
                 </label>
                 <label className="block">
@@ -705,7 +753,7 @@ export default function PlanSubscriptionBuilder({
                     className="field-input"
                     required
                     value={address.city}
-                    onChange={(event) => setAddress({ ...address, city: event.target.value })}
+                    onChange={(event) => updateAddressField('city', event.target.value)}
                   />
                 </label>
                 <label className="block">
@@ -714,7 +762,7 @@ export default function PlanSubscriptionBuilder({
                     className="field-input"
                     required
                     value={address.province}
-                    onChange={(event) => setAddress({ ...address, province: event.target.value })}
+                    onChange={(event) => updateAddressField('province', event.target.value)}
                   />
                 </label>
                 <label className="block">
@@ -723,7 +771,7 @@ export default function PlanSubscriptionBuilder({
                     className="field-input"
                     required
                     value={address.postalCode}
-                    onChange={(event) => setAddress({ ...address, postalCode: event.target.value })}
+                    onChange={(event) => updateAddressField('postalCode', event.target.value)}
                   />
                 </label>
                 <label className="block sm:col-span-2">
@@ -731,7 +779,7 @@ export default function PlanSubscriptionBuilder({
                   <input
                     className="field-input"
                     value={address.references}
-                    onChange={(event) => setAddress({ ...address, references: event.target.value })}
+                    onChange={(event) => updateAddressField('references', event.target.value)}
                   />
                 </label>
                 <label className="block sm:col-span-2">

@@ -199,6 +199,9 @@ export default function CheckoutForm({ settings }) {
 
   const updateAddressField = (field, value) => {
     setAddress((current) => ({ ...current, [field]: value }));
+    if (['street', 'number', 'city', 'province', 'postalCode'].includes(field)) {
+      setLocationCoords({ lat: null, lng: null });
+    }
     setShipping(null);
     setInfo('');
   };
@@ -234,7 +237,11 @@ export default function CheckoutForm({ settings }) {
       city: location.city || current.city,
       province: location.province || current.province,
       postalCode: location.postalCode || current.postalCode,
-      references: location.displayName ? `Ubicación: ${location.displayName}` : current.references,
+      references:
+        location.source === 'search'
+          ? current.references
+          : current.references ||
+            (location.displayName ? `Ubicación: ${location.displayName}` : ''),
     }));
     setShipping(null);
     setInfo('');
