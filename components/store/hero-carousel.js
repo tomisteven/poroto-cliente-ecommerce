@@ -1,45 +1,22 @@
-'use client';
-
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import ScrambleText from './scramble-text';
-import { buildInverseTextMask, buildTextOutline, inverseMaskStyle } from '@/lib/hero-mask';
-import { formatCurrency } from '@/lib/format';
 
-const DEFAULT_ROTATION_SECONDS = 5;
+const TEMPLATE_IDS = new Set(['onda', 'bloques', 'editorial', 'impacto']);
 
-function clamp(value, min, max) {
-  const number = Number(value);
-  return Math.min(Math.max(Number.isFinite(number) ? number : min, min), max);
-}
-
-function safeColor(value, fallback) {
-  return /^#[0-9a-f]{6}$/i.test(String(value || '')) ? value : fallback;
-}
-
-function splitTitle(title = '') {
-  const words = String(title).trim().split(/\s+/).filter(Boolean);
-  if (words.length <= 1) return [String(title).trim(), ''];
-  const cut = Math.max(1, Math.min(words.length - 1, Math.round(words.length * 0.45)));
-  return [words.slice(0, cut).join(' '), words.slice(cut).join(' ')];
-}
-
-function ArrowIcon({ direction, className = 'h-5 w-5' }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      {direction === 'left' ? <path d="m15 18-6-6 6-6" /> : <path d="m9 18 6-6-6-6" />}
-    </svg>
-  );
-}
+const DEFAULT_CONTENT = {
+  template: 'onda',
+  subtitle: 'TODO PARA TU MASCOTA',
+  title: 'Alimento de calidad',
+  titleHighlight: 'para tu mejor amigo',
+  text: 'Bolsas cerradas y fraccionadas por Kg.',
+  buttonText: 'Ver alimentos',
+  link: '/productos',
+  badgeText: 'CALIDAD POROTO',
+  highlights: [
+    { title: 'Envío gratis', text: 'En compras desde $200.000' },
+    { title: 'Retiro sin costo', text: 'En el local de Caballito' },
+    { title: 'Compra protegida', text: 'Coordinamos pago y entrega' },
+  ],
+};
 
 function ArrowUpRightIcon({ className = 'h-4 w-4' }) {
   return (
@@ -47,7 +24,7 @@ function ArrowUpRightIcon({ className = 'h-4 w-4' }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="2.2"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -59,585 +36,592 @@ function ArrowUpRightIcon({ className = 'h-4 w-4' }) {
   );
 }
 
-function SlidesMedia({ video, image, activeVideo, active, index, onVideoRef, reduceMotion }) {
-  if (video && !reduceMotion) {
+function PawIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <circle cx="7" cy="8" r="1.7" />
+      <circle cx="12" cy="6.5" r="1.7" />
+      <circle cx="17" cy="8" r="1.7" />
+      <path d="M12 11c-3.2 0-6 2.5-6 5.2 0 1.6 1.4 2.4 2.9 2 1-.3 2-.9 3.1-.9s2.1.6 3.1.9c1.5.4 2.9-.4 2.9-2C18 13.5 15.2 11 12 11Z" />
+    </svg>
+  );
+}
+
+function HighlightIcon({ name, className = 'h-4 w-4' }) {
+  const common = {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.9,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    className,
+    'aria-hidden': 'true',
+  };
+  if (name === 'truck') {
     return (
-      <video
-        ref={(node) => {
-          onVideoRef(index, node);
-        }}
-        className="absolute inset-0 h-full w-full object-cover"
-        autoPlay={active}
-        muted
-        loop
-        playsInline
-        preload={active ? 'auto' : 'metadata'}
-        poster={image?.url || undefined}
-        aria-hidden="true"
-      >
-        <source src={activeVideo?.url || video.url} />
-      </video>
+      <svg {...common}>
+        <path d="M3 6.5h11v9H3z" />
+        <path d="M14 9.5h3.6l3.4 3.2v2.8h-7z" />
+        <circle cx="7" cy="18" r="1.6" />
+        <circle cx="17.5" cy="18" r="1.6" />
+      </svg>
     );
   }
+  if (name === 'store') {
+    return (
+      <svg {...common}>
+        <path d="M4 9.5V19h16V9.5" />
+        <path d="M3 9.5 5 4h14l2 5.5" />
+        <path d="M3 9.5a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0" />
+        <path d="M10 19v-4h4v4" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <path d="M12 3 5 6v5c0 4.4 3 8 7 10 4-2 7-5.6 7-10V6z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+  );
+}
 
-  if (image?.url) {
+const HIGHLIGHT_ICONS = ['truck', 'store', 'shield'];
+
+function normalizeBanner(banner) {
+  if (!banner) return { ...DEFAULT_CONTENT, image: null };
+  const highlights = (Array.isArray(banner.highlights) ? banner.highlights : [])
+    .map((item) => ({
+      title: String(item?.title || '').trim(),
+      text: String(item?.text || '').trim(),
+    }))
+    .filter((item) => item.title || item.text)
+    .slice(0, 3);
+  const title = String(banner.title || '').trim();
+  const titleHighlight = String(banner.titleHighlight || '').trim();
+  const image = banner.imageDesktop?.url || banner.imageMobile?.url || null;
+
+  return {
+    template: TEMPLATE_IDS.has(banner.template) ? banner.template : 'onda',
+    subtitle: String(banner.subtitle || '').trim(),
+    title: title || (!titleHighlight ? DEFAULT_CONTENT.title : ''),
+    titleHighlight: titleHighlight || (!title ? DEFAULT_CONTENT.titleHighlight : ''),
+    text: String(banner.text || '').trim(),
+    buttonText: String(banner.buttonText || '').trim(),
+    link: String(banner.link || '').trim() || '/productos',
+    badgeText: String(banner.badgeText || '').trim(),
+    highlights,
+    image,
+    imageAlt:
+      banner.imageDesktop?.alt ||
+      banner.imageMobile?.alt ||
+      [title, titleHighlight].filter(Boolean).join(' ') ||
+      'Poroto Petshop',
+  };
+}
+
+function DoodleArrow({ className = 'h-12 w-12' }) {
+  return (
+    <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M8 10c18 4 30 16 34 38"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeDasharray="1 1"
+      />
+      <path
+        d="m31 42 11 8 7-13"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function DoodleHeart({ className = 'h-7 w-7' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M12 20s-7-4.4-7-9.4A4.1 4.1 0 0 1 12 7a4.1 4.1 0 0 1 7 3.6C19 15.6 12 20 12 20Z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function DoodleSpark({ className = 'h-9 w-9' }) {
+  return (
+    <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M20 3v10M20 27v10M3 20h10M27 20h10M8 8l7 7M25 25l7 7M32 8l-7 7M15 25l-7 7"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function HeroImage({ image, alt, className = '' }) {
+  if (image) {
     return (
       <img
-        src={image.url}
-        alt={image.alt || ''}
-        className="absolute inset-0 h-full w-full object-cover"
+        src={image}
+        alt={alt}
+        className={`h-full w-full object-cover ${className}`}
         loading="eager"
-        fetchPriority={index === 0 ? 'high' : 'low'}
+        fetchPriority="high"
         decoding="async"
       />
     );
   }
-
   return (
     <div
-      className="absolute inset-0 bg-gradient-to-br from-primary via-secondary to-accent"
+      className={`flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-sun via-brand-orange to-brand-coral text-white ${className}`}
       aria-hidden="true"
-    />
+    >
+      <PawIcon className="h-24 w-24 opacity-40 sm:h-32 sm:w-32" />
+    </div>
   );
 }
 
-export default function HeroCarousel({ section, settings = {} }) {
-  const banners = section.data?.banners?.length ? section.data.banners : [];
-  const business = settings.business || {};
-  const heroColors = settings.themeColors || {};
-  const heroTitleColor = safeColor(heroColors.heroTitle, '#17212b');
-  const heroTitleAccentColor = safeColor(heroColors.heroTitleAccent, '#fc8b2c');
-  const heroSubtitleColor = safeColor(heroColors.heroSubtitle, '#17212b');
-  const heroEyebrowColor = safeColor(heroColors.heroEyebrow, '#17212b');
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [reduceMotion, setReduceMotion] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-  const touchStart = useRef(null);
-  const videoRefs = useRef([]);
-  const maskVideoRefs = useRef([]);
-  const total = banners.length;
-  const safeActive = total ? active % total : 0;
-  const current = banners[safeActive] || null;
-
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReduceMotion(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, []);
-
-  useEffect(() => {
-    const media = window.matchMedia('(max-width: 767px)');
-    const update = () => setIsMobile(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, []);
-
-  useEffect(() => {
-    videoRefs.current.forEach((video, index) => {
-      if (!video) return;
-      if (index === safeActive && !reduceMotion) {
-        const playback = video.play();
-        if (playback?.catch) playback.catch(() => {});
-      } else {
-        video.pause();
-      }
-    });
-    maskVideoRefs.current.forEach((video, index) => {
-      if (!video) return;
-      if (index === safeActive && !reduceMotion) {
-        const playback = video.play();
-        if (playback?.catch) playback.catch(() => {});
-      } else {
-        video.pause();
-      }
-    });
-  }, [reduceMotion, safeActive, total]);
-
-  useEffect(() => {
-    if (total < 2 || paused || reduceMotion) return undefined;
-
-    const seconds = Math.max(2, Number(current?.rotationSeconds) || DEFAULT_ROTATION_SECONDS);
-    const timer = window.setTimeout(() => {
-      setActive((value) => (value + 1) % total);
-    }, seconds * 1000);
-
-    return () => window.clearTimeout(timer);
-  }, [current?.rotationSeconds, paused, reduceMotion, safeActive, total]);
-
-  const goTo = (index) => setActive((index + total) % total);
-  const previous = () => goTo(safeActive - 1);
-  const next = () => goTo(safeActive + 1);
-
-  const handleTouchStart = (event) => {
-    const touch = event.touches[0];
-    touchStart.current = { x: touch.clientX, y: touch.clientY };
-  };
-
-  const handleTouchEnd = (event) => {
-    if (!touchStart.current) return;
-    const touch = event.changedTouches[0];
-    const deltaX = touch.clientX - touchStart.current.x;
-    const deltaY = touch.clientY - touchStart.current.y;
-    touchStart.current = null;
-
-    if (Math.abs(deltaX) < 45 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
-    if (deltaX < 0) next();
-    else previous();
-  };
-
-  if (!total) return null;
-
-  const renderDots = (dark = false) =>
-    total > 1 ? (
-      <div className="flex items-center gap-1.5">
-        {banners.map((banner, index) => (
-          <button
-            key={banner.id || index}
-            type="button"
-            onClick={() => goTo(index)}
-            aria-label={`Ir al banner ${index + 1} de ${total}`}
-            aria-current={index === safeActive ? 'true' : undefined}
-            className={`h-2 rounded-full transition-all ${
-              index === safeActive
-                ? `w-7 ${dark ? 'bg-white' : 'bg-primary'}`
-                : `w-2 ${dark ? 'bg-white/45 hover:bg-white/75' : 'bg-text/20 hover:bg-text/40'}`
-            }`}
-          />
-        ))}
-      </div>
-    ) : null;
-
+function HeroBadge({ text, className = '' }) {
+  if (!text) return null;
   return (
-    <section
-      className="relative overflow-hidden bg-background"
-      aria-roledescription="carrusel"
-      aria-label="Banners de portada"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
-      onPointerDown={() => setPaused(true)}
-      onPointerUp={() => setPaused(false)}
-      onPointerCancel={() => setPaused(false)}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
+    <div
+      className={`flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-full px-3 text-center shadow-lift ring-4 ring-white sm:h-28 sm:w-28 ${className}`}
     >
-      <div
-        className="flex transition-transform duration-700 ease-out"
-        style={{ transform: `translateX(-${safeActive * 100}%)` }}
-      >
-        {banners.map((banner, index) => {
-          const title = banner.title || '';
-          const titleLines = splitTitle(title);
-          const subtitle = banner.subtitle || '';
-          const text = banner.text || '';
-          const link = banner.link || '';
-          const buttonText = banner.buttonText || '';
-          const hasContent = Boolean(title || subtitle || text || link || buttonText);
-          const showPrimaryButton = Boolean(link || buttonText);
-          const desktopImage = banner.imageDesktop?.url ? banner.imageDesktop : null;
-          const mobileImage = banner.imageMobile?.url ? banner.imageMobile : null;
-          const image = isMobile && mobileImage ? mobileImage : desktopImage || mobileImage;
-          const desktopVideo = banner.videoDesktop?.url ? banner.videoDesktop : null;
-          const mobileVideo = banner.videoMobile?.url ? banner.videoMobile : null;
-          const video = desktopVideo || mobileVideo;
-          const activeVideo = isMobile ? mobileVideo || desktopVideo : desktopVideo || mobileVideo;
-          const titleEffect = banner.titleEffect || 'none';
-          const titleLineClass =
-            'block text-[2.25rem] font-black leading-[0.96] tracking-[-0.03em] sm:text-[3.15rem] lg:text-[3.3rem] xl:text-[3.55rem]';
-          const freeShippingMin = Number(settings.shipping?.freeShippingMin) || 0;
-          const isMaskedTitle =
-            titleEffect === 'mask' && Boolean(title) && Boolean(video || image);
-          let maskBackdrop = banner.maskBackdrop || 'video';
-          if (maskBackdrop === 'video' && !video) maskBackdrop = image ? 'image' : 'color';
-          if (maskBackdrop === 'image' && !image) maskBackdrop = video ? 'video' : 'color';
-          const maskBackdropOpacity = clamp(banner.maskBackdropOpacity ?? 100, 0, 100) / 100;
-          const maskBackdropBlur = clamp(banner.maskBackdropBlur ?? 24, 0, 100);
-          const maskBackdropFit = banner.maskBackdropFit === 'contain' ? 'contain' : 'cover';
-          const maskOverlayOpacity = clamp(banner.maskOverlayOpacity ?? 25, 0, 100) / 100;
-          const maskMediaOpacity = clamp(banner.maskMediaOpacity ?? 100, 0, 100) / 100;
-          const maskGradientAngle = clamp(banner.maskGradientAngle ?? 180, 0, 360);
-          const titleMaskUrl = isMaskedTitle ? buildInverseTextMask(title) : '';
-          const titleMaskStyle = titleMaskUrl ? inverseMaskStyle(titleMaskUrl) : null;
-          const maskOutlineWidth = clamp(banner.maskOutlineWidth ?? 8, 0, 40);
-          const titleOutlineUrl =
-            isMaskedTitle &&
-            banner.maskOutlineEnabled !== false &&
-            maskOutlineWidth > 0
-              ? buildTextOutline(title, {
-                  color: banner.maskOutlineColor || '#ffffff',
-                  width: maskOutlineWidth,
-                })
-              : '';
+      <PawIcon className="h-5 w-5 sm:h-6 sm:w-6" />
+      <span className="line-clamp-2 text-[9px] font-black uppercase leading-[1.15] tracking-[0.08em] sm:text-[10px]">
+        {text}
+      </span>
+    </div>
+  );
+}
 
-          return (
-            <article
-              key={banner.id || index}
-              className={`relative w-full shrink-0 ${
-                isMaskedTitle ? 'bg-black' : 'bg-background'
-              } ${index === safeActive ? '' : 'pointer-events-none'}`}
-              aria-hidden={index === safeActive ? undefined : 'true'}
+function OndaTemplate({ data }) {
+  return (
+    <section className="relative overflow-hidden bg-brand-cream">
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-sun/30 blur-3xl" />
+        <div className="absolute -right-16 top-8 h-80 w-80 rounded-full bg-brand-coral/10 blur-3xl" />
+        <div className="absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-brand-teal/10 blur-3xl" />
+      </div>
+
+      <div className="container-page relative grid grid-cols-1 items-center gap-8 py-8 sm:gap-10 sm:py-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:py-12">
+        <div className="relative z-10 min-w-0">
+          {data.subtitle ? (
+            <p className="inline-flex items-center gap-2 rounded-full border border-brand-ink/10 bg-white/85 px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-ink shadow-sm backdrop-blur sm:text-[11px]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-orange" aria-hidden="true" />
+              {data.subtitle}
+            </p>
+          ) : null}
+
+          <h1 className="mt-4 text-4xl font-black leading-[0.96] tracking-[-0.04em] text-brand-ink sm:text-5xl lg:text-[3.55rem] xl:text-[4rem]">
+            {data.title ? <span className="block">{data.title}</span> : null}
+            {data.titleHighlight ? (
+              <span className="mt-1 block text-brand-orange">{data.titleHighlight}</span>
+            ) : null}
+          </h1>
+
+          {data.text ? (
+            <p className="mt-5 max-w-xl text-base font-medium leading-7 text-brand-ink/65 sm:text-lg sm:leading-8">
+              {data.text}
+            </p>
+          ) : null}
+
+          <div className="mt-7 flex flex-wrap items-center gap-4">
+            <Link
+              href={data.link}
+              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange py-2 pl-7 pr-2.5 text-base font-black uppercase tracking-[0.04em] text-white shadow-[0_20px_45px_-16px_rgba(252,139,44,0.95)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-coral"
             >
-              {isMaskedTitle ? (
-                <>
-                  {video ? (
-                    <video
-                      ref={(node) => {
-                        maskVideoRefs.current[index] = node;
-                      }}
-                      src={activeVideo?.url || video.url}
-                      poster={image?.url || undefined}
-                      autoPlay={index === safeActive && !reduceMotion}
-                      muted
-                      loop
-                      playsInline
-                      preload="auto"
-                      className={`absolute inset-0 h-full w-full ${
-                        maskBackdropFit === 'contain' ? 'object-contain' : 'object-cover'
-                      }`}
-                      style={{ opacity: maskMediaOpacity }}
-                      aria-hidden="true"
-                    />
-                  ) : image?.url ? (
-                    <img
-                      src={image.url}
-                      alt=""
-                      className={`absolute inset-0 h-full w-full ${
-                        maskBackdropFit === 'contain' ? 'object-contain' : 'object-cover'
-                      }`}
-                      style={{ opacity: maskMediaOpacity }}
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <div className="absolute inset-0 bg-gradient-to-br from-primary via-secondary to-accent" />
-                  )}
+              {data.buttonText || 'Ver productos'}
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-orange shadow-sm transition group-hover:scale-105">
+                <ArrowUpRightIcon className="h-5 w-5" />
+              </span>
+            </Link>
+            <DoodleArrow className="hidden h-14 w-14 -rotate-12 text-brand-teal sm:block" />
+          </div>
 
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      ...(titleMaskStyle || {}),
-                      opacity: maskBackdropOpacity,
-                      ...(maskBackdrop === 'video'
-                        ? {
-                            backdropFilter: `blur(${maskBackdropBlur}px)`,
-                            WebkitBackdropFilter: `blur(${maskBackdropBlur}px)`,
-                            backgroundColor: `rgba(0, 0, 0, ${maskOverlayOpacity})`,
-                          }
-                        : {}),
-                      ...(maskBackdrop === 'image' && image?.url
-                        ? {
-                            backgroundImage: `url("${image.url}")`,
-                            backgroundSize:
-                              maskBackdropFit === 'contain' ? 'contain' : 'cover',
-                            backgroundPosition: 'center',
-                            backgroundRepeat: 'no-repeat',
-                          }
-                        : {}),
-                      ...(maskBackdrop === 'color'
-                        ? { backgroundColor: banner.maskBackdropColor || '#111111' }
-                        : {}),
-                      ...(maskBackdrop === 'gradient'
-                        ? {
-                            backgroundImage: `linear-gradient(${maskGradientAngle}deg, ${
-                              banner.maskGradientFrom || '#1f2937'
-                            }, ${banner.maskGradientTo || '#000000'})`,
-                          }
-                        : {}),
-                      ...(maskBackdrop === 'none' ? { backgroundColor: '#000000' } : {}),
-                    }}
-                    aria-hidden="true"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                  {titleOutlineUrl ? (
-                    <img
-                      src={titleOutlineUrl}
-                      alt=""
-                      className="pointer-events-none absolute inset-0 h-full w-full"
-                      style={{ filter: 'drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45))' }}
-                      aria-hidden="true"
-                    />
-                  ) : null}
-
-                  <div className="container-page relative flex min-h-[560px] flex-col items-center justify-center py-16 text-center text-white md:min-h-[680px]">
-                    {hasContent ? (
-                      <>
-                        <p className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] backdrop-blur">
-                          <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                          {business.city ? `${business.city} y Zonas Aledañas · ` : 'Caballito y Zonas Aledañas · '}Retiro en local y envíos
-                        </p>
-                        {title ? (
-                          <>
-                            <h1 className="sr-only">{title}</h1>
-                            <div
-                              className="mt-4 w-full"
-                              style={{ height: 'clamp(170px, 24vw, 360px)' }}
-                              aria-hidden="true"
-                            />
-                          </>
-                        ) : null}
-                        {subtitle ? (
-                          <p className="mx-auto mt-4 max-w-2xl text-lg text-white/90">
-                            {subtitle}
-                          </p>
-                        ) : null}
-                        {text ? (
-                          <p className="mx-auto mt-2 max-w-2xl text-sm leading-7 text-white/80 md:text-base">
-                            {text}
-                          </p>
-                        ) : null}
-                        <div className="mt-8 flex flex-wrap justify-center gap-3">
-                          {showPrimaryButton ? (
-                            <Link
-                              href={link || '/productos'}
-                              tabIndex={index === safeActive ? undefined : -1}
-                              className="inline-flex items-center justify-center rounded-full bg-brand-orange px-7 py-4 text-base font-black uppercase tracking-[0.04em] text-white shadow-glow ring-2 ring-white/70 transition hover:-translate-y-0.5 hover:bg-brand-coral sm:px-8"
-                            >
-                              {buttonText || 'Ver más'}
-                            </Link>
-                          ) : null}
-                          <Link
-                            href="/productos"
-                            tabIndex={index === safeActive ? undefined : -1}
-                            className="btn border border-white/40 text-white hover:bg-white/10"
-                          >
-                            Ver catálogo
-                          </Link>
-                        </div>
-                      </>
+          {data.highlights.length ? (
+            <div className="mt-8 grid max-w-2xl gap-3 sm:grid-cols-3">
+              {data.highlights.map((item, index) => (
+                <div key={`${item.title}-${index}`} className="flex items-start gap-2.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-orange shadow-sm">
+                    <HighlightIcon name={HIGHLIGHT_ICONS[index] || 'shield'} className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-black uppercase leading-tight tracking-[0.04em] text-brand-ink">
+                      {item.title}
+                    </p>
+                    {item.text ? (
+                      <p className="mt-0.5 text-[10px] leading-snug text-brand-ink/55">{item.text}</p>
                     ) : null}
                   </div>
-
-                  {total > 1 ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={previous}
-                        aria-label="Banner anterior"
-                        className="absolute left-3 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/30 text-white backdrop-blur transition hover:bg-slate-950/50 sm:flex"
-                      >
-                        <ArrowIcon direction="left" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={next}
-                        aria-label="Banner siguiente"
-                        className="absolute right-3 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/30 text-white backdrop-blur transition hover:bg-slate-950/50 sm:flex"
-                      >
-                        <ArrowIcon direction="right" />
-                      </button>
-                      <div className="absolute bottom-6 left-1/2 z-20 -translate-x-1/2 rounded-full bg-slate-950/30 px-3 py-2 backdrop-blur">
-                        {renderDots(true)}
-                      </div>
-                    </>
-                  ) : null}
-                </>
-              ) : (
-                <div className="relative overflow-hidden bg-brand-cream">
-                  <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-                    <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-sun/30 blur-3xl" />
-                    <div className="absolute -right-16 top-8 h-80 w-80 rounded-full bg-brand-coral/10 blur-3xl" />
-                    <div className="absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-brand-teal/10 blur-3xl" />
-                    <div
-                      className="absolute inset-0 opacity-[0.045]"
-                      style={{
-                        backgroundImage:
-                          "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 24 24' fill='%2317212b'%3E%3Ccircle cx='7' cy='8' r='1.7'/%3E%3Ccircle cx='12' cy='6.5' r='1.7'/%3E%3Ccircle cx='17' cy='8' r='1.7'/%3E%3Cpath d='M12 11c-3.2 0-6 2.5-6 5.2 0 1.6 1.4 2.4 2.9 2 1-.3 2-.9 3.1-.9s2.1.6 3.1.9c1.5.4 2.9-.4 2.9-2C18 13.5 15.2 11 12 11Z'/%3E%3C/svg%3E\")",
-                        backgroundSize: '96px 96px',
-                      }}
-                    />
-                  </div>
-
-                  <div className="container-page relative">
-                    <div
-                      className={`grid grid-cols-1 items-center gap-6 py-6 sm:gap-10 sm:py-10 lg:grid-cols-[1.04fr_0.96fr] lg:gap-14 lg:py-8 ${
-                        hasContent ? '' : 'lg:grid-cols-1'
-                      }`}
-                    >
-                      {hasContent ? (
-                        <div className="relative z-10 min-w-0 max-w-xl lg:max-w-none">
-                          <div className="flex flex-wrap items-center gap-3">
-                            <p
-                              className="inline-flex items-center gap-2 rounded-full border border-brand-ink/10 bg-white/80 px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] shadow-sm backdrop-blur sm:text-[11px]"
-                              style={{ color: heroEyebrowColor }}
-                            >
-                              <span
-                                className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-teal"
-                                aria-hidden="true"
-                              />
-                              {subtitle || 'Más que una petshop'}
-                            </p>
-                            <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-ink/45">
-                              {business.city
-                                ? `${business.city} y Zonas Aledañas`
-                                : 'Caballito y Zonas Aledañas'}
-                            </span>
-                          </div>
-
-                          {title ? (
-                            titleEffect === 'scramble' ? (
-                              <>
-                                <ScrambleText
-                                  as="h1"
-                                  text={titleLines[0]}
-                                  className={`mt-5 ${titleLineClass}`}
-                                  style={{ color: heroTitleColor }}
-                                />
-                                {titleLines[1] ? (
-                                  <ScrambleText
-                                    as="p"
-                                    text={titleLines[1]}
-                                    className={titleLineClass}
-                                    style={{ color: heroTitleAccentColor }}
-                                  />
-                                ) : null}
-                              </>
-                            ) : (
-                              <h1
-                                className={`mt-5 ${titleLineClass}`}
-                                style={{ color: heroTitleColor }}
-                              >
-                                {titleLines[0]}
-                                {titleLines[1] ? (
-                                  <span
-                                    className="block"
-                                    style={{ color: heroTitleAccentColor }}
-                                  >
-                                    {titleLines[1]}
-                                  </span>
-                                ) : null}
-                              </h1>
-                            )
-                          ) : null}
-
-                          {text ? (
-                            <p
-                              className="mt-5 max-w-lg text-base font-semibold leading-7 sm:text-lg"
-                              style={{ color: heroSubtitleColor }}
-                            >
-                              {text}
-                            </p>
-                          ) : null}
-
-                          <div className="mt-7 flex flex-wrap items-center gap-3 sm:gap-4">
-                            <Link
-                              href={showPrimaryButton ? link || '/productos' : '/productos'}
-                              tabIndex={index === safeActive ? undefined : -1}
-                              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange py-2 pl-7 pr-2.5 text-base font-black uppercase tracking-[0.04em] text-white shadow-[0_22px_50px_-16px_rgba(252,139,44,0.95)] ring-2 ring-white/80 transition duration-300 hover:-translate-y-0.5 hover:bg-brand-coral sm:gap-4 sm:py-2.5 sm:pl-9 sm:pr-3 sm:text-lg"
-                            >
-                              {showPrimaryButton ? buttonText || 'Ver productos' : 'Ver productos'}
-                              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-brand-orange shadow-sm transition group-hover:scale-105 sm:h-14 sm:w-14">
-                                <ArrowUpRightIcon className="h-5 w-5 sm:h-6 sm:w-6" />
-                              </span>
-                            </Link>
-                            <Link
-                              href="/envios"
-                              tabIndex={index === safeActive ? undefined : -1}
-                              className="group inline-flex items-center gap-2 rounded-full border border-brand-ink/10 bg-white/70 px-5 py-3 text-sm font-bold text-brand-ink/65 backdrop-blur transition hover:border-brand-ink/20 hover:text-brand-ink"
-                            >
-                              Envíos y retiros
-                              <span
-                                className="text-brand-orange transition group-hover:translate-x-0.5"
-                                aria-hidden="true"
-                              >
-                                →
-                              </span>
-                            </Link>
-                          </div>
-
-                          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-bold text-brand-ink/55">
-                            <span className="inline-flex items-center gap-2">
-                              <span className="h-1.5 w-1.5 rounded-full bg-brand-teal" aria-hidden="true" />
-                              Retiro sin costo
-                            </span>
-                            <span className="inline-flex items-center gap-2">
-                              <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" aria-hidden="true" />
-                              {freeShippingMin > 0
-                                ? `Envío gratis desde ${formatCurrency(freeShippingMin)}`
-                                : 'Envíos coordinados'}
-                            </span>
-                            <span className="inline-flex items-center gap-2">
-                              <span className="h-1.5 w-1.5 rounded-full bg-brand-purple" aria-hidden="true" />
-                              Compra protegida
-                            </span>
-                          </div>
-                        </div>
-                      ) : null}
-
-                      <div
-                        className={`relative mx-auto w-full min-w-0 max-w-full sm:max-w-[460px] lg:w-fit lg:max-w-none`}
-                      >
-                        <div
-                          className="pointer-events-none absolute -inset-3 rotate-2 rounded-[3rem] bg-brand-sun/70 sm:-inset-4"
-                          aria-hidden="true"
-                        />
-                        <div
-                          className="pointer-events-none absolute -inset-1 -rotate-1 rounded-[2.8rem] border border-brand-teal/25"
-                          aria-hidden="true"
-                        />
-
-                        <div className="relative aspect-[5/4] w-full overflow-hidden rounded-[2.3rem] border-[6px] border-white bg-brand-sand shadow-lift sm:aspect-[4/3] lg:h-[clamp(420px,58vh,580px)] lg:w-auto lg:aspect-[4/5]">
-                          <SlidesMedia
-                            video={video}
-                            image={image}
-                            activeVideo={activeVideo}
-                            active={index === safeActive && !reduceMotion}
-                            index={index}
-                            onVideoRef={(slideIndex, node) => {
-                              videoRefs.current[slideIndex] = node;
-                            }}
-                            reduceMotion={reduceMotion}
-                          />
-
-                          <div className="absolute inset-x-3 bottom-3 flex items-end justify-end gap-2 sm:inset-x-4 sm:bottom-4">
-                            {total > 1 ? (
-                              <div className="flex items-center gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={previous}
-                                  tabIndex={index === safeActive ? undefined : -1}
-                                  aria-label="Banner anterior"
-                                  className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-ink/10 bg-white/90 text-brand-ink backdrop-blur transition hover:bg-white"
-                                >
-                                  <ArrowIcon direction="left" className="h-4 w-4" />
-                                </button>
-                                <div className="rounded-full bg-white/90 px-3 py-2 backdrop-blur">
-                                  {renderDots(false)}
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={next}
-                                  tabIndex={index === safeActive ? undefined : -1}
-                                  aria-label="Banner siguiente"
-                                  className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-ink/10 bg-white/90 text-brand-ink backdrop-blur transition hover:bg-white"
-                                >
-                                  <ArrowIcon direction="right" className="h-4 w-4" />
-                                </button>
-                              </div>
-                            ) : (
-                              <Link
-                                href={showPrimaryButton ? link || '/productos' : '/productos'}
-                                tabIndex={index === safeActive ? undefined : -1}
-                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-sun text-brand-ink shadow-soft transition hover:bg-white"
-                              >
-                                <ArrowUpRightIcon className="h-4 w-4" />
-                                <span className="sr-only">Ver productos</span>
-                              </Link>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
                 </div>
-              )}
-            </article>
-          );
-        })}
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="relative min-w-0">
+          <div
+            className="pointer-events-none absolute -right-3 -top-4 h-[88%] w-[92%] rotate-3 rounded-[2.8rem] bg-brand-sun/75 sm:-right-4 sm:-top-5"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute -left-3 bottom-4 h-40 w-40 rounded-full bg-brand-coral/25 blur-2xl"
+            aria-hidden="true"
+          />
+
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2.4rem] border-[6px] border-white bg-brand-sand shadow-lift sm:aspect-[5/4] lg:aspect-[4/5] lg:max-h-[550px] lg:rounded-l-[8.5rem] lg:rounded-r-[2.4rem]">
+            <HeroImage image={data.image} alt={data.imageAlt} />
+            <div
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-ink/15 via-transparent to-transparent"
+              aria-hidden="true"
+            />
+          </div>
+
+          <DoodleSpark className="absolute -right-3 top-7 hidden h-10 w-10 text-brand-sun sm:block" />
+          <DoodleHeart className="absolute -bottom-2 left-4 hidden h-9 w-9 rotate-12 text-brand-sun sm:block" />
+
+          {data.badgeText ? (
+            <HeroBadge
+              text={data.badgeText}
+              className="absolute -bottom-4 right-4 -rotate-6 bg-brand-sun text-brand-ink sm:right-7"
+            />
+          ) : null}
+        </div>
       </div>
     </section>
   );
+}
+
+function BloquesTemplate({ data }) {
+  return (
+    <section className="relative overflow-hidden bg-gradient-to-br from-brand-cream via-white to-brand-lilac/60">
+      <div
+        className="pointer-events-none absolute inset-0 opacity-40"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 1px 1px, rgba(23,33,43,0.14) 1px, transparent 0)",
+          backgroundSize: '24px 24px',
+        }}
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-brand-sun/35 blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -bottom-24 left-0 h-72 w-72 rounded-full bg-brand-teal/15 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div className="container-page relative grid grid-cols-1 items-center gap-8 py-8 sm:py-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:py-12">
+        <div className="relative rounded-[2.25rem] border border-white bg-white/90 p-6 shadow-lift backdrop-blur sm:p-8 lg:p-10">
+          <span
+            className="absolute left-8 top-0 h-1.5 w-20 -translate-y-1/2 rounded-full bg-brand-orange"
+            aria-hidden="true"
+          />
+          {data.subtitle ? (
+            <p className="inline-flex items-center gap-2 rounded-full bg-brand-orange/10 px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange sm:text-[11px]">
+              <PawIcon className="h-3 w-3" />
+              {data.subtitle}
+            </p>
+          ) : null}
+
+          <h1 className="mt-4 text-4xl font-black leading-[0.98] tracking-[-0.04em] text-brand-ink sm:text-5xl lg:text-[3.35rem]">
+            {data.title ? <span className="block">{data.title}</span> : null}
+            {data.titleHighlight ? (
+              <span className="mt-1 block text-brand-teal">{data.titleHighlight}</span>
+            ) : null}
+          </h1>
+
+          {data.text ? (
+            <p className="mt-4 max-w-xl text-base leading-7 text-brand-ink/60 sm:leading-8">
+              {data.text}
+            </p>
+          ) : null}
+
+          <div className="mt-6">
+            <Link
+              href={data.link}
+              className="group inline-flex items-center gap-2.5 rounded-2xl bg-brand-orange px-6 py-3.5 text-sm font-black uppercase tracking-[0.05em] text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral sm:text-base"
+            >
+              {data.buttonText || 'Ver productos'}
+              <ArrowUpRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          </div>
+
+          {data.highlights.length ? (
+            <div className="mt-7 grid gap-2.5 sm:grid-cols-3">
+              {data.highlights.map((item, index) => (
+                <div
+                  key={`${item.title}-${index}`}
+                  className="rounded-2xl border border-brand-ink/5 bg-brand-cream/70 p-3"
+                >
+                  <span
+                    className={`flex h-8 w-8 items-center justify-center rounded-xl ${
+                      index % 3 === 0
+                        ? 'bg-brand-sun text-brand-ink'
+                        : index % 3 === 1
+                          ? 'bg-brand-mint text-brand-teal'
+                          : 'bg-brand-rose text-brand-coral'
+                    }`}
+                  >
+                    <HighlightIcon name={HIGHLIGHT_ICONS[index] || 'shield'} className="h-4 w-4" />
+                  </span>
+                  <p className="mt-2 text-[11px] font-black uppercase leading-tight tracking-[0.03em] text-brand-ink">
+                    {item.title}
+                  </p>
+                  {item.text ? (
+                    <p className="mt-1 text-[10px] leading-snug text-brand-ink/55">{item.text}</p>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="relative min-w-0">
+          <div
+            className="pointer-events-none absolute -right-4 -top-4 h-full w-full rounded-[2.6rem] bg-brand-sun"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute -bottom-4 -left-4 h-40 w-40 rounded-[2rem] border-2 border-brand-orange/25"
+            aria-hidden="true"
+          />
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2.5rem] border-[6px] border-white bg-brand-sand shadow-lift sm:aspect-[5/4] lg:aspect-[4/5] lg:max-h-[550px]">
+            <HeroImage image={data.image} alt={data.imageAlt} />
+          </div>
+          {data.badgeText ? (
+            <div className="absolute left-4 top-4 inline-flex max-w-[80%] rotate-[-3deg] items-center gap-2 rounded-full bg-white/95 px-3.5 py-2 text-[10px] font-black uppercase tracking-[0.08em] text-brand-orange shadow-soft backdrop-blur sm:left-6 sm:top-6">
+              <PawIcon className="h-3.5 w-3.5 shrink-0" />
+              <span className="line-clamp-1">{data.badgeText}</span>
+            </div>
+          ) : null}
+          <DoodleArrow className="absolute -bottom-4 right-5 hidden h-14 w-14 -rotate-45 text-brand-orange sm:block" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function EditorialTemplate({ data }) {
+  return (
+    <section className="relative overflow-hidden bg-brand-mint/55">
+      <div
+        className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-brand-sun/30 blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-brand-lilac blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div className="container-page relative grid grid-cols-1 items-center gap-8 py-8 sm:py-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:py-12">
+        <div className="relative order-2 mx-auto w-full max-w-[420px] lg:order-1">
+          <div
+            className="pointer-events-none absolute -left-5 -top-5 h-full w-full rounded-t-[12rem] rounded-b-[2rem] border-2 border-brand-orange/25"
+            aria-hidden="true"
+          />
+          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[11rem] rounded-b-[2rem] border-[6px] border-white bg-brand-sand shadow-lift">
+            <HeroImage image={data.image} alt={data.imageAlt} />
+          </div>
+          {data.badgeText ? (
+            <div className="absolute bottom-5 left-1/2 inline-flex max-w-[85%] -translate-x-1/2 items-center gap-2 rounded-full bg-white px-4 py-2 text-[10px] font-black uppercase tracking-[0.1em] text-brand-orange shadow-soft">
+              <PawIcon className="h-3.5 w-3.5 shrink-0" />
+              <span className="line-clamp-1">{data.badgeText}</span>
+            </div>
+          ) : null}
+          <DoodleHeart className="absolute -right-4 top-8 h-8 w-8 rotate-12 text-brand-coral" />
+        </div>
+
+        <div className="order-1 min-w-0 lg:order-2">
+          {data.subtitle ? (
+            <div className="flex items-center gap-3">
+              <span className="h-px w-9 bg-brand-orange" aria-hidden="true" />
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-brand-orange sm:text-[11px]">
+                {data.subtitle}
+              </p>
+            </div>
+          ) : null}
+
+          <h1 className="mt-4 text-4xl font-black leading-[0.98] tracking-[-0.04em] text-brand-ink sm:text-5xl lg:text-[3.6rem]">
+            {data.title ? <span className="block">{data.title}</span> : null}
+            {data.titleHighlight ? (
+              <span className="mt-1 block text-brand-orange">{data.titleHighlight}</span>
+            ) : null}
+          </h1>
+
+          {data.text ? (
+            <p className="mt-4 max-w-xl text-base leading-7 text-brand-ink/65 sm:text-lg sm:leading-8">
+              {data.text}
+            </p>
+          ) : null}
+
+          <div className="mt-6">
+            <Link
+              href={data.link}
+              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange px-6 py-3.5 text-base font-black text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral"
+            >
+              {data.buttonText || 'Ver productos'}
+              <ArrowUpRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          </div>
+
+          {data.highlights.length ? (
+            <div className="mt-7 max-w-xl">
+              {data.highlights.map((item, index) => (
+                <div
+                  key={`${item.title}-${index}`}
+                  className="flex items-start gap-4 border-t border-brand-ink/10 py-3 last:border-b"
+                >
+                  <span className="mt-0.5 text-[11px] font-black tracking-[0.12em] text-brand-orange">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-extrabold leading-snug text-brand-ink">
+                      {item.title}
+                    </p>
+                    {item.text ? (
+                      <p className="mt-0.5 text-xs leading-5 text-brand-ink/55">{item.text}</p>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ImpactoTemplate({ data }) {
+  return (
+    <section className="relative overflow-hidden bg-gradient-to-br from-brand-orange via-brand-orange to-[#f75f3d] text-white">
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.08]"
+        style={{
+          backgroundImage:
+            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Ccircle cx='7' cy='8' r='1.7'/%3E%3Ccircle cx='12' cy='6.5' r='1.7'/%3E%3Ccircle cx='17' cy='8' r='1.7'/%3E%3Cpath d='M12 11c-3.2 0-6 2.5-6 5.2 0 1.6 1.4 2.4 2.9 2 1-.3 2-.9 3.1-.9s2.1.6 3.1.9c1.5.4 2.9-.4 2.9-2C18 13.5 15.2 11 12 11Z'/%3E%3C/svg%3E\")",
+          backgroundSize: '96px 96px',
+        }}
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brand-sun/35 blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -bottom-24 left-1/4 h-72 w-72 rounded-full bg-brand-coral/30 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div className="container-page relative grid grid-cols-1 items-center gap-8 py-8 sm:py-10 lg:grid-cols-[1.04fr_0.96fr] lg:gap-12 lg:py-12">
+        <div className="min-w-0">
+          {data.subtitle ? (
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white backdrop-blur sm:text-[11px]">
+              <PawIcon className="h-3 w-3" />
+              {data.subtitle}
+            </p>
+          ) : null}
+
+          <h1 className="mt-4 text-4xl font-black leading-[0.96] tracking-[-0.04em] text-white sm:text-5xl lg:text-[3.55rem] xl:text-[4rem]">
+            {data.title ? <span className="block">{data.title}</span> : null}
+            {data.titleHighlight ? (
+              <span className="mt-2 inline-block rounded-2xl bg-white px-4 py-1 text-brand-orange shadow-lg sm:px-5">
+                {data.titleHighlight}
+              </span>
+            ) : null}
+          </h1>
+
+          {data.text ? (
+            <p className="mt-5 max-w-xl text-base leading-7 text-white/90 sm:text-lg sm:leading-8">
+              {data.text}
+            </p>
+          ) : null}
+
+          <div className="mt-7">
+            <Link
+              href={data.link}
+              className="group inline-flex items-center gap-3 rounded-full bg-white py-2 pl-6 pr-2 text-base font-black uppercase tracking-[0.04em] text-brand-orange shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-cream"
+            >
+              {data.buttonText || 'Ver productos'}
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-orange text-white transition group-hover:scale-105">
+                <ArrowUpRightIcon className="h-5 w-5" />
+              </span>
+            </Link>
+          </div>
+
+          {data.highlights.length ? (
+            <div className="mt-8 grid max-w-2xl gap-2.5 sm:grid-cols-3">
+              {data.highlights.map((item, index) => (
+                <div
+                  key={`${item.title}-${index}`}
+                  className="rounded-2xl border border-white/20 bg-white/12 p-3 backdrop-blur"
+                >
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/20 text-white">
+                    <HighlightIcon name={HIGHLIGHT_ICONS[index] || 'shield'} className="h-4 w-4" />
+                  </span>
+                  <p className="mt-2 text-[11px] font-black uppercase leading-tight tracking-[0.04em] text-white">
+                    {item.title}
+                  </p>
+                  {item.text ? (
+                    <p className="mt-1 text-[10px] leading-snug text-white/80">{item.text}</p>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="relative min-w-0">
+          <div
+            className="pointer-events-none absolute -right-5 -top-5 h-full w-full rotate-2 rounded-[2.7rem] border-2 border-white/35"
+            aria-hidden="true"
+          />
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2.6rem] border-[6px] border-white bg-brand-sand shadow-2xl sm:aspect-[5/4] lg:aspect-[4/5] lg:max-h-[550px]">
+            <HeroImage image={data.image} alt={data.imageAlt} />
+          </div>
+
+          <DoodleSpark className="absolute -left-3 top-6 hidden h-9 w-9 text-white/80 sm:block" />
+          <DoodleHeart className="absolute -right-2 bottom-10 hidden h-8 w-8 rotate-12 text-white sm:block" />
+
+          {data.badgeText ? (
+            <HeroBadge
+              text={data.badgeText}
+              className="absolute -bottom-4 left-4 rotate-6 bg-brand-sun text-brand-ink sm:left-7"
+            />
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function HeroCarousel({ section }) {
+  const rawBanner = section?.data?.banners?.[0] || null;
+  const data = normalizeBanner(rawBanner);
+
+  switch (data.template) {
+    case 'bloques':
+      return <BloquesTemplate data={data} />;
+    case 'editorial':
+      return <EditorialTemplate data={data} />;
+    case 'impacto':
+      return <ImpactoTemplate data={data} />;
+    case 'onda':
+    default:
+      return <OndaTemplate data={data} />;
+  }
 }

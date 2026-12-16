@@ -45,7 +45,7 @@ const TABS = [
   {
     key: 'faqs',
     label: 'Preguntas frecuentes',
-    description: 'Preguntas que se muestran en la home y en la página de ayuda.',
+    description: 'Preguntas que se muestran en la página de preguntas frecuentes y usa el asistente con IA.',
     endpoint: '/api/admin/content/faqs',
     titleField: 'question',
     subtitleField: 'category',
@@ -114,13 +114,88 @@ const BANNER_POSITION_LABELS = {
   popup: 'Popup',
 };
 const BANNER_POSITION_HINTS = {
-  hero: 'Banner grande de la portada. Podés usar imagen o video de fondo. Si cargás varios activos, rotan en carrusel.',
+  hero: 'Portada principal con plantilla fija. Solo elegís la plantilla, subís la foto y editás los textos.',
   announcement: 'Mensaje corto en la barra superior. Si cargás varios, rotan automáticamente. También podés cargar frases sueltas en Configuración → Anuncios.',
   category: 'Banner dentro de una categoría.',
   listing: 'Banner intermedio en listados o home.',
   cart: 'Mensaje dentro del carrito.',
   popup: 'Ventana emergente.',
 };
+const HERO_TEMPLATES = [
+  {
+    value: 'onda',
+    label: 'Onda suave',
+    description: 'Foto con forma orgánica a la derecha, texto a la izquierda y sello circular.',
+  },
+  {
+    value: 'bloques',
+    label: 'Bloques',
+    description: 'Tarjeta blanca a la izquierda y foto enmarcada a la derecha sobre fondo suave.',
+  },
+  {
+    value: 'editorial',
+    label: 'Editorial',
+    description: 'Foto en arco a la izquierda y texto con beneficios numerados a la derecha.',
+  },
+  {
+    value: 'impacto',
+    label: 'Impacto naranja',
+    description: 'Fondo naranja con letras blancas y foto destacada a la derecha.',
+  },
+];
+const HERO_TEMPLATE_LABELS = Object.fromEntries(
+  HERO_TEMPLATES.map((template) => [template.value, template.label])
+);
+
+function normalizeHeroHighlights(highlights) {
+  const list = Array.isArray(highlights) ? highlights : [];
+  return [0, 1, 2].map((index) => ({
+    title: list[index]?.title || '',
+    text: list[index]?.text || '',
+  }));
+}
+
+function TemplateThumb({ template }) {
+  if (template === 'bloques') {
+    return (
+      <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-brand-ink/10 bg-brand-cream">
+        <span className="absolute left-2 top-2 h-10 w-10 rounded-md bg-white shadow-sm" />
+        <span className="absolute left-3.5 top-4 h-1 w-5 rounded bg-brand-ink/70" />
+        <span className="absolute left-3.5 top-6 h-1 w-4 rounded bg-brand-orange" />
+        <span className="absolute right-2 top-2 h-12 w-8 rotate-3 rounded-md bg-brand-orange" />
+      </span>
+    );
+  }
+  if (template === 'editorial') {
+    return (
+      <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-brand-ink/10 bg-brand-mint">
+        <span className="absolute left-3 top-2 h-12 w-8 rounded-t-[1.5rem] bg-white shadow-sm" />
+        <span className="absolute left-[18px] top-4 h-1 w-5 rounded bg-brand-orange" />
+        <span className="absolute right-2 top-4 h-1 w-7 rounded bg-brand-ink/70" />
+        <span className="absolute right-2 top-7 h-1 w-6 rounded bg-brand-ink/30" />
+        <span className="absolute right-2 top-10 h-1 w-5 rounded bg-brand-ink/30" />
+      </span>
+    );
+  }
+  if (template === 'impacto') {
+    return (
+      <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-brand-ink/10 bg-brand-orange">
+        <span className="absolute left-2 top-3 h-1.5 w-8 rounded bg-white" />
+        <span className="absolute left-2 top-6 h-1.5 w-6 rounded bg-white/70" />
+        <span className="absolute left-2 bottom-3 h-2 w-7 rounded-full bg-white" />
+        <span className="absolute right-2 top-2 h-12 w-8 rounded-lg border-2 border-white bg-brand-sun/80" />
+      </span>
+    );
+  }
+  return (
+    <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-brand-ink/10 bg-brand-cream">
+      <span className="absolute left-2 top-3 h-1 w-7 rounded bg-brand-ink/70" />
+      <span className="absolute left-2 top-5 h-2 w-8 rounded bg-brand-orange" />
+      <span className="absolute left-2 bottom-3 h-1 w-6 rounded bg-brand-ink/25" />
+      <span className="absolute right-1 top-1 h-14 w-10 rounded-l-[2rem] bg-brand-sun" />
+    </span>
+  );
+}
 const BENEFIT_ICONS = [
   ['truck', 'Envío'],
   ['store', 'Retiro en local'],
@@ -213,7 +288,7 @@ function emptyForm(tab) {
     case 'faqs':
       return { question: '', answer: '', category: 'General', order: 0, isActive: true };
     case 'banners':
-      return { name: '', position: 'hero', title: '', subtitle: '', text: '', link: '', buttonText: '', order: 0, rotationSeconds: 5, darkOverlay: true, isActive: true, imageDesktop: null, imageMobile: null, videoDesktop: null, videoMobile: null, titleEffect: 'none', maskBackdrop: 'video', maskBackdropOpacity: 100, maskBackdropBlur: 24, maskBackdropFit: 'cover', maskBackdropColor: '#111111', maskGradientFrom: '#1f2937', maskGradientTo: '#000000', maskGradientAngle: 180, maskOverlayOpacity: 25, maskMediaOpacity: 100, maskOutlineEnabled: true, maskOutlineColor: '#ffffff', maskOutlineWidth: 8 };
+      return { name: '', position: 'hero', template: 'onda', title: '', titleHighlight: '', subtitle: '', text: '', badgeText: '', highlights: normalizeHeroHighlights([]), link: '', buttonText: '', order: 0, rotationSeconds: 5, darkOverlay: true, isActive: true, imageDesktop: null, imageMobile: null, videoDesktop: null, videoMobile: null, titleEffect: 'none', maskBackdrop: 'video', maskBackdropOpacity: 100, maskBackdropBlur: 24, maskBackdropFit: 'cover', maskBackdropColor: '#111111', maskGradientFrom: '#1f2937', maskGradientTo: '#000000', maskGradientAngle: 180, maskOverlayOpacity: 25, maskMediaOpacity: 100, maskOutlineEnabled: true, maskOutlineColor: '#ffffff', maskOutlineWidth: 8 };
     case 'coupons':
       return { code: '', description: '', type: 'percent', value: 10, minPurchase: 0, maxUses: 0, perUserLimit: 0, appliesTo: 'all', isActive: true };
     case 'menus':
@@ -242,7 +317,14 @@ function toForm(tab, item) {
     case 'faqs':
       return { ...base, ...item };
     case 'banners':
-      return { ...base, ...item };
+      return {
+        ...base,
+        ...item,
+        template: item.template || 'onda',
+        titleHighlight: item.titleHighlight || '',
+        badgeText: item.badgeText || '',
+        highlights: normalizeHeroHighlights(item.highlights),
+      };
     case 'coupons':
       return { ...base, ...item };
     case 'menus':
@@ -292,23 +374,31 @@ function toPayload(tab, form) {
         order: Number(form.order) || 0,
         isActive: form.isActive,
       };
-    case 'banners':
+    case 'banners': {
+      const isHero = form.position === 'hero';
       return {
         name: form.name,
         position: form.position,
-        title: form.title,
-        subtitle: form.subtitle,
-        text: form.text,
-        link: form.link,
-        buttonText: form.buttonText,
+        template: form.template || 'onda',
+        title: form.title || '',
+        titleHighlight: form.titleHighlight || '',
+        subtitle: form.subtitle || '',
+        text: form.text || '',
+        badgeText: form.badgeText || '',
+        highlights: normalizeHeroHighlights(form.highlights).map((item) => ({
+          title: item.title || '',
+          text: item.text || '',
+        })),
+        link: form.link || '',
+        buttonText: form.buttonText || '',
         order: Number(form.order) || 0,
         rotationSeconds: Math.min(60, Math.max(1, Number(form.rotationSeconds) || 2)),
         isActive: form.isActive,
         imageDesktop: form.imageDesktop || null,
-        imageMobile: form.imageMobile || null,
-        videoDesktop: form.videoDesktop || null,
-        videoMobile: form.videoMobile || null,
-        titleEffect: form.titleEffect || 'none',
+        imageMobile: isHero ? null : form.imageMobile || null,
+        videoDesktop: isHero ? null : form.videoDesktop || null,
+        videoMobile: isHero ? null : form.videoMobile || null,
+        titleEffect: isHero ? 'none' : form.titleEffect || 'none',
         maskBackdrop: form.maskBackdrop || 'video',
         maskBackdropOpacity: Number(form.maskBackdropOpacity ?? 100),
         maskBackdropBlur: Number(form.maskBackdropBlur ?? 24),
@@ -322,8 +412,9 @@ function toPayload(tab, form) {
         maskOutlineEnabled: form.maskOutlineEnabled !== false,
         maskOutlineColor: form.maskOutlineColor || '#ffffff',
         maskOutlineWidth: Number(form.maskOutlineWidth ?? 8),
-        darkOverlay: form.darkOverlay !== false,
+        darkOverlay: isHero ? false : form.darkOverlay !== false,
       };
+    }
     case 'coupons':
       return {
         code: form.code,
@@ -638,7 +729,353 @@ export default function AdminContentPage() {
     });
   };
 
+  const setHeroHighlight = (index, key, value) =>
+    setForm((current) => ({
+      ...current,
+      highlights: normalizeHeroHighlights(current.highlights).map((item, itemIndex) =>
+        itemIndex === index ? { ...item, [key]: value } : item
+      ),
+    }));
+
+  const toggleBannerActive = async (item) => {
+    const nextActive = item.isActive === false;
+    setError('');
+    setNotice('');
+    try {
+      const payload = toPayload(
+        'banners',
+        toForm('banners', { ...item, isActive: nextActive })
+      );
+      await apiFetch(`/api/admin/content/banners/${item._id}`, {
+        method: 'PATCH',
+        body: payload,
+      });
+      setNotice(nextActive ? 'Banner activado.' : 'Banner desactivado.');
+      setReloadKey((value) => value + 1);
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  };
+
+  const renderHeroBannerForm = () => {
+    const image = form.imageDesktop;
+    const selectedTemplate =
+      HERO_TEMPLATES.find((template) => template.value === (form.template || 'onda')) ||
+      HERO_TEMPLATES[0];
+    const highlights = normalizeHeroHighlights(form.highlights);
+
+    return (
+      <div className="space-y-5">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Nombre interno" htmlFor="banner-name" required>
+            <input
+              id="banner-name"
+              value={form.name || ''}
+              onChange={(event) => setField('name', event.target.value)}
+              className="field-input"
+            />
+          </Field>
+          <Field label="Posición" htmlFor="banner-position">
+            <select
+              id="banner-position"
+              value={form.position}
+              onChange={(event) => setField('position', event.target.value)}
+              className="field-input"
+            >
+              {BANNER_POSITIONS.map((position) => (
+                <option key={position} value={position}>
+                  {BANNER_POSITION_LABELS[position] || position}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+
+        <Alert tone="info" title="Plantillas de portada">
+          El diseño de cada plantilla es fijo: elegís una, subís la foto y cambiás los textos.
+          Al activar una portada, las demás se desactivan automáticamente para que se vea solo
+          esa. Si dejás un texto vacío, ese elemento no se muestra.
+        </Alert>
+
+        <div>
+          <p className="field-label">Plantilla de diseño</p>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            {HERO_TEMPLATES.map((template) => {
+              const selected = (form.template || 'onda') === template.value;
+              return (
+                <button
+                  key={template.value}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setField('template', template.value)}
+                  className={`flex items-start gap-3 rounded-base border p-3 text-left transition ${
+                    selected
+                      ? 'border-primary bg-primary/10 shadow-sm'
+                      : 'border-border bg-background hover:border-primary/50'
+                  }`}
+                >
+                  <TemplateThumb template={template.value} />
+                  <span className="min-w-0">
+                    <span className="block text-sm font-extrabold text-text">
+                      {template.label}
+                    </span>
+                    <span className="mt-1 block text-xs leading-5 text-muted">
+                      {template.description}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-xs leading-5 text-muted">
+            Plantilla seleccionada: <strong>{selectedTemplate.label}</strong>. Los colores,
+            íconos y formas son fijos; vos solo cargás la foto y los textos.
+          </p>
+        </div>
+
+        <div className="rounded-base border border-border bg-surface p-3">
+          <p className="field-label">Foto principal</p>
+          <p className="mb-3 text-xs leading-5 text-muted">
+            Es la única foto que tenés que cargar. Se adapta y recorta automáticamente según la
+            plantilla. Recomendado: una foto nítida de tu mascota o del local.
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            {image?.url ? (
+              <img
+                src={image.url}
+                alt=""
+                className="h-24 w-40 rounded-base border border-border object-cover"
+              />
+            ) : (
+              <span className="flex h-24 w-40 items-center justify-center rounded-base border border-dashed border-border bg-background text-[10px] font-semibold text-muted">
+                Sin foto
+              </span>
+            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => openImagePicker('imageDesktop')}
+                className="btn-outline px-3 py-2 text-xs"
+              >
+                Elegir de la biblioteca
+              </button>
+              <button
+                type="button"
+                onClick={() => startDirectImageUpload('imageDesktop', 'banners')}
+                className="btn-primary px-3 py-2 text-xs"
+                disabled={imageUploading}
+              >
+                {imageUploading && directUploadTarget?.field === 'imageDesktop'
+                  ? 'Subiendo...'
+                  : 'Subir desde PC'}
+              </button>
+              {image?.url ? (
+                <button
+                  type="button"
+                  onClick={() => setField('imageDesktop', null)}
+                  className="text-xs font-semibold text-error"
+                >
+                  Quitar
+                </button>
+              ) : null}
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-4 rounded-base border border-border bg-background p-4">
+          <div>
+            <p className="text-sm font-extrabold">Textos de la portada</p>
+            <p className="mt-1 text-xs leading-5 text-muted">
+              Todo lo que se lee en el banner se edita acá.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field
+              label="Antetítulo o etiqueta chica"
+              htmlFor="hero-subtitle"
+              hint="Ej: TODO PARA TU MASCOTA"
+            >
+              <input
+                id="hero-subtitle"
+                maxLength={240}
+                value={form.subtitle || ''}
+                onChange={(event) => setField('subtitle', event.target.value)}
+                className="field-input"
+              />
+            </Field>
+            <Field
+              label="Texto del sello (opcional)"
+              htmlFor="hero-badge"
+              hint="Ej: CALIDAD POROTO. Se muestra como sticker circular en algunas plantillas."
+            >
+              <input
+                id="hero-badge"
+                maxLength={80}
+                value={form.badgeText || ''}
+                onChange={(event) => setField('badgeText', event.target.value)}
+                className="field-input"
+              />
+            </Field>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field
+              label="Título principal"
+              htmlFor="hero-title"
+              hint="Primera parte del título, en color oscuro."
+            >
+              <input
+                id="hero-title"
+                maxLength={180}
+                value={form.title || ''}
+                onChange={(event) => setField('title', event.target.value)}
+                className="field-input"
+              />
+            </Field>
+            <Field
+              label="Parte destacada del título"
+              htmlFor="hero-highlight"
+              hint="Segunda parte del título, resaltada en color."
+            >
+              <input
+                id="hero-highlight"
+                maxLength={180}
+                value={form.titleHighlight || ''}
+                onChange={(event) => setField('titleHighlight', event.target.value)}
+                className="field-input"
+              />
+            </Field>
+          </div>
+          <Field label="Descripción" htmlFor="hero-text">
+            <textarea
+              id="hero-text"
+              rows="2"
+              maxLength={1000}
+              value={form.text || ''}
+              onChange={(event) => setField('text', event.target.value)}
+              className="field-input"
+            />
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Texto del botón" htmlFor="hero-button">
+              <input
+                id="hero-button"
+                maxLength={80}
+                value={form.buttonText || ''}
+                onChange={(event) => setField('buttonText', event.target.value)}
+                className="field-input"
+              />
+            </Field>
+            <Field
+              label="Link del botón"
+              htmlFor="hero-link"
+              hint="Ej: /productos, /suscripcion, /contacto"
+            >
+              <input
+                id="hero-link"
+                maxLength={500}
+                value={form.link || ''}
+                onChange={(event) => setField('link', event.target.value)}
+                className="field-input"
+              />
+            </Field>
+          </div>
+        </div>
+
+        <div className="space-y-3 rounded-base border border-border bg-background p-4">
+          <div>
+            <p className="text-sm font-extrabold">Beneficios destacados</p>
+            <p className="mt-1 text-xs leading-5 text-muted">
+              Se muestran debajo del botón con íconos fijos. Completá el título para que se vea
+              cada uno; podés usar hasta 3.
+            </p>
+          </div>
+          {highlights.map((item, index) => (
+            <div
+              key={index}
+              className="grid gap-3 rounded-base border border-border bg-surface/60 p-3 sm:grid-cols-2"
+            >
+              <div>
+                <label
+                  className="text-[11px] font-bold uppercase tracking-wide text-muted"
+                  htmlFor={`hero-highlight-title-${index}`}
+                >
+                  Beneficio {index + 1}: título
+                </label>
+                <input
+                  id={`hero-highlight-title-${index}`}
+                  maxLength={80}
+                  placeholder={
+                    index === 0
+                      ? 'Envío gratis'
+                      : index === 1
+                        ? 'Retiro sin costo'
+                        : 'Compra protegida'
+                  }
+                  value={item.title}
+                  onChange={(event) => setHeroHighlight(index, 'title', event.target.value)}
+                  className="field-input mt-1.5"
+                />
+              </div>
+              <div>
+                <label
+                  className="text-[11px] font-bold uppercase tracking-wide text-muted"
+                  htmlFor={`hero-highlight-text-${index}`}
+                >
+                  Beneficio {index + 1}: texto breve
+                </label>
+                <input
+                  id={`hero-highlight-text-${index}`}
+                  maxLength={160}
+                  placeholder={
+                    index === 0
+                      ? 'En compras desde $200.000'
+                      : index === 1
+                        ? 'En el local de Caballito'
+                        : 'Coordinamos pago y entrega'
+                  }
+                  value={item.text}
+                  onChange={(event) => setHeroHighlight(index, 'text', event.target.value)}
+                  className="field-input mt-1.5"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-end justify-between gap-4 rounded-base border border-border bg-surface p-3">
+          <label className="flex items-start gap-2 text-sm font-semibold">
+            <input
+              type="checkbox"
+              className="mt-0.5"
+              checked={form.isActive !== false}
+              onChange={(event) => setField('isActive', event.target.checked)}
+            />
+            <span>
+              Activar esta portada
+              <span className="block text-xs font-normal leading-5 text-muted">
+                Si la activás, las otras plantillas de portada se desactivan automáticamente.
+              </span>
+            </span>
+          </label>
+          <Field label="Orden interno" htmlFor="hero-order">
+            <input
+              id="hero-order"
+              type="number"
+              min="0"
+              value={form.order || 0}
+              onChange={(event) => setField('order', event.target.value)}
+              className="field-input w-24"
+            />
+          </Field>
+        </div>
+      </div>
+    );
+  };
+
   const renderForm = () => {
+    if (tab === 'banners' && form.position === 'hero') {
+      return renderHeroBannerForm();
+    }
     if (tab === 'pages' || tab === 'posts') {
       return (
         <div className="space-y-4">
@@ -1756,6 +2193,10 @@ export default function AdminContentPage() {
                       ? HOME_TYPE_LABELS[item.type]
                       : tab === 'banners'
                         ? `${BANNER_POSITION_LABELS[item.position] || item.position}${
+                            item.position === 'hero'
+                              ? ` · ${HERO_TEMPLATE_LABELS[item.template] || HERO_TEMPLATE_LABELS.onda}`
+                              : ''
+                          }${
                             item.position === 'announcement' ? ` · ${item.rotationSeconds || 2}s` : ''
                           }`
                         : item[current.subtitleField] || ''}
@@ -1766,6 +2207,15 @@ export default function AdminContentPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   {statusBadge(item)}
+                  {tab === 'banners' ? (
+                    <button
+                      type="button"
+                      onClick={() => toggleBannerActive(item)}
+                      className="btn-outline px-3 py-2 text-xs"
+                    >
+                      {item.isActive === false ? 'Activar' : 'Desactivar'}
+                    </button>
+                  ) : null}
                   <button type="button" onClick={() => openEdit(item)} className="btn-outline px-3 py-2 text-xs">Editar</button>
                   <button type="button" onClick={() => remove(item)} className="px-2 text-xs font-semibold text-error">Eliminar</button>
                 </div>
