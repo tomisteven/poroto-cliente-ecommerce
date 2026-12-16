@@ -111,7 +111,7 @@ const FALLBACK_PROMOS = [
     icon: 'scale',
     className: 'bg-brand-teal text-white',
     iconClass: 'bg-white/15 text-white',
-    ctaClass: 'bg-white text-brand-teal hover:bg-brand-cream',
+    ctaClass: 'border border-white/30 bg-white/15 text-white hover:bg-white/25',
     decoration: 'bg-white/10',
     big: true,
   },
@@ -125,7 +125,7 @@ const FALLBACK_PROMOS = [
     icon: 'repeat',
     className: 'bg-brand-purple text-white',
     iconClass: 'bg-white/15 text-white',
-    ctaClass: 'bg-white text-brand-purple hover:bg-brand-lilac',
+    ctaClass: 'border border-white/30 bg-white/15 text-white hover:bg-white/25',
     decoration: 'bg-white/10',
   },
   {
@@ -136,10 +136,10 @@ const FALLBACK_PROMOS = [
     cta: 'Ver zonas',
     href: '/envios',
     icon: 'truck',
-    className: 'bg-brand-sky text-brand-ink',
-    iconClass: 'bg-white/40 text-brand-ink',
-    ctaClass: 'bg-brand-ink text-white hover:bg-brand-ink/90',
-    decoration: 'bg-white/30',
+    className: 'bg-brand-blue text-white',
+    iconClass: 'bg-white/15 text-white',
+    ctaClass: 'border border-white/30 bg-white/15 text-white hover:bg-white/25',
+    decoration: 'bg-white/10',
   },
   {
     key: 'retiro',
@@ -149,10 +149,10 @@ const FALLBACK_PROMOS = [
     cta: 'Cómo llegar',
     href: '/contacto',
     icon: 'store',
-    className: 'bg-brand-sun text-brand-ink',
-    iconClass: 'bg-white/40 text-brand-ink',
-    ctaClass: 'bg-brand-ink text-white hover:bg-brand-ink/90',
-    decoration: 'bg-white/30',
+    className: 'bg-[#cc5520] text-white',
+    iconClass: 'bg-white/15 text-white',
+    ctaClass: 'border border-white/30 bg-white/15 text-white hover:bg-white/25',
+    decoration: 'bg-white/10',
   },
   {
     key: 'asesoria',
@@ -162,10 +162,10 @@ const FALLBACK_PROMOS = [
     cta: 'Escribinos',
     href: '/contacto',
     icon: 'heart',
-    className: 'bg-brand-rose text-brand-ink',
-    iconClass: 'bg-white/60 text-brand-coral',
-    ctaClass: 'bg-brand-coral text-white hover:bg-brand-coral/90',
-    decoration: 'bg-white/40',
+    className: 'bg-[#c94b5a] text-white',
+    iconClass: 'bg-white/15 text-white',
+    ctaClass: 'border border-white/30 bg-white/15 text-white hover:bg-white/25',
+    decoration: 'bg-white/10',
   },
 ];
 
@@ -194,18 +194,18 @@ function FallbackCard({ promo }) {
         <PromoIcon name={promo.icon} className="h-4 w-4" />
       </span>
 
-      <div className="relative mt-2.5">
-        <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] opacity-80">
+      <div className="relative mt-2.5 text-white">
+        <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-white">
           {promo.eyebrow}
         </p>
         <h3
-          className={`mt-1 font-black leading-tight ${
+          className={`mt-1 font-black leading-tight text-white ${
             promo.big ? 'text-base sm:text-[17px]' : 'text-sm sm:text-[15px]'
           }`}
         >
           {promo.title}
         </h3>
-        <p className="mt-1.5 line-clamp-2 text-[11px] leading-[1.4] opacity-80">{promo.text}</p>
+        <p className="mt-1.5 line-clamp-2 text-[11px] leading-[1.4] text-white">{promo.text}</p>
       </div>
 
       <span
@@ -221,17 +221,15 @@ function FallbackCard({ promo }) {
 const BANNER_TONES = [
   'bg-brand-teal text-white',
   'bg-brand-purple text-white',
-  'bg-brand-sky text-brand-ink',
-  'bg-brand-sun text-brand-ink',
-  'bg-brand-rose text-brand-ink',
+  'bg-brand-blue text-white',
+  'bg-[#cc5520] text-white',
+  'bg-[#c94b5a] text-white',
 ];
 
 function BannerCard({ banner, index }) {
   const tone = BANNER_TONES[index % BANNER_TONES.length];
-  const isLight = index % 5 === 2 || index % 5 === 3 || index % 5 === 4;
-  const ctaClass = isLight
-    ? 'bg-brand-ink text-white hover:bg-brand-ink/90'
-    : 'bg-white text-brand-ink hover:bg-brand-cream';
+  const ctaClass =
+    'border border-white/30 bg-white/15 text-white hover:bg-white/25 backdrop-blur-sm';
   const [desktop, mobile] = [banner.imageDesktop?.url, banner.imageMobile?.url];
   const image = desktop || mobile;
 
@@ -269,17 +267,17 @@ function BannerCard({ banner, index }) {
         </>
       )}
 
-      <div className={`relative ${image ? 'text-white' : ''}`}>
+      <div className="relative text-white">
         {banner.subtitle ? (
-          <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] opacity-80">
+          <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-white">
             {banner.subtitle}
           </p>
         ) : null}
-        <h3 className="mt-1.5 text-base font-black leading-tight sm:text-[17px]">
+        <h3 className="mt-1.5 text-base font-black leading-tight text-white sm:text-[17px]">
           {banner.title || 'Promoción Poroto'}
         </h3>
         {banner.text ? (
-          <p className="mt-1.5 line-clamp-2 text-[11px] leading-[1.4] opacity-80">
+          <p className="mt-1.5 line-clamp-2 text-[11px] leading-[1.4] text-white">
             {banner.text}
           </p>
         ) : null}
