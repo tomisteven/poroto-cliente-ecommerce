@@ -219,6 +219,12 @@ function CutoutPet({ image, alt, className = '' }) {
         src={image}
         alt={alt}
         className="relative z-10 h-full w-full object-contain object-bottom drop-shadow-[0_28px_28px_rgba(23,33,43,0.28)]"
+        style={{
+          WebkitMaskImage:
+            'linear-gradient(to bottom, #000 0%, #000 calc(100% - 36px), transparent 100%)',
+          maskImage:
+            'linear-gradient(to bottom, #000 0%, #000 calc(100% - 36px), transparent 100%)',
+        }}
         loading="eager"
         fetchPriority="high"
         decoding="async"
@@ -653,8 +659,8 @@ function AnimalOndaTemplate({ data }) {
         <div className="absolute -right-16 bottom-0 h-80 w-80 rounded-full bg-brand-teal/10 blur-3xl" />
       </div>
 
-      <div className="container-page relative grid grid-cols-1 items-center gap-6 py-8 sm:gap-8 sm:py-10 lg:grid-cols-[1fr_1fr] lg:gap-10 lg:py-10">
-        <div className="relative z-20 min-w-0">
+      <div className="container-page relative grid grid-cols-1 items-end gap-6 pb-0 pt-8 sm:gap-8 sm:pt-10 lg:grid-cols-[1fr_1fr] lg:gap-10 lg:pt-10">
+        <div className="relative z-20 min-w-0 self-center pb-8 lg:pb-10">
           {data.subtitle ? (
             <p className="inline-flex items-center gap-2 rounded-full border border-brand-ink/10 bg-white/85 px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-ink shadow-sm backdrop-blur sm:text-[11px]">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-orange" aria-hidden="true" />
@@ -709,7 +715,7 @@ function AnimalOndaTemplate({ data }) {
           ) : null}
         </div>
 
-        <div className="relative min-h-[360px] sm:min-h-[440px] lg:min-h-[540px]">
+        <div className="relative min-h-[360px] self-end sm:min-h-[440px] lg:min-h-[540px]">
           <svg
             viewBox="0 0 600 600"
             className="absolute inset-0 h-full w-full"
@@ -794,8 +800,8 @@ function AnimalCirculoTemplate({ data }) {
         aria-hidden="true"
       />
 
-      <div className="container-page relative grid grid-cols-1 items-center gap-6 py-8 sm:gap-8 sm:py-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:py-10">
-        <div className="relative z-20 min-w-0">
+      <div className="container-page relative grid grid-cols-1 items-end gap-6 pb-0 pt-8 sm:gap-8 sm:pt-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:pt-10">
+        <div className="relative z-20 min-w-0 self-center pb-8 lg:pb-10">
           {data.subtitle ? (
             <p className="inline-flex items-center gap-2 rounded-full bg-brand-orange/10 px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange sm:text-[11px]">
               <PawIcon className="h-3 w-3" />
@@ -858,7 +864,7 @@ function AnimalCirculoTemplate({ data }) {
           ) : null}
         </div>
 
-        <div className="relative flex min-h-[360px] items-center justify-center sm:min-h-[450px] lg:min-h-[550px]">
+        <div className="relative flex min-h-[360px] items-end justify-center self-end sm:min-h-[450px] lg:min-h-[550px]">
           <div className="absolute left-1/2 top-1/2 aspect-square h-[82%] max-w-full -translate-x-1/2 -translate-y-[54%] rounded-full bg-brand-sun shadow-glow ring-[10px] ring-brand-orange/15" aria-hidden="true">
             <div className="absolute inset-[9%] rounded-full border-2 border-dashed border-brand-ink/10" />
             <PawIcon className="absolute left-[12%] top-[20%] h-8 w-8 rotate-[-18deg] text-white/55" />
@@ -901,9 +907,9 @@ function AnimalEscenarioTemplate({ data }) {
         aria-hidden="true"
       />
 
-      <div className="container-page relative grid grid-cols-1 items-center gap-6 py-8 sm:gap-8 sm:py-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-12 lg:py-10">
-        <div className="relative order-2 min-h-[370px] sm:min-h-[450px] lg:order-1 lg:min-h-[550px]">
-          <div className="absolute inset-x-3 bottom-9 top-0 overflow-hidden rounded-t-[12rem] rounded-b-[2.5rem] bg-gradient-to-b from-brand-teal/25 via-brand-mint to-brand-sun/60">
+      <div className="container-page relative grid grid-cols-1 items-end gap-6 pb-0 pt-8 sm:gap-8 sm:pt-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-12 lg:pt-10">
+        <div className="relative order-2 min-h-[370px] self-end sm:min-h-[450px] lg:order-1 lg:min-h-[550px]">
+          <div className="absolute inset-x-3 bottom-0 top-0 overflow-hidden rounded-t-[12rem] rounded-b-none bg-gradient-to-b from-brand-teal/25 via-brand-mint to-brand-sun/60">
             <div className="absolute -right-10 top-16 h-32 w-32 rounded-full bg-white/55" aria-hidden="true" />
             <div className="absolute left-6 top-10 h-16 w-16 rounded-full bg-brand-sun/80" aria-hidden="true" />
             <PawIcon className="absolute bottom-16 left-7 h-20 w-20 rotate-[-18deg] text-brand-teal/20" />
@@ -913,14 +919,14 @@ function AnimalEscenarioTemplate({ data }) {
             <span className="absolute right-[18%] top-[52%] h-2.5 w-2.5 rounded-full bg-brand-orange/60" aria-hidden="true" />
           </div>
           <div
-            className="absolute bottom-2 left-1/2 z-20 h-12 w-[78%] -translate-x-1/2 rounded-[100%] bg-brand-teal/20"
+            className="absolute bottom-0 left-1/2 z-20 h-10 w-[78%] -translate-x-1/2 rounded-[100%] bg-brand-teal/20"
             aria-hidden="true"
           />
 
           <CutoutPet
             image={data.image}
             alt={data.imageAlt}
-            className="absolute inset-x-5 bottom-5 top-5 z-10"
+            className="absolute inset-x-5 bottom-0 top-4 z-10"
           />
 
           <DoodleSpark className="absolute -left-1 top-8 z-30 hidden h-9 w-9 text-brand-orange sm:block" />
@@ -934,7 +940,7 @@ function AnimalEscenarioTemplate({ data }) {
           ) : null}
         </div>
 
-        <div className="order-1 min-w-0 lg:order-2">
+        <div className="order-1 min-w-0 self-center pb-8 lg:order-2 lg:pb-10">
           {data.subtitle ? (
             <p className="inline-flex items-center gap-2 rounded-full border border-brand-ink/10 bg-white/80 px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-ink shadow-sm backdrop-blur sm:text-[11px]">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-teal" aria-hidden="true" />
