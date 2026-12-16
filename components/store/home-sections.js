@@ -5,6 +5,7 @@ import BrandsSection from './brands-section';
 import CategoriesSection from './categories-section';
 import HeroCarousel from './hero-carousel';
 import SubscriptionPlansSection from './subscription-plans-section';
+import SubscriptionSpotlight from './subscription-spotlight';
 import PromoGrid from './promo-grid';
 import Marquee from './marquee';
 
@@ -771,6 +772,8 @@ export default function HomeSections({ sections = [], settings }) {
             return <Benefits key={section.id} section={section} />;
           case 'howToBuy':
             return <HowToBuy key={section.id} section={section} />;
+          case 'subscriptionSpotlight':
+            return <SubscriptionSpotlight key={section.id} section={section} />;
           case 'featuredCategories':
             return <CategoriesSection key={section.id} section={section} />;
           case 'featuredProducts':

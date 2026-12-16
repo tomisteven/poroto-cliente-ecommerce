@@ -93,6 +93,7 @@ const HOME_TYPE_OPTIONS = [
   { value: 'featuredProducts', label: 'Productos destacados', description: 'Productos marcados como destacados en el catálogo.' },
   { value: 'offers', label: 'Ofertas', description: 'Productos con precio de oferta vigente.' },
   { value: 'newProducts', label: 'Novedades', description: 'Últimos productos activos del catálogo.' },
+  { value: 'subscriptionSpotlight', label: 'Suscripción destacada (arriba)', description: 'Banner grande para promocionar la Suscripción al Club Poroto debajo de la portada.' },
   { value: 'subscriptionPlans', label: 'Suscripción al Club Poroto', description: 'Muestra los planes activos de Suscripción al Club Poroto como tarjetas destacadas.' },
   { value: 'brands', label: 'Marcas', description: 'Grilla de marcas activas.' },
   { value: 'midBanner', label: 'Banner intermedio', description: 'Banner promocional. Se edita desde Banners con posición "listing".' },
@@ -300,9 +301,15 @@ function defaultHomeContent(type) {
       return { title: 'Ofertas de la semana', limit: 8 };
     case 'newProducts':
       return { title: 'Novedades', limit: 8 };
+    case 'subscriptionSpotlight':
+      return {
+        eyebrow: 'Suscripción al Club Poroto',
+        title: 'Suscripción mensual: recibí tu BOX todas las semanas',
+        text: 'Un BOX por semana en la puerta de tu casa: 4 entregas al mes con precio mensual. Ideal para tener siempre a mano las piedritas, la comida y los accesorios de tu gato.',
+      };
     case 'subscriptionPlans':
       return {
-        title: 'Programa de suscripciones',
+        title: 'Suscripción al Club Poroto',
         text: 'Un BOX por semana en tu puerta: 4 entregas al mes con precio mensual.',
         limit: 4,
       };
@@ -1902,6 +1909,37 @@ export default function AdminContentPage() {
               ? 'La portada toma todos los banners activos con posición "hero". Si cargás varios, se muestran en carrusel automático con sus imágenes de fondo.'
               : 'La imagen, el título y el botón se editan en la pestaña Banners. Usá la posición "listing".'}
           </Alert>
+        ) : null}
+
+        {form.type === 'subscriptionSpotlight' ? (
+          <div className="space-y-4">
+            <Field label="Etiqueta superior">
+              <input
+                value={content.eyebrow || ''}
+                onChange={(event) => setContentField('eyebrow', event.target.value)}
+                className="field-input"
+              />
+            </Field>
+            <Field label="Título">
+              <input
+                value={content.title || ''}
+                onChange={(event) => setContentField('title', event.target.value)}
+                className="field-input"
+              />
+            </Field>
+            <Field label="Texto">
+              <textarea
+                rows="3"
+                value={content.text || ''}
+                onChange={(event) => setContentField('text', event.target.value)}
+                className="field-input"
+              />
+            </Field>
+            <p className="text-xs leading-5 text-muted">
+              Los beneficios, el descuento del BOX a medida y el envío gratis se toman
+              automáticamente de la configuración de suscripciones.
+            </p>
+          </div>
         ) : null}
 
         {form.type === 'benefits' ? (

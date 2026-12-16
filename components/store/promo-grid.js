@@ -116,19 +116,6 @@ const FALLBACK_PROMOS = [
     big: true,
   },
   {
-    key: 'club',
-    eyebrow: 'BOX a medida',
-    title: '25% OFF en tu BOX a medida',
-    text: 'Elegí productos, cantidades y frecuencia: todas las semanas o cada 2, 4, 6 u 8 semanas.',
-    cta: 'Armar mi BOX',
-    href: '/suscripcion/personalizada',
-    icon: 'repeat',
-    className: 'bg-brand-purple text-white',
-    iconClass: 'bg-white/15 text-white',
-    ctaClass: 'border border-white/30 bg-white/15 text-white hover:bg-white/25',
-    decoration: 'bg-white/10',
-  },
-  {
     key: 'envio',
     eyebrow: 'Envíos',
     title: 'Llegamos a tu zona',
@@ -173,9 +160,7 @@ function FallbackCard({ promo }) {
   return (
     <Link
       href={promo.href}
-      className={`group relative flex flex-col overflow-hidden rounded-[1.4rem] p-4 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift ${
-        promo.className
-      } ${promo.big ? 'col-span-2 min-h-[158px] sm:col-span-2 lg:col-span-1' : 'min-h-[158px]'}`}
+      className={`group relative flex min-h-[158px] flex-col overflow-hidden rounded-[1.4rem] p-4 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift ${promo.className}`}
     >
       <span
         className={`pointer-events-none absolute -right-8 -top-8 rounded-full blur-2xl ${promo.big ? 'h-32 w-32' : 'h-24 w-24'} ${promo.decoration}`}
@@ -324,7 +309,11 @@ export default function PromoGrid({ section }) {
         </Link>
       </div>
 
-      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+      <div
+        className={`grid gap-2.5 sm:grid-cols-2 ${
+          useBanners ? 'lg:grid-cols-5' : 'lg:grid-cols-4'
+        }`}
+      >
         {useBanners
           ? banners.slice(0, 5).map((banner, index) => (
               <BannerCard key={banner.id || banner._id || index} banner={banner} index={index} />
