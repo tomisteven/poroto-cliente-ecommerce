@@ -153,10 +153,10 @@ export default function SubscriptionSpotlight({ section }) {
   ];
 
   return (
-    <section className="container-page pb-3 pt-5 md:pb-4 md:pt-6">
-      <div className="relative overflow-hidden rounded-[2rem] border border-white bg-gradient-to-br from-brand-lilac via-white to-brand-cream p-2.5 shadow-[0_30px_70px_-38px_rgba(91,63,214,0.45)] sm:p-4 lg:rounded-[2.5rem] lg:p-5">
+    <section className="container-page pb-2.5 pt-4 md:pb-3 md:pt-5">
+      <div className="relative overflow-hidden rounded-[2rem] border border-white bg-gradient-to-br from-[#f1ebff] via-white to-brand-cream p-2.5 shadow-[0_28px_65px_-40px_rgba(91,63,214,0.35)] sm:p-3 lg:rounded-[2.3rem] lg:p-4">
         <div
-          className="pointer-events-none absolute -left-16 -top-16 h-52 w-52 rounded-full bg-brand-purple/15 blur-3xl"
+          className="pointer-events-none absolute -left-16 -top-16 h-52 w-52 rounded-full bg-brand-purple/10 blur-3xl"
           aria-hidden="true"
         />
         <div
@@ -164,37 +164,37 @@ export default function SubscriptionSpotlight({ section }) {
           aria-hidden="true"
         />
 
-        <div className="relative grid gap-3 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch lg:gap-5">
-          <div className="px-3 pb-4 pt-4 sm:px-5 sm:pb-5 sm:pt-5 lg:px-6 lg:py-6">
-            <p className="inline-flex items-center gap-2 rounded-full border border-brand-purple/15 bg-white px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-purple shadow-sm sm:text-[11px]">
+        <div className="relative grid gap-3 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch lg:gap-4">
+          <div className="px-3 pb-3 pt-3 sm:px-4 sm:pb-4 sm:pt-4 lg:px-5 lg:py-5">
+            <p className="inline-flex items-center gap-1.5 rounded-full border border-[#7661d6]/10 bg-white px-3 py-1 text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#6f5bc9] shadow-sm sm:text-[10px]">
               <PawIcon className="h-3 w-3 text-brand-orange" />
               {content.eyebrow || 'Suscripción al Club Poroto'}
             </p>
 
-            <h2 className="mt-3.5 text-[2rem] font-black leading-[1.02] tracking-[-0.035em] text-brand-ink sm:text-[2.5rem] lg:text-[2.85rem]">
+            <h2 className="mt-2.5 text-[1.7rem] font-black leading-[1.02] tracking-[-0.03em] text-brand-ink sm:text-[2.05rem] lg:text-[2.3rem]">
               <span className="block text-balance">{titleLead}</span>
               {titleRest ? (
-                <span className="mt-1 block text-balance text-brand-purple">{titleRest}</span>
+                <span className="mt-0.5 block text-balance text-[#7661d6]">{titleRest}</span>
               ) : null}
             </h2>
 
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-brand-ink/65 sm:text-[15px] sm:leading-7">
+            <p className="mt-2.5 max-w-2xl text-[13px] leading-5 text-brand-ink/65 sm:text-sm sm:leading-6">
               {content.text ||
                 'Un BOX por semana en la puerta de tu casa: 4 entregas al mes con precio mensual. Ideal para tener siempre a mano las piedritas, la comida y los accesorios de tu gato.'}
             </p>
 
-            <ul className="mt-4 grid gap-2 sm:mt-5 sm:grid-cols-2">
+            <ul className="mt-3.5 grid gap-2 sm:mt-4 sm:grid-cols-2">
               {benefits.map((benefit) => {
                 const Icon = BENEFIT_ICONS[benefit.icon] || BoxIcon;
                 return (
                   <li
                     key={benefit.label}
-                    className="flex items-center gap-2.5 rounded-2xl border border-brand-ink/5 bg-white/85 px-2.5 py-2 shadow-[0_12px_30px_-26px_rgba(23,33,43,0.55)] sm:px-3 sm:py-2.5"
+                    className="flex items-center gap-2.5 rounded-xl border border-brand-ink/5 bg-white/85 px-2.5 py-1.5 shadow-[0_10px_26px_-24px_rgba(23,33,43,0.55)] sm:px-3 sm:py-2"
                   >
                     <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${benefit.tone}`}
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${benefit.tone}`}
                     >
-                      <Icon className="h-4 w-4" />
+                      <Icon className="h-3.5 w-3.5" />
                     </span>
                     <span className="text-[11px] font-bold leading-snug text-brand-ink sm:text-xs">
                       {benefit.label}
@@ -205,47 +205,47 @@ export default function SubscriptionSpotlight({ section }) {
             </ul>
           </div>
 
-          <div className="relative flex flex-col justify-between overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-[#5b3fd6] via-[#6b4aee] to-brand-purple p-5 text-white shadow-[0_26px_60px_-30px_rgba(91,63,214,0.85)] sm:p-6 lg:rounded-[2rem] lg:p-7">
+          <div className="relative flex flex-col justify-between overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-[#ece4ff] via-[#e4d9ff] to-[#d9cbff] p-4 text-brand-ink shadow-[0_22px_50px_-34px_rgba(91,63,214,0.45)] ring-1 ring-white/70 sm:p-5 lg:rounded-[1.8rem] lg:p-6">
             <div
-              className="pointer-events-none absolute -right-12 -top-14 h-44 w-44 rounded-full bg-brand-sun/35 blur-2xl"
+              className="pointer-events-none absolute -right-12 -top-14 h-44 w-44 rounded-full bg-brand-sun/40 blur-2xl"
               aria-hidden="true"
             />
             <div
-              className="pointer-events-none absolute -bottom-16 -left-10 h-44 w-44 rounded-full bg-brand-coral/25 blur-2xl"
+              className="pointer-events-none absolute -bottom-16 -left-10 h-44 w-44 rounded-full bg-brand-coral/15 blur-2xl"
               aria-hidden="true"
             />
-            <PawIcon className="pointer-events-none absolute -bottom-5 -right-3 h-32 w-32 rotate-[18deg] text-white/[0.08]" />
+            <PawIcon className="pointer-events-none absolute -bottom-5 -right-3 h-32 w-32 rotate-[18deg] text-[#7661d6]/[0.08]" />
 
             <div className="relative">
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-sun text-brand-ink shadow-[0_14px_28px_-14px_rgba(255,210,63,0.95)] sm:h-12 sm:w-12">
-                  <RepeatIcon className="h-5 w-5 sm:h-6 sm:w-6" />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-sun text-brand-ink shadow-[0_12px_24px_-14px_rgba(252,139,44,0.75)] sm:h-11 sm:w-11">
+                  <RepeatIcon className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/70">
+                  <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#6f5bc9]/75 sm:text-[10px]">
                     Club Poroto
                   </p>
-                  <p className="text-lg font-black leading-tight text-white sm:text-xl">
-                    Tu gato siempre abastecido
+                  <p className="text-base font-black leading-tight text-brand-ink sm:text-lg">
+                    Tu mascota siempre abastecida
                   </p>
                 </div>
               </div>
-              <p className="mt-3 text-sm leading-6 text-white/85">
+              <p className="mt-2.5 text-[13px] leading-5 text-brand-ink/65 sm:text-sm sm:leading-6">
                 Elegí un plan mensual o armá tu BOX a medida con la frecuencia que vos quieras.
               </p>
             </div>
 
-            <div className="relative mt-5 flex flex-col gap-2">
+            <div className="relative mt-4 flex flex-col gap-2">
               <Link
                 href="/suscripcion"
-                className="group inline-flex w-full items-center justify-between gap-3 rounded-full bg-brand-sun px-5 py-3 text-sm font-black text-brand-ink shadow-[0_16px_34px_-18px_rgba(255,210,63,0.95)] transition hover:-translate-y-0.5 hover:bg-[#ffdc63]"
+                className="group inline-flex w-full items-center justify-between gap-3 rounded-full bg-brand-sun px-5 py-2.5 text-[13px] font-black text-brand-ink shadow-[0_14px_30px_-18px_rgba(252,139,44,0.7)] transition hover:-translate-y-0.5 hover:bg-[#ffdc63] sm:text-sm"
               >
                 Ver planes y precios
                 <ArrowIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
               </Link>
               <Link
                 href="/suscripcion/personalizada"
-                className="group inline-flex w-full items-center justify-between gap-3 rounded-full border border-white/30 bg-white/10 px-5 py-3 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20"
+                className="group inline-flex w-full items-center justify-between gap-3 rounded-full border border-[#7661d6]/15 bg-white/70 px-5 py-2.5 text-[13px] font-bold text-[#6b58c4] backdrop-blur-sm transition hover:bg-white sm:text-sm"
               >
                 Armar mi BOX a medida
                 <ArrowIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
