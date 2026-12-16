@@ -21,6 +21,18 @@ import {
 } from '@/lib/catalog';
 import { formatCurrency, formatNumber } from '@/lib/format';
 
+function productContentState(product) {
+  const missingImage = !(product.images?.length > 0);
+  const clean = (value) =>
+    String(value || '')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const missingDescription = !clean(product.description) || !clean(product.shortDescription);
+  return { missingImage, missingDescription };
+}
+
 function ProductThumb({ product }) {
   const image = product.images?.find((item) => item.isPrimary) || product.images?.[0];
 
@@ -128,6 +140,8 @@ function TrashIcon({ className = 'h-4 w-4' }) {
 }
 
 function ProductIdentity({ product }) {
+  const { missingImage, missingDescription } = productContentState(product);
+
   return (
     <div className="flex min-w-0 items-center gap-3">
       <ProductThumb product={product} />
@@ -149,6 +163,20 @@ function ProductIdentity({ product }) {
           {product.sku || 'Sin SKU'} · {labelFromOptions(PRODUCT_TYPE_OPTIONS, product.type)}
           {product.category?.name ? ` · ${product.category.name}` : ''}
         </p>
+        {missingImage || missingDescription ? (
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {missingImage ? (
+              <span className="rounded-full bg-error/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-error">
+                Sin imagen
+              </span>
+            ) : null}
+            {missingDescription ? (
+              <span className="rounded-full bg-secondary/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-secondary">
+                Sin descripción
+              </span>
+            ) : null}
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -175,6 +203,7 @@ export default function CatalogPage() {
     type: '',
     category: '',
     subscriptionOnly: '',
+    content: '',
   });
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
@@ -203,7 +232,7 @@ export default function CatalogPage() {
   const lastScrollRef = useRef(0);
   const persistReadyRef = useRef(false);
   const catalogStateRef = useRef({
-    filters: { search: '', status: '', type: '', category: '', subscriptionOnly: '' },
+    filters: { search: '', status: '', type: '', category: '', subscriptionOnly: '', content: '' },
     page: 1,
     limit: 20,
   });
@@ -219,6 +248,7 @@ export default function CatalogPage() {
           ...current,
           ...saved.filters,
           subscriptionOnly: saved.filters.subscriptionOnly || '',
+          content: saved.filters.content || '',
         }));
       }
       if (Number.isFinite(Number(saved.page)) && Number(saved.page) > 0) setPage(Number(saved.page));
@@ -354,6 +384,7 @@ export default function CatalogPage() {
       if (filters.subscriptionOnly) {
         params.set('subscriptionOnly', filters.subscriptionOnly);
       }
+      if (filters.content) params.set('content', filters.content);
 
       try {
         const data = await apiFetch(`/api/admin/products?${params.toString()}`);
@@ -585,6 +616,13 @@ export default function CatalogPage() {
       hint: 'Pendientes de publicar',
     },
     {
+      label: 'Para completar',
+      value: summary?.products.missingContent ?? '—',
+      hint: `${summary?.products.missingImage ?? '—'} sin imagen · ${summary?.products.missingDescription ?? '—'} sin descripción`,
+      onClick: () => updateFilter('content', filters.content === 'missing-any' ? '' : 'missing-any'),
+      active: filters.content === 'missing-any',
+    },
+    {
       label: 'Medios',
       value: summary?.media ?? '—',
       hint: `${summary?.categories ?? '—'} categorías · ${summary?.brands ?? '—'} marcas`,
@@ -606,14 +644,29 @@ export default function CatalogPage() {
 
       <CatalogTabs />
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumen del catálogo">
-        {stats.map((stat) => (
-          <article key={stat.label} className="surface-card p-5">
-            <p className="text-sm font-semibold text-muted">{stat.label}</p>
-            <p className="mt-2 text-3xl font-extrabold">{stat.value}</p>
-            <p className="mt-1 text-xs text-muted">{stat.hint}</p>
-          </article>
-        ))}
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-label="Resumen del catálogo">
+        {stats.map((stat) => {
+          const Wrapper = stat.onClick ? 'button' : 'article';
+          return (
+            <Wrapper
+              key={stat.label}
+              type={stat.onClick ? 'button' : undefined}
+              onClick={stat.onClick}
+              title={stat.onClick ? 'Filtrar productos para completar' : undefined}
+              className={`surface-card p-5 text-left ${
+                stat.onClick
+                  ? `w-full transition hover:border-primary hover:shadow-soft ${
+                      stat.active ? 'ring-2 ring-primary/30' : ''
+                    }`
+                  : ''
+              }`}
+            >
+              <p className="text-sm font-semibold text-muted">{stat.label}</p>
+              <p className="mt-2 text-3xl font-extrabold">{stat.value}</p>
+              <p className="mt-1 text-xs text-muted">{stat.hint}</p>
+            </Wrapper>
+          );
+        })}
       </section>
 
       {error ? <Alert tone="error">{error}</Alert> : null}
@@ -680,6 +733,24 @@ export default function CatalogPage() {
               <option value="">Todos los productos</option>
               <option value="true">Solo suscripciones</option>
               <option value="false">Catálogo normal</option>
+            </select>
+            <label
+              htmlFor="catalog-content"
+              className="ml-1 text-xs font-semibold text-muted sm:ml-2"
+            >
+              Contenido
+            </label>
+            <select
+              id="catalog-content"
+              value={filters.content}
+              onChange={(event) => updateFilter('content', event.target.value)}
+              className="field-input h-9 w-64 py-1 text-xs"
+            >
+              <option value="">Todo completo</option>
+              <option value="missing-any">Sin descripción o imagen</option>
+              <option value="missing-both">Sin descripción ni imagen</option>
+              <option value="missing-image">Sin imagen</option>
+              <option value="missing-description">Sin descripción</option>
             </select>
           </div>
 
