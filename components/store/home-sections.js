@@ -232,6 +232,118 @@ function Benefits({ section }) {
   );
 }
 
+const STEP_ICONS = ['cart', 'store', 'chat'];
+
+function StepIcon({ name, className = 'h-5 w-5' }) {
+  const common = {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.9,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    className,
+    'aria-hidden': 'true',
+  };
+  if (name === 'store') {
+    return (
+      <svg {...common}>
+        <path d="M4 10v9h16v-9" />
+        <path d="M3 10 5 4.5h14L21 10" />
+        <path d="M3 10a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0" />
+        <path d="M10 19v-4h4v4" />
+      </svg>
+    );
+  }
+  if (name === 'chat') {
+    return (
+      <svg {...common}>
+        <path d="M21 11.5a8.2 8.2 0 0 1-8.2 8.2H7l-4 1.8 1.3-4A8.2 8.2 0 1 1 21 11.5Z" />
+        <path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8a2 2 0 0 0 2-1.6L20.5 8H6" />
+      <circle cx="9.5" cy="19" r="1.4" />
+      <circle cx="17" cy="19" r="1.4" />
+    </svg>
+  );
+}
+
+function HowToBuy({ section }) {
+  const content = section.content || {};
+  const items = (content.items || [])
+    .filter((item) => item && (item.title || item.text))
+    .slice(0, 3);
+  if (!items.length) return null;
+
+  return (
+    <section className="container-page py-10 md:py-12">
+      <SectionHeader
+        eyebrow={content.eyebrow || 'Comprar es muy fácil'}
+        title={content.title || 'Hacé tu pedido en 3 pasos'}
+        text={content.text || 'Elegí lo que necesitás y coordinamos el pago y la entrega.'}
+        href="/como-comprar"
+        linkLabel="Ver cómo comprar"
+      />
+
+      <div className="relative mt-6">
+        {items.length > 1 ? (
+          <span
+            className="pointer-events-none absolute left-[16%] right-[16%] top-[3.15rem] hidden border-t-2 border-dashed border-brand-orange/25 md:block"
+            aria-hidden="true"
+          />
+        ) : null}
+        <div className="relative grid gap-3 md:grid-cols-3">
+          {items.map((item, index) => (
+            <article
+              key={`${item.title}-${index}`}
+              className="group relative flex flex-col overflow-hidden rounded-[1.75rem] border border-brand-ink/5 bg-white p-5 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift md:p-6"
+            >
+              <span
+                className="pointer-events-none absolute -right-3 -top-5 select-none text-6xl font-black leading-none text-brand-orange/10"
+                aria-hidden="true"
+              >
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-orange/10 text-brand-orange">
+                <StepIcon name={item.icon || STEP_ICONS[index]} className="h-5 w-5" />
+              </span>
+              <p className="relative mt-4 text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange">
+                Paso {index + 1}
+              </p>
+              <h3 className="relative mt-1 text-lg font-black leading-tight text-brand-ink md:text-xl">
+                {item.title}
+              </h3>
+              {item.text ? (
+                <p className="relative mt-2 text-sm leading-6 text-brand-ink/60">{item.text}</p>
+              ) : null}
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <Link
+          href="/productos"
+          className="group inline-flex items-center gap-2.5 rounded-full bg-brand-orange px-5 py-3 text-sm font-black text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral"
+        >
+          Empezar mi pedido
+          <BenefitArrow className="h-4 w-4 transition group-hover:translate-x-0.5" />
+        </Link>
+        <Link
+          href="/preguntas-frecuentes"
+          className="inline-flex items-center gap-2 rounded-full border border-brand-ink/10 bg-white px-5 py-3 text-sm font-extrabold text-brand-ink shadow-sm transition hover:border-brand-orange hover:text-brand-orange"
+        >
+          Tengo una duda
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 function TextImage({ section }) {
   const content = section.content || {};
   const image = content.image;
@@ -657,6 +769,8 @@ export default function HomeSections({ sections = [], settings }) {
             return <HeroCarousel key={section.id} section={section} settings={settings} />;
           case 'benefits':
             return <Benefits key={section.id} section={section} />;
+          case 'howToBuy':
+            return <HowToBuy key={section.id} section={section} />;
           case 'featuredCategories':
             return <CategoriesSection key={section.id} section={section} />;
           case 'featuredProducts':

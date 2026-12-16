@@ -88,6 +88,7 @@ const TABS = [
 const HOME_TYPE_OPTIONS = [
   { value: 'hero', label: 'Portada principal', description: 'Muestra el banner principal. Se edita desde la pestaña Banners.' },
   { value: 'benefits', label: 'Beneficios', description: 'Tarjetas cortas con envío, retiro, medios de pago o asesoramiento.' },
+  { value: 'howToBuy', label: 'Cómo comprar (pasos)', description: 'Explica en 3 pasos simples cómo hacer un pedido en la tienda.' },
   { value: 'featuredCategories', label: 'Categorías destacadas', description: 'Grilla de categorías del catálogo. Si no elegís, se muestran las principales.' },
   { value: 'featuredProducts', label: 'Productos destacados', description: 'Productos marcados como destacados en el catálogo.' },
   { value: 'offers', label: 'Ofertas', description: 'Productos con precio de oferta vigente.' },
@@ -266,6 +267,29 @@ function defaultHomeContent(type) {
           { icon: 'store', title: 'Retiro en local', text: 'Sin costo, coordinamos el horario.' },
           { icon: 'shield', title: 'Compra segura', text: 'Mercado Pago, transferencia o efectivo.' },
           { icon: 'leaf', title: 'Asesoramiento', text: 'Te ayudamos a elegir el alimento.' },
+        ],
+      };
+    case 'howToBuy':
+      return {
+        eyebrow: 'Comprar es muy fácil',
+        title: 'Hacé tu pedido en 3 pasos',
+        text: 'Elegí lo que necesitás y coordinamos el pago y la entrega.',
+        items: [
+          {
+            icon: 'cart',
+            title: 'Elegí tus productos',
+            text: 'Alimento por kilo o en bolsa, piedras sanitarias, snacks y accesorios. Sumá todo al carrito.',
+          },
+          {
+            icon: 'store',
+            title: 'Completá tus datos',
+            text: 'Ingresá tus datos y elegí envío a domicilio o retiro sin costo en el local.',
+          },
+          {
+            icon: 'chat',
+            title: 'Confirmá por WhatsApp',
+            text: 'Te enviamos el resumen del pedido y coordinamos el pago y la entrega por WhatsApp.',
+          },
         ],
       };
     case 'featuredCategories':
@@ -1932,6 +1956,80 @@ export default function AdminContentPage() {
                 </button>
               </div>
             ))}
+          </div>
+        ) : null}
+
+        {form.type === 'howToBuy' ? (
+          <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Etiqueta superior">
+                <input
+                  value={content.eyebrow || ''}
+                  onChange={(event) => setContentField('eyebrow', event.target.value)}
+                  className="field-input"
+                />
+              </Field>
+              <Field label="Título">
+                <input
+                  value={content.title || ''}
+                  onChange={(event) => setContentField('title', event.target.value)}
+                  className="field-input"
+                />
+              </Field>
+            </div>
+            <Field label="Texto">
+              <textarea
+                rows="2"
+                value={content.text || ''}
+                onChange={(event) => setContentField('text', event.target.value)}
+                className="field-input"
+              />
+            </Field>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-bold">Pasos para comprar</p>
+                  <p className="text-xs text-muted">
+                    Se muestran como tarjetas numeradas. Los íconos son fijos según la posición.
+                  </p>
+                </div>
+                {(content.items || []).length < 3 ? (
+                  <button
+                    type="button"
+                    onClick={() => addContentItem('items', { icon: 'chat', title: '', text: '' })}
+                    className="btn-outline px-3 py-1.5 text-xs"
+                  >
+                    Agregar paso
+                  </button>
+                ) : null}
+              </div>
+              {(content.items || []).map((item, index) => (
+                <div key={index} className="space-y-3 rounded-base border border-border bg-surface p-3">
+                  <Field label={`Paso ${index + 1}: título`}>
+                    <input
+                      value={item.title || ''}
+                      onChange={(event) => updateContentItem('items', index, 'title', event.target.value)}
+                      className="field-input"
+                    />
+                  </Field>
+                  <Field label={`Paso ${index + 1}: descripción`}>
+                    <textarea
+                      rows="2"
+                      value={item.text || ''}
+                      onChange={(event) => updateContentItem('items', index, 'text', event.target.value)}
+                      className="field-input"
+                    />
+                  </Field>
+                  <button
+                    type="button"
+                    onClick={() => removeContentItem('items', index)}
+                    className="text-xs font-bold text-error"
+                  >
+                    Quitar paso
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
         ) : null}
 
