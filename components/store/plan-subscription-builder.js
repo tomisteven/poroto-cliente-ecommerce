@@ -245,6 +245,7 @@ export default function PlanSubscriptionBuilder({
           pricePerKg: isKilo ? Number(product.pricePerKg) || 0 : 0,
           weightKg: Number(product.weightKg) || 0,
           stepKg: Number(product.bulkStepKg) || 0.5,
+          image: product.image?.url || '',
         },
       ];
     });
@@ -519,8 +520,19 @@ export default function PlanSubscriptionBuilder({
                       onClick={() => addExtra(product)}
                       className="flex items-center gap-3 rounded-2xl border border-brand-ink/5 bg-brand-cream/45 p-3 text-left transition hover:border-brand-orange/40 hover:bg-brand-cream"
                     >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-lg">
-                        🐾
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-brand-ink/5 bg-white">
+                        {product.image?.url ? (
+                          <img
+                            src={product.image.url}
+                            alt={product.image.alt || product.name}
+                            loading="lazy"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-lg" aria-hidden="true">
+                            🐾
+                          </span>
+                        )}
                       </span>
                       <span className="min-w-0">
                         <span className="block truncate text-xs font-black text-brand-ink">
@@ -559,6 +571,14 @@ export default function PlanSubscriptionBuilder({
                         key={item.key}
                         className="flex flex-wrap items-center gap-2 rounded-2xl bg-brand-lilac/40 px-3 py-2.5 text-xs"
                       >
+                        {item.image ? (
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            loading="lazy"
+                            className="h-9 w-9 shrink-0 rounded-lg border border-white object-cover shadow-sm"
+                          />
+                        ) : null}
                         <span className="min-w-0 flex-1 truncate font-bold text-brand-ink">
                           {item.name}
                         </span>
