@@ -14,6 +14,7 @@ export default function AdminLoginPage() {
   const logout = useAuthStore((state) => state.logout);
   const clearError = useAuthStore((state) => state.clearError);
   const status = useAuthStore((state) => state.status);
+  const pending = useAuthStore((state) => state.pending);
   const user = useAuthStore((state) => state.user);
   const storeError = useAuthStore((state) => state.error);
 
@@ -74,7 +75,7 @@ export default function AdminLoginPage() {
   }
 
   const errorMessage = localError || storeError;
-  const isLoading = status === 'loading';
+  const isLoading = pending || status === 'loading';
 
   return (
     <div className="grid min-h-screen bg-background lg:grid-cols-2">

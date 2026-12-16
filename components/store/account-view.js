@@ -21,10 +21,38 @@ const ORDER_STATUS_LABELS = {
   reembolsado: 'Reembolsado',
 };
 
+const ORDER_STATUS_TONES = {
+  pendiente_pago: 'bg-brand-sun text-brand-ink',
+  pagado: 'bg-brand-mint text-brand-teal',
+  en_preparacion: 'bg-brand-lilac text-brand-purple',
+  enviado: 'bg-brand-lilac text-brand-purple',
+  listo_retirar: 'bg-brand-mint text-brand-teal',
+  entregado: 'bg-brand-mint text-brand-teal',
+  cancelado: 'bg-brand-rose text-brand-coral',
+  reembolsado: 'bg-brand-rose text-brand-coral',
+};
+
+const PAYMENT_LABELS = {
+  mercadopago: 'Mercado Pago',
+  transferencia: 'Transferencia',
+  efectivo: 'Efectivo',
+  whatsapp: 'WhatsApp',
+};
+
 const inputClass =
   'w-full rounded-2xl border border-brand-ink/10 bg-brand-cream/30 px-4 py-3 text-sm font-semibold text-brand-ink outline-none transition placeholder:font-normal placeholder:text-brand-ink/35 focus:border-brand-orange focus:bg-white focus:ring-2 focus:ring-brand-orange/15';
 const labelClass =
   'mb-1.5 block text-[11px] font-extrabold uppercase tracking-[0.08em] text-brand-ink/55';
+
+function authErrorMessage(error) {
+  if (error?.details && typeof error.details === 'object') {
+    const messages = Object.values(error.details)
+      .flat()
+      .filter((item) => typeof item === 'string' && item.trim());
+    if (messages.length) return messages.join(' ');
+  }
+  return error?.message || 'No pudimos completar la operación.';
+}
 
 function PawIcon({ className = 'h-4 w-4' }) {
   return (
@@ -37,7 +65,7 @@ function PawIcon({ className = 'h-4 w-4' }) {
   );
 }
 
-function AuthForms({ site = {} }) {
+function AuthForms({ site = {}, onSuccess }) {
   const login = useAuthStore((state) => state.login);
   const register = useAuthStore((state) => state.register);
   const [mode, setMode] = useState('login');
@@ -75,15 +103,19 @@ function AuthForms({ site = {} }) {
     setLoading(true);
     try {
       if (mode === 'login') {
-        await login(form.identifier.trim(), form.password);
+        const loggedUser = await login(form.identifier.trim(), form.password);
+        onSuccess?.({ mode: 'login', name: loggedUser?.name || '' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (mode === 'register') {
-        await register({
+        const createdUser = await register({
           name: form.name,
           email: form.email,
           phone: form.phone,
           dni: form.dni,
           password: form.password,
         });
+        onSuccess?.({ mode: 'register', name: createdUser?.name || form.name || '' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         const data = await apiFetch('/api/auth/forgot-password', {
           method: 'POST',
@@ -97,7 +129,7 @@ function AuthForms({ site = {} }) {
         }
       }
     } catch (requestError) {
-      setError(requestError.message);
+      setError(authErrorMessage(requestError));
     } finally {
       setLoading(false);
     }
@@ -107,6 +139,17 @@ function AuthForms({ site = {} }) {
     site,
     'Hola, necesito ayuda para ingresar a mi cuenta de Poroto.'
   );
+  const submitLabel = loading
+    ? mode === 'login'
+      ? 'Ingresando...'
+      : mode === 'register'
+        ? 'Creando tu cuenta...'
+        : 'Enviando...'
+    : mode === 'login'
+      ? 'Ingresar'
+      : mode === 'register'
+        ? 'Crear mi cuenta'
+        : 'Enviar enlace';
 
   return (
     <div className="mx-auto max-w-md">
@@ -296,7 +339,10 @@ function AuthForms({ site = {} }) {
           ) : null}
 
           {error ? (
-            <p className="rounded-2xl border border-brand-coral/20 bg-brand-rose/50 px-3.5 py-2.5 text-xs font-semibold leading-5 text-brand-coral">
+            <p
+              role="alert"
+              className="rounded-2xl border border-brand-coral/20 bg-brand-rose/50 px-3.5 py-2.5 text-xs font-semibold leading-5 text-brand-coral"
+            >
               {error}
             </p>
           ) : null}
@@ -318,13 +364,7 @@ function AuthForms({ site = {} }) {
             disabled={loading}
             className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-black text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {loading
-              ? 'Procesando...'
-              : mode === 'login'
-                ? 'Ingresar'
-                : mode === 'register'
-                  ? 'Crear mi cuenta'
-                  : 'Enviar enlace'}
+            {submitLabel}
           </button>
         </form>
 
@@ -375,31 +415,40 @@ function AuthForms({ site = {} }) {
 
 function OrdersPanel({ orders = [], status, user, onRetry }) {
   return (
-    <div className="rounded-[2rem] border border-brand-ink/5 bg-white p-5 shadow-soft sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <section className="rounded-[2rem] border border-brand-ink/5 bg-white shadow-soft">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 sm:px-6">
         <div>
           <h2 className="text-lg font-black text-brand-ink">Mis pedidos</h2>
           <p className="mt-0.5 text-xs text-brand-ink/50">
-            Seguí el estado de tus compras y mirá el detalle de cada pedido.
+            Historial de compras, entrega y estado de cada pedido.
           </p>
         </div>
+        {status === 'ready' ? (
+          <span className="rounded-full bg-brand-cream px-2.5 py-1 text-[11px] font-extrabold text-brand-orange">
+            {orders.length} pedido{orders.length === 1 ? '' : 's'}
+          </span>
+        ) : null}
       </div>
 
       {status === 'loading' || status === 'idle' ? (
-        <div className="mt-4 space-y-2">
-          <div className="h-16 animate-pulse rounded-2xl bg-brand-cream/70" />
-          <div className="h-16 animate-pulse rounded-2xl bg-brand-cream/70" />
+        <div className="space-y-3 border-t border-brand-ink/5 p-5 sm:p-6">
+          <div className="h-12 animate-pulse rounded-xl bg-brand-cream/70" />
+          <div className="h-12 animate-pulse rounded-xl bg-brand-cream/70" />
+          <div className="h-12 animate-pulse rounded-xl bg-brand-cream/70" />
         </div>
       ) : null}
 
       {status === 'error' ? (
-        <div className="mt-4 rounded-2xl bg-brand-rose/40 p-4 text-center">
-          <p className="text-sm text-brand-coral">No pudimos cargar tus pedidos.</p>
+        <div className="border-t border-brand-ink/5 p-6 text-center sm:p-8">
+          <h3 className="text-base font-black text-brand-ink">No pudimos cargar tus pedidos</h3>
+          <p className="mt-1 text-sm text-brand-ink/55">
+            Revisá tu conexión o intentá de nuevo en unos segundos.
+          </p>
           {onRetry ? (
             <button
               type="button"
               onClick={onRetry}
-              className="mt-3 rounded-full border border-brand-ink/10 bg-white px-4 py-2 text-xs font-extrabold text-brand-ink hover:border-brand-orange hover:text-brand-orange"
+              className="mt-4 rounded-full border border-brand-ink/10 bg-white px-5 py-2.5 text-xs font-extrabold text-brand-ink transition hover:border-brand-orange hover:text-brand-orange"
             >
               Reintentar
             </button>
@@ -408,54 +457,97 @@ function OrdersPanel({ orders = [], status, user, onRetry }) {
       ) : null}
 
       {status === 'ready' && !orders.length ? (
-        <div className="mt-4 rounded-2xl bg-brand-cream/60 p-6 text-center">
-          <p className="text-sm text-brand-ink/55">Todavía no hiciste pedidos.</p>
-          <Link
-            href="/productos"
-            className="mt-4 inline-flex items-center justify-center rounded-full bg-brand-orange px-5 py-2.5 text-sm font-black text-white shadow-glow transition hover:bg-brand-coral"
-          >
-            Ver productos
-          </Link>
+        <div className="border-t border-brand-ink/5 p-6 text-center sm:p-10">
+          <div className="mx-auto max-w-md">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-cream text-brand-orange">
+              <PawIcon className="h-6 w-6" />
+            </span>
+            <h3 className="mt-3 text-lg font-black text-brand-ink">Todavía no hiciste pedidos</h3>
+            <p className="mt-1.5 text-sm leading-6 text-brand-ink/60">
+              Cuando hagas tu primera compra, la vas a ver acá con su estado y el detalle de entrega.
+            </p>
+            <Link
+              href="/productos"
+              className="mt-5 inline-flex items-center justify-center rounded-full bg-brand-orange px-5 py-3 text-sm font-black text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral"
+            >
+              Ver productos
+            </Link>
+          </div>
         </div>
       ) : null}
 
       {orders.length ? (
-        <div className="mt-4 divide-y divide-brand-ink/5">
-          {orders.map((order) => {
-            const detailHref = `/pedido/${order.orderNumber}${
-              user?.email ? `?email=${encodeURIComponent(user.email)}` : ''
-            }`;
-            return (
-              <div
-                key={order._id || order.orderNumber}
-                className="flex flex-wrap items-center justify-between gap-3 py-3"
-              >
-                <div className="min-w-0">
-                  <p className="font-black text-brand-ink">{order.orderNumber}</p>
-                  <p className="mt-0.5 text-xs text-brand-ink/50">
-                    {formatDate(order.createdAt)} ·{' '}
-                    <span className="font-bold text-brand-ink/65">
-                      {ORDER_STATUS_LABELS[order.status] || order.status}
-                    </span>
-                  </p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <strong className="text-sm text-brand-ink">
-                    {formatCurrency(order.totals?.total)}
-                  </strong>
-                  <Link
-                    href={detailHref}
-                    className="inline-flex items-center rounded-full border border-brand-ink/10 bg-white px-3.5 py-2 text-xs font-extrabold text-brand-ink transition hover:border-brand-orange hover:text-brand-orange"
-                  >
-                    Ver detalle
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <>
+          <p className="border-t border-brand-ink/5 px-5 py-2 text-[11px] text-brand-ink/45 sm:hidden">
+            Deslizá la tabla para ver todas las columnas.
+          </p>
+          <div className="overflow-x-auto border-t border-brand-ink/5">
+            <table className="w-full min-w-[760px] text-left text-sm">
+              <thead>
+                <tr className="bg-brand-cream/50 text-[10px] uppercase tracking-[0.1em] text-brand-ink/50">
+                  <th className="px-4 py-3 font-extrabold sm:px-6">Pedido</th>
+                  <th className="px-4 py-3 font-extrabold">Fecha</th>
+                  <th className="px-4 py-3 font-extrabold">Entrega</th>
+                  <th className="px-4 py-3 font-extrabold">Estado</th>
+                  <th className="px-4 py-3 font-extrabold">Total</th>
+                  <th className="px-4 py-3 text-right font-extrabold sm:px-6">Acciones</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-brand-ink/5">
+                {orders.map((order) => {
+                  const detailHref = `/pedido/${order.orderNumber}${
+                    user?.email ? `?email=${encodeURIComponent(user.email)}` : ''
+                  }`;
+                  return (
+                    <tr
+                      key={order._id || order.orderNumber}
+                      className="align-middle transition hover:bg-brand-cream/25"
+                    >
+                      <td className="px-4 py-3.5 sm:px-6">
+                        <p className="font-black text-brand-ink">{order.orderNumber}</p>
+                        <p className="mt-0.5 text-xs text-brand-ink/45">
+                          Pago: {PAYMENT_LABELS[order.paymentMethod] || order.paymentMethod || 'A coordinar'}
+                        </p>
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3.5 text-brand-ink/65">
+                        {formatDate(order.createdAt)}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3.5 text-brand-ink/65">
+                        {order.deliveryMethod === 'pickup' ? 'Retiro en local' : 'Envío a domicilio'}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide ${
+                            ORDER_STATUS_TONES[order.status] || 'bg-brand-cream text-brand-ink/70'
+                          }`}
+                        >
+                          <span
+                            className="h-1.5 w-1.5 rounded-full bg-current opacity-70"
+                            aria-hidden="true"
+                          />
+                          {ORDER_STATUS_LABELS[order.status] || order.status}
+                        </span>
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3.5 font-black text-brand-ink">
+                        {formatCurrency(order.totals?.total)}
+                      </td>
+                      <td className="px-4 py-3.5 text-right sm:px-6">
+                        <Link
+                          href={detailHref}
+                          className="inline-flex items-center justify-center rounded-full border border-brand-ink/10 bg-white px-3.5 py-1.5 text-xs font-extrabold text-brand-ink transition hover:border-brand-orange hover:text-brand-orange"
+                        >
+                          Ver detalle
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
       ) : null}
-    </div>
+    </section>
   );
 }
 
@@ -469,6 +561,7 @@ export default function AccountView({ site = {} }) {
   const [subscriptions, setSubscriptions] = useState([]);
   const [subscriptionsStatus, setSubscriptionsStatus] = useState('idle');
   const [activeTab, setActiveTab] = useState('subscriptions');
+  const [authNotice, setAuthNotice] = useState(null);
 
   const loadOrders = useCallback(() => {
     setOrdersStatus('loading');
@@ -508,79 +601,134 @@ export default function AccountView({ site = {} }) {
     loadSubscriptions,
   ]);
 
+  const handleLogout = async () => {
+    setAuthNotice(null);
+    setActiveTab('subscriptions');
+    setOrders([]);
+    setOrdersStatus('idle');
+    setSubscriptions([]);
+    setSubscriptionsStatus('idle');
+    await logout();
+  };
+
   if (status === 'idle' || status === 'loading') {
     return <div className="surface-card mx-auto h-56 max-w-md animate-pulse" />;
   }
 
-  if (status !== 'authenticated' || !user) return <AuthForms site={site} />;
+  if (status !== 'authenticated' || !user) {
+    return (
+      <AuthForms
+        site={site}
+        onSuccess={({ mode, name }) => setAuthNotice({ mode, name })}
+      />
+    );
+  }
 
   const tabs = [
     {
       key: 'subscriptions',
-      label: 'Mis suscripciones',
+      label: 'Suscripciones',
       count: subscriptionsStatus === 'ready' ? subscriptions.length : null,
     },
     {
       key: 'orders',
-      label: 'Mis pedidos',
+      label: 'Pedidos',
       count: ordersStatus === 'ready' ? orders.length : null,
     },
     { key: 'profile', label: 'Mis datos' },
     { key: 'addresses', label: 'Direcciones' },
   ];
   const initial = String(user.name || 'P').trim().charAt(0).toUpperCase() || 'P';
+  const firstName = String(user.name || '').trim().split(' ')[0] || '';
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <div className="relative overflow-hidden rounded-[2rem] border border-white bg-gradient-to-br from-brand-lilac via-white to-brand-cream p-5 shadow-lift sm:p-6">
+    <div className="mx-auto max-w-5xl">
+      {authNotice ? (
         <div
-          className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand-sun/30 blur-3xl"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-brand-purple/10 blur-3xl"
-          aria-hidden="true"
-        />
-        <div className="relative flex flex-wrap items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-ink text-xl font-black text-white shadow-soft">
+          role="status"
+          className="mb-4 flex animate-fade-up items-start justify-between gap-3 rounded-2xl border border-brand-teal/20 bg-brand-mint/70 px-4 py-3 shadow-sm"
+        >
+          <div className="flex items-start gap-2.5">
+            <span
+              className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-teal text-[11px] font-black text-white"
+              aria-hidden="true"
+            >
+              ✓
+            </span>
+            <div>
+              <p className="text-sm font-black text-brand-ink">
+                {authNotice.mode === 'register'
+                  ? '¡Tu cuenta fue creada correctamente!'
+                  : '¡Ingresaste correctamente!'}
+              </p>
+              <p className="mt-0.5 text-xs leading-5 text-brand-ink/60">
+                {authNotice.mode === 'register'
+                  ? `Ya podés ver tus suscripciones, pedidos y direcciones${
+                      firstName ? `, ${firstName}` : ''
+                    }.`
+                  : `Qué bueno verte de nuevo${firstName ? `, ${firstName}` : ''}.`}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAuthNotice(null)}
+            aria-label="Cerrar aviso"
+            className="shrink-0 rounded-full px-2 py-0.5 text-base font-black leading-none text-brand-ink/40 transition hover:bg-white/60 hover:text-brand-ink"
+          >
+            ×
+          </button>
+        </div>
+      ) : null}
+
+      <section className="overflow-hidden rounded-[2rem] border border-brand-ink/5 bg-white shadow-soft">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-brand-ink/5 bg-gradient-to-r from-brand-lilac/50 via-white to-brand-cream px-5 py-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-ink text-base font-black text-white shadow-soft">
               {initial}
             </span>
             <div className="min-w-0">
               <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-purple">
                 Mi cuenta
               </p>
-              <h1 className="mt-0.5 text-2xl font-black leading-tight tracking-[-0.02em] text-brand-ink sm:text-3xl">
+              <h1 className="truncate text-xl font-black leading-tight tracking-[-0.02em] text-brand-ink sm:text-2xl">
                 {user.name}
               </h1>
-              <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-bold text-brand-ink/60">
-                {user.email ? (
-                  <span className="rounded-full bg-white/85 px-2.5 py-1">{user.email}</span>
-                ) : null}
-                {user.phone ? (
-                  <span className="rounded-full bg-white/85 px-2.5 py-1">
-                    Tel: {user.phone}
-                  </span>
-                ) : null}
-                {user.dni ? (
-                  <span className="rounded-full bg-white/85 px-2.5 py-1">
-                    DNI: {user.dni}
-                  </span>
-                ) : null}
-              </div>
             </div>
           </div>
           <button
             type="button"
-            onClick={() => logout()}
-            className="inline-flex items-center rounded-full border border-brand-ink/10 bg-white/85 px-4 py-2.5 text-xs font-extrabold text-brand-ink/70 transition hover:border-brand-orange hover:text-brand-orange"
+            onClick={handleLogout}
+            className="inline-flex items-center rounded-full border border-brand-ink/10 bg-white px-4 py-2 text-xs font-extrabold text-brand-ink/70 transition hover:border-brand-orange hover:text-brand-orange"
           >
             Cerrar sesión
           </button>
         </div>
-      </div>
+        <dl className="grid grid-cols-1 divide-y divide-brand-ink/5 text-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="px-5 py-3 sm:px-6">
+            <dt className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-brand-ink/45">
+              Email
+            </dt>
+            <dd className="mt-1 break-words font-bold text-brand-ink">
+              {user.email || 'Sin email'}
+            </dd>
+          </div>
+          <div className="px-5 py-3 sm:px-6">
+            <dt className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-brand-ink/45">
+              Teléfono
+            </dt>
+            <dd className="mt-1 font-bold text-brand-ink">{user.phone || 'Sin cargar'}</dd>
+          </div>
+          <div className="px-5 py-3 sm:px-6">
+            <dt className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-brand-ink/45">
+              DNI
+            </dt>
+            <dd className="mt-1 font-bold text-brand-ink">{user.dni || 'Sin cargar'}</dd>
+          </div>
+        </dl>
+      </section>
 
-      <div className="mt-5 grid grid-cols-2 gap-1 rounded-[1.75rem] border border-brand-ink/5 bg-white p-1.5 shadow-sm sm:inline-flex sm:w-fit sm:max-w-full sm:items-center sm:rounded-full">
+      <div className="mt-5 grid grid-cols-2 gap-1 rounded-2xl border border-brand-ink/5 bg-white p-1.5 shadow-sm sm:inline-flex sm:w-fit sm:items-center">
         {tabs.map((tab) => {
           const active = activeTab === tab.key;
           return (
@@ -589,7 +737,7 @@ export default function AccountView({ site = {} }) {
               type="button"
               onClick={() => setActiveTab(tab.key)}
               aria-pressed={active}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
                 active
                   ? 'bg-brand-ink text-white shadow-soft'
                   : 'text-brand-ink/55 hover:bg-brand-cream hover:text-brand-ink'
@@ -610,7 +758,7 @@ export default function AccountView({ site = {} }) {
         })}
       </div>
 
-      <div className="mt-5">
+      <div className="mt-4">
         {activeTab === 'subscriptions' ? (
           <AccountSubscriptions
             items={subscriptions}
