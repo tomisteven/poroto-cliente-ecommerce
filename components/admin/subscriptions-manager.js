@@ -878,6 +878,7 @@ export default function SubscriptionsManager() {
                           </p>
                         </td>
                         <td className="px-4 py-3">
+                          <p className="text-[11px] font-bold text-primary">{subscription.subscriptionNumber}</p>
                           <p>{subscription.plan?.name || '—'}</p>
                           {subscription.isFounder ? <span className="text-[10px] font-bold text-secondary">FUNDADOR</span> : null}
                         </td>
@@ -909,6 +910,7 @@ export default function SubscriptionsManager() {
                   <article key={subscription.id} className="surface-card p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
+                        <p className="text-[11px] font-bold text-primary">{subscription.subscriptionNumber}</p>
                         <p className="font-bold">{subscription.user?.name || '—'}</p>
                         <p className="text-xs text-muted">
                           {[subscription.user?.email || subscription.contact?.email, subscription.user?.phone || subscription.contact?.phone]
@@ -1256,7 +1258,10 @@ export default function SubscriptionsManager() {
           <div className="space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-3 rounded-base border border-border bg-surface p-4">
               <div>
-                <p className="text-sm font-bold">{detail.subscription.user?.name}</p>
+                <p className="text-xs font-bold uppercase tracking-wide text-primary">
+                  Suscripción {detail.subscription.subscriptionNumber}
+                </p>
+                <p className="mt-1 text-sm font-bold">{detail.subscription.user?.name}</p>
                 <p className="text-xs text-muted">{detail.subscription.user?.email} {detail.subscription.user?.phone ? `· ${detail.subscription.user.phone}` : ''}</p>
                 <p className="mt-1 text-sm font-semibold">{detail.subscription.plan?.name} · {frequencyLabel(detail.subscription.frequencyWeeks)}</p>
                 {detail.subscription.isFounder ? <Badge tone="warning">Fundador #{detail.subscription.founderNumber}</Badge> : null}
