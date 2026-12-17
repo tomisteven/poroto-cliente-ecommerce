@@ -10,16 +10,10 @@ const BRAND_TONES = [
   { ring: 'group-hover:border-brand-coral', fallback: 'bg-brand-rose text-brand-coral' },
 ];
 
-function BrandCircle({ brand, tabIndex, index = 0 }) {
+function BrandCircle({ brand, tabIndex, index = 0, link = true }) {
   const tone = BRAND_TONES[index % BRAND_TONES.length];
-
-  return (
-    <Link
-      href={`/marca/${brand.slug}`}
-      aria-label={`Ver productos de ${brand.name}`}
-      tabIndex={tabIndex}
-      className="group flex flex-col items-center text-center"
-    >
+  const content = (
+    <>
       <span
         className={`flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-white shadow-soft transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-lift sm:h-24 sm:w-24 ${
           brand.logo?.url ? tone.ring : `border-transparent ${tone.fallback}`
@@ -42,6 +36,25 @@ function BrandCircle({ brand, tabIndex, index = 0 }) {
       <span className="mt-2.5 line-clamp-2 text-xs font-extrabold leading-4 text-brand-ink transition group-hover:text-brand-orange sm:text-sm">
         {brand.name}
       </span>
+    </>
+  );
+
+  if (!link) {
+    return (
+      <div className="group flex flex-col items-center text-center" aria-hidden="true">
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <Link
+      href={`/marca/${brand.slug}`}
+      aria-label={`Ver productos de ${brand.name}`}
+      tabIndex={tabIndex}
+      className="group flex flex-col items-center text-center"
+    >
+      {content}
     </Link>
   );
 }
@@ -103,6 +116,7 @@ export default function BrandsSection({ section }) {
                         brand={brand}
                         index={index}
                         tabIndex={copy === 1 ? -1 : undefined}
+                        link={copy === 0}
                       />
                     </div>
                   ))}

@@ -400,6 +400,7 @@ function PlanCard({ plan, comingSoon, site }) {
             }`}
           >
             <span>Quiero este plan</span>
+            <span className="sr-only">: {plan.name}</span>
             <ArrowUpRightIcon className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
         )}
@@ -412,10 +413,7 @@ function CustomPlanStrip({ plan }) {
   const discount = Number(plan.discountPercent) || 25;
 
   return (
-    <Link
-      href="/suscripcion/personalizada"
-      className="group mb-7 flex flex-col gap-3 rounded-[1.5rem] border border-brand-ink/10 bg-white p-4 shadow-soft transition hover:-translate-y-0.5 hover:border-brand-orange/30 sm:flex-row sm:items-center sm:justify-between sm:px-5"
-    >
+    <article className="group relative mb-7 flex flex-col gap-3 rounded-[1.5rem] border border-brand-ink/10 bg-white p-4 shadow-soft transition hover:-translate-y-0.5 hover:border-brand-orange/30 sm:flex-row sm:items-center sm:justify-between sm:px-5">
       <div className="flex items-center gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-sun text-brand-ink">
           <SparklesIcon className="h-4 w-4" />
@@ -437,7 +435,14 @@ function CustomPlanStrip({ plan }) {
         Armar mi BOX
         <ArrowUpRightIcon className="h-3.5 w-3.5" />
       </span>
-    </Link>
+      <Link
+        href="/suscripcion/personalizada"
+        className="absolute inset-0 z-10 rounded-[1.5rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+        aria-label="Armar mi BOX a medida"
+      >
+        <span className="sr-only">Armar mi BOX a medida</span>
+      </Link>
+    </article>
   );
 }
 

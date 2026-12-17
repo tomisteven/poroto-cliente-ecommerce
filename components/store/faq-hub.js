@@ -395,7 +395,7 @@ export default function FaqHub({ groups = [], whatsappUrl = null }) {
                       {!isUser ? (
                         <Image
                           src="/images/porotito.png"
-                          alt=""
+                          alt="Porotito, asistente virtual de Poroto Petshop"
                           width={48}
                           height={48}
                           className="mb-0.5 h-7 w-7 rounded-full bg-white object-cover ring-1 ring-brand-ink/10"
@@ -424,7 +424,7 @@ export default function FaqHub({ groups = [], whatsappUrl = null }) {
                   <div className="flex items-end gap-2">
                     <Image
                       src="/images/porotito.png"
-                      alt=""
+                      alt="Porotito, asistente virtual de Poroto Petshop"
                       width={48}
                       height={48}
                       className="mb-0.5 h-7 w-7 rounded-full bg-white object-cover ring-1 ring-brand-ink/10"

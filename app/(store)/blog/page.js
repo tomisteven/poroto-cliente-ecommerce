@@ -78,6 +78,7 @@ export default async function BlogPage({ searchParams }) {
                 ) : (
                   <span className="flex h-full items-center justify-center text-4xl">🐾</span>
                 )}
+                <span className="sr-only">Leer artículo: {post.title}</span>
               </Link>
               <div className="p-5">
                 <p className="text-xs text-muted">{formatDate(post.publishedAt)} · {post.readingMinutes || 3} min de lectura</p>

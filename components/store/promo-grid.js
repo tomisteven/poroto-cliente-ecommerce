@@ -158,8 +158,7 @@ const FALLBACK_PROMOS = [
 
 function FallbackCard({ promo }) {
   return (
-    <Link
-      href={promo.href}
+    <article
       className={`group relative flex min-h-[158px] flex-col overflow-hidden rounded-[1.4rem] p-4 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift ${promo.className}`}
     >
       <span
@@ -199,7 +198,16 @@ function FallbackCard({ promo }) {
         {promo.cta}
         <ArrowIcon className="h-3 w-3" />
       </span>
-    </Link>
+      <Link
+        href={promo.href}
+        className="absolute inset-0 z-10 rounded-[1.4rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+        aria-label={`${promo.cta}: ${promo.title}`}
+      >
+        <span className="sr-only">
+          {promo.cta}: {promo.title}
+        </span>
+      </Link>
+    </article>
   );
 }
 
@@ -219,8 +227,7 @@ function BannerCard({ banner, index }) {
   const image = desktop || mobile;
 
   return (
-    <Link
-      href={banner.link || '/productos'}
+    <article
       className={`group relative flex min-h-[170px] flex-col justify-end overflow-hidden rounded-[1.4rem] p-4 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift ${tone}`}
     >
       {image ? (
@@ -275,7 +282,16 @@ function BannerCard({ banner, index }) {
           </span>
         ) : null}
       </div>
-    </Link>
+      <Link
+        href={banner.link || '/productos'}
+        className="absolute inset-0 z-10 rounded-[1.4rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+        aria-label={`${banner.buttonText || 'Ver promoción'}: ${banner.title || 'Promoción Poroto'}`}
+      >
+        <span className="sr-only">
+          {banner.buttonText || 'Ver promoción'}: {banner.title || 'Promoción Poroto'}
+        </span>
+      </Link>
+    </article>
   );
 }
 
@@ -304,7 +320,7 @@ export default function PromoGrid({ section }) {
           href="/productos"
           className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-brand-ink/10 bg-white px-3.5 py-2 text-[11px] font-extrabold text-brand-ink shadow-sm transition hover:border-brand-orange hover:text-brand-orange"
         >
-          Ver todo el catálogo
+          Ver catálogo completo
           <ArrowIcon className="h-3.5 w-3.5" />
         </Link>
       </div>

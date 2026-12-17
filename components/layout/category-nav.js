@@ -205,7 +205,7 @@ export default function CategoryNav({ categories = [], extraItems = [], embedded
             <Chevron open={open} />
           </button>
 
-          <Link href="/productos?offers=true" className={linkClass}>
+          <Link href="/ofertas" className={linkClass}>
             <span
               className="hidden h-1.5 w-1.5 shrink-0 rounded-full bg-brand-coral sm:inline-block"
               aria-hidden="true"

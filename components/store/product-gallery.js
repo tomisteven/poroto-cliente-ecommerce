@@ -105,7 +105,7 @@ export default function ProductGallery({ images = [], name = 'Producto' }) {
           <img
             key={image.publicId || image.url || index}
             src={image.url}
-            alt={index === safeActive ? image.alt || `${name} - imagen ${index + 1}` : ''}
+            alt={image.alt || `${name} - imagen ${index + 1}`}
             aria-hidden={index === safeActive ? undefined : 'true'}
             className={`absolute inset-0 h-full w-full select-none object-contain p-3 transition duration-300 ease-out sm:p-6 ${
               index === safeActive

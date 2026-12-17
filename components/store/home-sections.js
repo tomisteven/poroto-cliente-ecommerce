@@ -795,7 +795,7 @@ export default function HomeSections({ sections = [], settings }) {
                 products={section.data?.products || []}
                 title={section.content?.title || 'Ofertas de la semana'}
                 subtitle="Ofertas"
-                href="/productos?offers=true"
+                href="/ofertas"
                 linkLabel="Ver ofertas"
                 tone="coral"
                 band

@@ -59,7 +59,7 @@ function PorotitoAvatar({ className = 'h-9 w-9', showStatus = true }) {
       <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-brand-ink/10">
         <Image
           src="/images/porotito.png"
-          alt=""
+          alt="Porotito, asistente virtual de Poroto Petshop"
           width={96}
           height={96}
           className="h-full w-full object-cover"

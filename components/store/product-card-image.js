@@ -24,6 +24,7 @@ export default function ProductCardImage({ href, images = [], name = 'Producto' 
     return (
       <Link href={href} className="flex h-full items-center justify-center text-4xl text-muted" aria-label={name}>
         🐾
+        <span className="sr-only">Ver producto: {name}</span>
       </Link>
     );
   }
@@ -37,6 +38,7 @@ export default function ProductCardImage({ href, images = [], name = 'Producto' 
       onMouseLeave={() => setHovered(false)}
     >
       <Link href={href} className="relative block h-full w-full" aria-label={name}>
+        <span className="sr-only">Ver producto: {name}</span>
         {items.map((image, index) => (
           <img
             key={image.publicId || image.url || index}

@@ -53,6 +53,7 @@ function SocialLink({ href, label, className, children }) {
       className={`group relative flex h-11 w-11 items-center justify-center rounded-full text-white shadow-sm ring-1 ring-black/5 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg ${className}`}
     >
       {children}
+      <span className="sr-only">{label}</span>
       <span className="pointer-events-none absolute right-full mr-3 hidden whitespace-nowrap rounded-full bg-text px-3 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition group-hover:opacity-100 sm:block">
         {label}
       </span>

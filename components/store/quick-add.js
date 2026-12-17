@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { useCartStore } from '@/lib/cart-store';
 
@@ -9,9 +10,10 @@ export default function QuickAdd({ product, className = '' }) {
 
   if (product.type === 'bulk' || product.hasOptions) {
     return (
-      <a href={`/producto/${product.slug}`} className={`btn-outline ${className}`}>
+      <Link href={`/producto/${product.slug}`} className={`btn-outline ${className}`}>
         {product.type === 'bulk' ? 'Elegir kilos' : 'Elegir presentación'}
-      </a>
+        <span className="sr-only"> de {product.name}</span>
+      </Link>
     );
   }
 

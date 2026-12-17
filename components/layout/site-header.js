@@ -161,6 +161,7 @@ export default async function SiteHeader() {
             className="order-1 flex shrink-0 items-center gap-2 xl:flex-1"
             aria-label="Ir al inicio"
           >
+            <span className="sr-only">Poroto Petshop - Inicio</span>
             {logo?.url ? (
               <Image
                 src={logo.url}

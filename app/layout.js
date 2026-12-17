@@ -21,7 +21,7 @@ const nunito = Nunito({
   display: 'swap',
 });
 
-const fallbackTitle = 'Poroto Petshop | Petshop en Caballito, alimento y accesorios';
+const fallbackTitle = 'Poroto Petshop | Alimento y accesorios en Caballito, CABA';
 const fallbackDescription =
   'Petshop en Caballito, CABA. Alimento para perros y gatos por kilo o en bolsa cerrada, piedras sanitarias, accesorios y suscripciones con envío a domicilio.';
 
@@ -83,13 +83,11 @@ export async function generateMetadata() {
       ? { google: seo.searchConsoleVerification }
       : undefined,
     ...(geoOther ? { other: geoOther } : {}),
-    icons: theme.favicon?.url
-      ? {
-          icon: absoluteUrl(theme.favicon.url),
-          shortcut: absoluteUrl(theme.favicon.url),
-          apple: absoluteUrl(theme.favicon.url),
-        }
-      : undefined,
+    icons: {
+      icon: theme.favicon?.url ? absoluteUrl(theme.favicon.url) : '/icon.png',
+      shortcut: theme.favicon?.url ? absoluteUrl(theme.favicon.url) : '/icon.png',
+      apple: '/apple-touch-icon.png',
+    },
     openGraph: {
       type: 'website',
       locale: SITE_LOCALE,

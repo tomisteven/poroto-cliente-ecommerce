@@ -160,6 +160,7 @@ function SubscriptionPlanCard({ plan }) {
         }`}
       >
         <span>Quiero este plan</span>
+        <span className="sr-only">: {plan.name}</span>
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 transition group-hover/btn:bg-white/25">
           <ArrowUpRightIcon className="h-3.5 w-3.5" />
         </span>

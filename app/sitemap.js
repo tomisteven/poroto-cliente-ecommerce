@@ -5,6 +5,7 @@ import { getStoreSitemap } from '@/lib/storefront';
 const STATIC_PAGES = [
   { path: '/', changeFrequency: 'daily', priority: 1 },
   { path: '/productos', changeFrequency: 'daily', priority: 0.9 },
+  { path: '/ofertas', changeFrequency: 'daily', priority: 0.85 },
   { path: '/suscripcion', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/suscripcion/personalizada', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/blog', changeFrequency: 'weekly', priority: 0.7 },

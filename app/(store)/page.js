@@ -10,7 +10,7 @@ export async function generateMetadata() {
   return buildMetadata({
     title:
       seo.defaultTitle ||
-      'Poroto Petshop | Petshop en Caballito, alimento y accesorios',
+      'Poroto Petshop | Alimento y accesorios en Caballito, CABA',
     description:
       seo.defaultDescription ||
       'Petshop en Caballito, CABA. Alimento para perros y gatos por kilo o en bolsa cerrada, piedras sanitarias, accesorios y suscripciones con envío a domicilio.',

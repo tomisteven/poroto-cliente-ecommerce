@@ -36,6 +36,7 @@ export default function CartLink() {
       aria-label="Ir al carrito"
     >
       <BagIcon />
+      <span className="sr-only">Ver carrito</span>
       {count > 0 ? (
         <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-orange px-1 text-[10px] font-extrabold text-white">
           {count}

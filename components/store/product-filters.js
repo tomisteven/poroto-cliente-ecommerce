@@ -39,19 +39,28 @@ function ChevronIcon({ className = 'h-4 w-4' }) {
   );
 }
 
-export default function ProductFilters({ categories = [], brands = [], basePath = '/productos', lockedCategory = '' }) {
+export default function ProductFilters({ categories = [], brands = [], basePath = '/productos', lockedCategory = '', lockedOffers = false }) {
   const router = useRouter();
   const params = useSearchParams();
 
   const update = (key, value) => {
     const next = new URLSearchParams(params.toString());
-    if (value) next.set(key, value);
-    else next.delete(key);
+    next.delete('offers');
+    const effectiveKey = key === 'offers' && lockedOffers ? '' : key;
+    if (effectiveKey) {
+      if (value) next.set(effectiveKey, value);
+      else next.delete(effectiveKey);
+    }
     next.delete('page');
     if (lockedCategory && key !== 'category') next.delete('category');
 
     const target = key === 'category' && lockedCategory ? '/productos' : basePath;
-    router.push(`${target}?${next.toString()}`);
+    const search = next.toString();
+    router.push(search ? `${target}?${search}` : target);
+  };
+
+  const clearFilters = () => {
+    router.push(lockedOffers ? basePath : '/productos');
   };
 
   const activeFilterCount = FILTER_KEYS.filter((key) => Boolean(params.get(key))).length;
@@ -93,7 +102,12 @@ export default function ProductFilters({ categories = [], brands = [], basePath 
         Sólo con stock
       </label>
       <label className="flex items-center gap-2 text-sm font-semibold">
-        <input type="checkbox" checked={params.get('offers') === 'true'} onChange={(event) => update('offers', event.target.checked ? 'true' : '')} />
+        <input
+          type="checkbox"
+          checked={lockedOffers || params.get('offers') === 'true'}
+          disabled={lockedOffers}
+          onChange={(event) => update('offers', event.target.checked ? 'true' : '')}
+        />
         Sólo ofertas
       </label>
     </div>
@@ -121,7 +135,7 @@ export default function ProductFilters({ categories = [], brands = [], basePath 
           {renderFields('mobile')}
           <button
             type="button"
-            onClick={() => router.push('/productos')}
+            onClick={clearFilters}
             className="mt-3 w-full rounded-base border border-border px-3 py-2 text-xs font-semibold text-muted transition hover:border-primary hover:text-primary"
           >
             Limpiar filtros
@@ -132,7 +146,7 @@ export default function ProductFilters({ categories = [], brands = [], basePath 
       <div className="surface-card hidden p-4 lg:block">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-extrabold">Filtros</h2>
-          <button type="button" onClick={() => router.push('/productos')} className="text-xs font-semibold text-muted hover:text-primary">
+          <button type="button" onClick={clearFilters} className="text-xs font-semibold text-muted hover:text-primary">
             Limpiar
           </button>
         </div>

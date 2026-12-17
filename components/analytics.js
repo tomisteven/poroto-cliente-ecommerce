@@ -53,7 +53,7 @@ export default function Analytics({ ga4Id, metaPixelId }) {
               width="1"
               style={{ display: 'none' }}
               src={`https://www.facebook.com/tr?id=${pixelId}&ev=PageView&noscript=1`}
-              alt=""
+              alt="Meta Pixel"
             />
           </noscript>
         </>

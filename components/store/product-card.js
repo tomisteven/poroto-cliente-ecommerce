@@ -182,6 +182,7 @@ export default function ProductCard({ product }) {
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-brand-ink/10 bg-white text-brand-ink transition hover:border-brand-teal hover:bg-brand-teal hover:text-white"
             >
               <ArrowIcon />
+              <span className="sr-only">Ver detalle de {product.name}</span>
             </Link>
           </div>
         </div>

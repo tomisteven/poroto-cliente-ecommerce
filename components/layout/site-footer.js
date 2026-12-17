@@ -1,5 +1,7 @@
 import Link from 'next/link';
+import ShareLinks from '@/components/store/share-links';
 import SubscriptionPromo from '@/components/store/subscription-promo';
+import { SITE_URL } from '@/lib/seo';
 import { getPublicNavigation, getPublicSettings } from '@/lib/settings';
 import HideOnSubscriptionRoutes from './hide-on-subscription-routes';
 
@@ -43,6 +45,7 @@ export default async function SiteFooter() {
       <div className="container-page grid gap-10 py-12 md:grid-cols-3">
         <div>
           <Link href="/" className="inline-flex items-center" aria-label="Ir al inicio">
+            <span className="sr-only">Poroto Petshop - Inicio</span>
             {logo?.url ? (
               <img
                 src={logo.url}
@@ -125,6 +128,11 @@ export default async function SiteFooter() {
               ))}
             </div>
           ) : null}
+
+          <ShareLinks
+            siteUrl={SITE_URL}
+            title={site?.seo?.defaultTitle || business.name || 'Poroto Petshop'}
+          />
         </div>
       </div>
 

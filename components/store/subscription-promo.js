@@ -24,7 +24,7 @@ const COPY = {
     text: 'Armá tu BOX con los productos que ya usás y ahorrá {discount}% en cada entrega. Vos elegís la frecuencia: cada 1, 2, 4, 6 u 8 semanas.',
   },
   footer: {
-    title: 'Suscripción al Club Poroto',
+    title: 'Sumate al Club Poroto',
     text: 'Todo lo de tu gato en tu puerta, en un BOX semanal. Suscripción mensual con 4 entregas al mes o la frecuencia que elijas en el BOX a medida.',
   },
   cart: {

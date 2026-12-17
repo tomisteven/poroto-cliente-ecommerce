@@ -909,10 +909,7 @@ export default function PlanSubscriptionBuilder({
             <p><strong className="text-brand-ink">Pago:</strong> coordinamos por WhatsApp/transferencia</p>
           </div>
 
-          <Link
-            href="/suscripcion/personalizada"
-            className="mt-3 block rounded-2xl border border-brand-purple/15 bg-brand-lilac/50 p-4 transition hover:border-brand-purple/35 hover:bg-brand-lilac/70"
-          >
+          <div className="relative mt-3 rounded-2xl border border-brand-purple/15 bg-brand-lilac/50 p-4 transition hover:border-brand-purple/35 hover:bg-brand-lilac/70">
             <span className="inline-flex rounded-full bg-brand-purple px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wide text-white">
               25% OFF
             </span>
@@ -923,7 +920,14 @@ export default function PlanSubscriptionBuilder({
             <span className="mt-2 inline-flex items-center gap-1 text-xs font-extrabold text-brand-purple">
               Armar mi BOX a medida →
             </span>
-          </Link>
+            <Link
+              href="/suscripcion/personalizada"
+              className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-purple"
+              aria-label="Armar mi BOX a medida"
+            >
+              <span className="sr-only">Armar mi BOX a medida</span>
+            </Link>
+          </div>
 
           <Link
             href="/suscripcion#planes"

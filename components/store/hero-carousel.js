@@ -15,7 +15,7 @@ const DEFAULT_CONTENT = {
   subtitle: 'TODO PARA TU MASCOTA',
   title: 'Alimento de calidad',
   titleHighlight: 'para tu mejor amigo',
-  text: 'Bolsas cerradas y fraccionadas por Kg.',
+  text: 'Alimento de calidad para tu mejor amigo: bolsas cerradas o fraccionadas por Kg y Club de Suscripción mensual.',
   buttonText: 'Ver alimentos',
   link: '/productos',
   badgeText: 'CALIDAD POROTO',
@@ -266,7 +266,7 @@ function OndaTemplate({ data }) {
           ) : null}
 
           <h1 className="mt-4 text-4xl font-black leading-[0.96] tracking-[-0.04em] text-brand-ink sm:text-5xl lg:text-[3.55rem] xl:text-[4rem]">
-            {data.title ? <span className="block">{data.title}</span> : null}
+            {data.title ? <span className="block">{data.title}</span> : null}{' '}
             {data.titleHighlight ? (
               <span className="mt-1 block text-brand-orange">{data.titleHighlight}</span>
             ) : null}
@@ -380,7 +380,7 @@ function BloquesTemplate({ data }) {
           ) : null}
 
           <h1 className="mt-4 text-4xl font-black leading-[0.98] tracking-[-0.04em] text-brand-ink sm:text-5xl lg:text-[3.35rem]">
-            {data.title ? <span className="block">{data.title}</span> : null}
+            {data.title ? <span className="block">{data.title}</span> : null}{' '}
             {data.titleHighlight ? (
               <span className="mt-1 block text-brand-teal">{data.titleHighlight}</span>
             ) : null}
@@ -498,7 +498,7 @@ function EditorialTemplate({ data }) {
           ) : null}
 
           <h1 className="mt-4 text-4xl font-black leading-[0.98] tracking-[-0.04em] text-brand-ink sm:text-5xl lg:text-[3.6rem]">
-            {data.title ? <span className="block">{data.title}</span> : null}
+            {data.title ? <span className="block">{data.title}</span> : null}{' '}
             {data.titleHighlight ? (
               <span className="mt-1 block text-brand-orange">{data.titleHighlight}</span>
             ) : null}
@@ -579,7 +579,7 @@ function ImpactoTemplate({ data }) {
           ) : null}
 
           <h1 className="mt-4 text-4xl font-black leading-[0.96] tracking-[-0.04em] text-white sm:text-5xl lg:text-[3.55rem] xl:text-[4rem]">
-            {data.title ? <span className="block">{data.title}</span> : null}
+            {data.title ? <span className="block">{data.title}</span> : null}{' '}
             {data.titleHighlight ? (
               <span className="mt-2 inline-block rounded-2xl bg-white px-4 py-1 text-brand-orange shadow-lg sm:px-5">
                 {data.titleHighlight}
@@ -669,7 +669,7 @@ function AnimalOndaTemplate({ data }) {
           ) : null}
 
           <h1 className="mt-4 text-4xl font-black leading-[0.95] tracking-[-0.04em] text-brand-ink sm:text-5xl lg:text-[3.5rem] xl:text-[4rem]">
-            {data.title ? <span className="block">{data.title}</span> : null}
+            {data.title ? <span className="block">{data.title}</span> : null}{' '}
             {data.titleHighlight ? (
               <span className="mt-1 block text-brand-orange">{data.titleHighlight}</span>
             ) : null}
@@ -810,7 +810,7 @@ function AnimalCirculoTemplate({ data }) {
           ) : null}
 
           <h1 className="mt-2.5 text-[1.6rem] font-black leading-[0.98] tracking-[-0.035em] text-brand-ink sm:mt-4 sm:text-[2.65rem] sm:leading-[0.96] lg:text-[3.5rem] xl:text-[4rem]">
-            {data.title ? <span className="block">{data.title}</span> : null}
+            {data.title ? <span className="block">{data.title}</span> : null}{' '}
             {data.titleHighlight ? (
               <span className="mt-0.5 block text-brand-coral sm:mt-1">{data.titleHighlight}</span>
             ) : null}
@@ -966,7 +966,7 @@ function AnimalEscenarioTemplate({ data }) {
           ) : null}
 
           <h1 className="mt-4 text-4xl font-black leading-[0.96] tracking-[-0.04em] text-brand-ink sm:text-5xl lg:text-[3.5rem] xl:text-[4rem]">
-            {data.title ? <span className="block">{data.title}</span> : null}
+            {data.title ? <span className="block">{data.title}</span> : null}{' '}
             {data.titleHighlight ? (
               <span className="mt-1 block text-brand-teal">{data.titleHighlight}</span>
             ) : null}
