@@ -61,6 +61,23 @@ function ArrowDownIcon({ className = 'h-4 w-4' }) {
   );
 }
 
+function CloseIcon({ className = 'h-3.5 w-3.5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}
+
 function priceText(item) {
   if (item.type === 'bulk') return `${formatCurrency(item.pricePerKg)} / kg`;
   if (item.offerPrice != null && item.offerPrice > 0 && item.offerPrice < item.price) {
@@ -83,6 +100,7 @@ export default function ProductOrderingPage() {
   const [notice, setNotice] = useState('');
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [removingId, setRemovingId] = useState('');
   const [query, setQuery] = useState('');
   const [dragId, setDragId] = useState('');
   const [dragOverId, setDragOverId] = useState('');
@@ -218,6 +236,48 @@ export default function ProductOrderingPage() {
     }
   };
 
+  const canRemove = list === 'featured' || list === 'offers';
+  const removeLabel = list === 'featured' ? 'Quitar de Destacados' : 'Quitar de Ofertas';
+
+  const removeProduct = async (item) => {
+    if (!canRemove || dirty || saving || removingId) return;
+    const question =
+      list === 'featured'
+        ? `¿Quitar "${item.name}" de Destacados? Dejará de aparecer en esa sección del home. Podés volver a destacarlo desde su ficha.`
+        : `¿Quitar "${item.name}" de Ofertas? Se eliminará su precio de oferta y dejará de aparecer en esa sección.`;
+    if (!window.confirm(question)) return;
+
+    setRemovingId(item.id);
+    setError('');
+    setNotice('');
+    try {
+      await apiFetch(
+        `/api/admin/catalog/ordering/${encodeURIComponent(list)}/${encodeURIComponent(item.id)}`,
+        { method: 'DELETE' }
+      );
+      setItems((current) =>
+        current
+          .filter((currentItem) => currentItem.id !== item.id)
+          .map((currentItem, index) => ({ ...currentItem, position: index + 1 }))
+      );
+      setData((current) =>
+        current
+          ? {
+              ...current,
+              total: Math.max(current.total - 1, 0),
+              hiddenCount: Math.max(current.hiddenCount - (item.visible ? 0 : 1), 0),
+              items: current.items.filter((currentItem) => currentItem.id !== item.id),
+            }
+          : current
+      );
+      setNotice(`"${item.name}" se quitó de ${data?.label || 'la lista'}.`);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setRemovingId('');
+    }
+  };
+
   const isFiltering = Boolean(query.trim());
   const filteredItems = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -312,6 +372,9 @@ export default function ProductOrderingPage() {
           Arrastrá cada fila desde el ícono de puntos o movela con las flechas ↑ ↓. Los cambios no se
           aplican hasta que tocás <strong className="font-bold text-text">Guardar orden</strong>. Las
           primeras posiciones son las que se ven primero en la tienda.
+          {canRemove
+            ? ` Para sacar un producto de ${data?.label || 'esta lista'}, usá el botón Quitar de su fila.`
+            : ''}
         </p>
         {isFiltering ? (
           <p className="mt-2 text-[11px] font-semibold text-secondary">
@@ -353,7 +416,7 @@ export default function ProductOrderingPage() {
             <span className="w-6" aria-hidden="true" />
             <span className="w-12" aria-hidden="true" />
             <span className="flex-1">Producto</span>
-            <span className="w-[104px] text-right">Acciones</span>
+            <span className="w-[150px] text-right">Acciones</span>
           </div>
           <ul className="divide-y divide-border">
             {filteredItems.map(({ item, index }) => {
@@ -428,7 +491,7 @@ export default function ProductOrderingPage() {
                     <button
                       type="button"
                       onClick={() => reorder(index, index - 1)}
-                      disabled={index === 0 || saving}
+                      disabled={index === 0 || saving || removingId === item.id}
                       aria-label={`Subir ${item.name}`}
                       title="Subir un lugar"
                       className="inline-flex h-8 w-8 items-center justify-center rounded-base border border-border text-muted transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-35"
@@ -438,13 +501,32 @@ export default function ProductOrderingPage() {
                     <button
                       type="button"
                       onClick={() => reorder(index, index + 1)}
-                      disabled={index === items.length - 1 || saving}
+                      disabled={
+                        index === items.length - 1 || saving || removingId === item.id
+                      }
                       aria-label={`Bajar ${item.name}`}
                       title="Bajar un lugar"
                       className="inline-flex h-8 w-8 items-center justify-center rounded-base border border-border text-muted transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-35"
                     >
                       <ArrowDownIcon />
                     </button>
+                    {canRemove ? (
+                      <button
+                        type="button"
+                        onClick={() => removeProduct(item)}
+                        disabled={dirty || saving || removingId === item.id}
+                        aria-label={`${removeLabel}: ${item.name}`}
+                        title={
+                          dirty
+                            ? 'Guardá o descartá los cambios de orden antes de quitar productos'
+                            : removeLabel
+                        }
+                        className="inline-flex h-8 items-center gap-1 rounded-base border border-error/30 px-2.5 text-[11px] font-bold text-error transition hover:border-error hover:bg-error/5 disabled:cursor-not-allowed disabled:opacity-35"
+                      >
+                        <CloseIcon />
+                        {removingId === item.id ? 'Quitando...' : 'Quitar'}
+                      </button>
+                    ) : null}
                   </div>
                 </li>
               );

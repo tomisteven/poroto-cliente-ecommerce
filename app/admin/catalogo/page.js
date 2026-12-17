@@ -8,6 +8,7 @@ import {
   Alert,
   Badge,
   EmptyState,
+  Modal,
   PageHeader,
   Pagination,
   Spinner,
@@ -220,6 +221,11 @@ export default function CatalogPage() {
   const [deleteBusyId, setDeleteBusyId] = useState('');
   const [duplicateBusyId, setDuplicateBusyId] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
+  const [summaryKey, setSummaryKey] = useState(0);
+  const [stockProduct, setStockProduct] = useState(null);
+  const [stockAmount, setStockAmount] = useState('');
+  const [stockError, setStockError] = useState('');
+  const [stockSaving, setStockSaving] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
   const [bulkBusy, setBulkBusy] = useState('');
   const [notice, setNotice] = useState('');
@@ -366,7 +372,7 @@ export default function CatalogPage() {
     return () => {
       active = false;
     };
-  }, [reloadKey]);
+  }, [reloadKey, summaryKey]);
 
   useEffect(() => {
     if (!hydrated) return undefined;
@@ -417,6 +423,66 @@ export default function CatalogPage() {
     setError('');
     setNotice('');
     setLimit(PAGE_SIZE_OPTIONS.includes(Number(value)) ? Number(value) : 20);
+  };
+
+  const openStockModal = (product) => {
+    setStockProduct(product);
+    setStockAmount('');
+    setStockError('');
+    setError('');
+    setNotice('');
+  };
+
+  const closeStockModal = () => {
+    if (stockSaving) return;
+    setStockProduct(null);
+    setStockAmount('');
+    setStockError('');
+  };
+
+  const submitStockAdd = async (event) => {
+    event.preventDefault();
+    if (!stockProduct || stockSaving) return;
+
+    const amount = Number(String(stockAmount).replace(',', '.'));
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setStockError('Ingresá una cantidad mayor a 0.');
+      return;
+    }
+    if (stockProduct.type !== 'bulk' && !Number.isInteger(amount)) {
+      setStockError('Para productos por unidad, ingresá un número entero.');
+      return;
+    }
+
+    const isBulk = stockProduct.type === 'bulk';
+    const currentStock = isBulk
+      ? Number(stockProduct.stockKg) || 0
+      : Number(stockProduct.stock) || 0;
+    const nextStock = Math.round((currentStock + amount) * 1000) / 1000;
+
+    setStockSaving(true);
+    setStockError('');
+    try {
+      const data = await apiFetch(`/api/admin/products/${stockProduct.id}/stock`, {
+        method: 'PATCH',
+        body: isBulk ? { stockKg: nextStock } : { stock: nextStock },
+      });
+      const updated = { ...stockProduct, ...data.product };
+      setItems((current) =>
+        current.map((item) => (item.id === stockProduct.id ? updated : item))
+      );
+      setNotice(
+        `Stock actualizado: "${updated.name}" ahora tiene ${stockLabel(updated)}.`
+      );
+      setStockProduct(null);
+      setStockAmount('');
+      setStockError('');
+      setSummaryKey((current) => current + 1);
+    } catch (requestError) {
+      setStockError(requestError.message);
+    } finally {
+      setStockSaving(false);
+    }
   };
 
   const archive = async (product) => {
@@ -1033,10 +1099,10 @@ export default function CatalogPage() {
                   <th className="w-10 px-3 py-3">
                     <span className="sr-only">Seleccionar</span>
                   </th>
-                  <th className="w-[32%] px-3 py-3 font-bold">Producto</th>
-                  <th className="w-[15%] px-3 py-3 font-bold">Precio</th>
-                  <th className="w-[10%] px-3 py-3 font-bold">Stock</th>
-                  <th className="w-[13%] px-3 py-3 font-bold">Estado</th>
+                  <th className="w-[30%] px-3 py-3 font-bold">Producto</th>
+                  <th className="w-[14%] px-3 py-3 font-bold">Precio</th>
+                  <th className="w-[16%] px-3 py-3 font-bold">Stock</th>
+                  <th className="w-[12%] px-3 py-3 font-bold">Estado</th>
                   <th className="w-[24%] px-3 py-3 font-bold">Acciones</th>
                 </tr>
               </thead>
@@ -1062,8 +1128,17 @@ export default function CatalogPage() {
                     <td className="px-3 py-3">{priceLabel(product)}</td>
                     <td className="px-3 py-3">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span>{stockLabel(product)}</span>
+                        <span className="font-semibold">{stockLabel(product)}</span>
                         {isLowStock(product) ? <Badge tone="warning">Bajo</Badge> : null}
+                        <button
+                          type="button"
+                          onClick={() => openStockModal(product)}
+                          title="Sumar stock rápido"
+                          aria-label={`Sumar stock a ${product.name}`}
+                          className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-[11px] font-bold text-muted transition hover:border-primary hover:text-primary"
+                        >
+                          + Stock
+                        </button>
                       </div>
                     </td>
                     <td className="px-3 py-3">
@@ -1142,6 +1217,14 @@ export default function CatalogPage() {
                   <Badge tone={STATUS_TONES[product.status] || 'neutral'}>
                     {labelFromOptions(PRODUCT_STATUS_OPTIONS, product.status)}
                   </Badge>
+                  <button
+                    type="button"
+                    onClick={() => openStockModal(product)}
+                    aria-label={`Sumar stock a ${product.name}`}
+                    className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] font-bold text-primary transition hover:border-primary"
+                  >
+                    + Stock
+                  </button>
                 </div>
 
                 <div className="mt-3 grid grid-cols-2 gap-2">
@@ -1186,6 +1269,106 @@ export default function CatalogPage() {
         </section>
         </>
       )}
+
+      <Modal
+        open={Boolean(stockProduct)}
+        onClose={closeStockModal}
+        title={stockProduct ? `Sumar stock · ${stockProduct.name}` : 'Sumar stock'}
+        description={
+          stockProduct
+            ? `Stock actual: ${stockLabel(stockProduct)}.`
+            : ''
+        }
+        size="sm"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={closeStockModal}
+              disabled={stockSaving}
+              className="btn-outline px-4 py-2 text-xs disabled:opacity-50"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              form="quick-stock-form"
+              disabled={stockSaving}
+              className="btn-primary px-4 py-2 text-xs disabled:opacity-50"
+            >
+              {stockSaving ? 'Guardando...' : 'Sumar stock'}
+            </button>
+          </>
+        }
+      >
+        {stockProduct ? (
+          <form id="quick-stock-form" onSubmit={submitStockAdd} className="space-y-4">
+            <div className="rounded-base border border-border bg-surface p-3">
+              <p className="text-sm font-bold text-text">{stockProduct.name}</p>
+              <p className="mt-1 text-xs text-muted">
+                {stockProduct.type === 'bulk'
+                  ? 'Producto fraccionado: la cantidad se suma en kilos.'
+                  : 'Producto por unidad: la cantidad se suma en unidades.'}
+              </p>
+            </div>
+
+            <div>
+              <label className="field-label" htmlFor="quick-stock-amount">
+                Cantidad a sumar {stockProduct.type === 'bulk' ? '(kg)' : '(unidades)'}
+              </label>
+              <input
+                id="quick-stock-amount"
+                autoFocus
+                type="number"
+                min={stockProduct.type === 'bulk' ? '0.001' : '1'}
+                step={stockProduct.type === 'bulk' ? '0.5' : '1'}
+                value={stockAmount}
+                onChange={(event) => setStockAmount(event.target.value)}
+                className="field-input"
+                placeholder={stockProduct.type === 'bulk' ? 'Ej: 10' : 'Ej: 12'}
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {[1, 5, 10, 50].map((value) => {
+                const selected = Number(stockAmount) === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setStockAmount(String(value))}
+                    className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                      selected
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border text-muted hover:border-primary hover:text-primary'
+                    }`}
+                  >
+                    +{value}
+                    {stockProduct.type === 'bulk' ? ' kg' : ''}
+                  </button>
+                );
+              })}
+            </div>
+
+            {Number(String(stockAmount).replace(',', '.')) > 0 ? (
+              <p className="rounded-base bg-success/10 px-3 py-2 text-xs font-semibold text-success">
+                Nuevo stock:{' '}
+                {stockProduct.type === 'bulk'
+                  ? `${formatNumber(
+                      (Number(stockProduct.stockKg) || 0) +
+                        Number(String(stockAmount).replace(',', '.'))
+                    )} kg`
+                  : formatNumber(
+                      (Number(stockProduct.stock) || 0) +
+                        Number(String(stockAmount).replace(',', '.'))
+                    )}
+              </p>
+            ) : null}
+
+            {stockError ? <p className="text-sm text-error">{stockError}</p> : null}
+          </form>
+        ) : null}
+      </Modal>
     </div>
   );
 }
