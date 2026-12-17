@@ -3,6 +3,7 @@ import JsonLd from '@/components/seo/json-ld';
 import Pagination from '@/components/store/pagination';
 import SubscriptionPromo from '@/components/store/subscription-promo';
 import { formatDate } from '@/lib/format';
+import { optimizedImageSrcSet, optimizedImageUrl } from '@/lib/images';
 import {
   SITE_KEYWORDS,
   buildBreadcrumbJsonLd,
@@ -74,7 +75,13 @@ export default async function BlogPage({ searchParams }) {
             <article key={post.id} className="surface-card overflow-hidden">
               <Link href={`/blog/${post.slug}`} className="block aspect-video bg-surface">
                 {post.coverImage?.url ? (
-                  <img src={post.coverImage.url} alt={post.coverImage.alt || post.title} className="h-full w-full object-cover" />
+                  <img
+                    src={optimizedImageUrl(post.coverImage.url, 800)}
+                    srcSet={optimizedImageSrcSet(post.coverImage.url, [400, 800])}
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    alt={post.coverImage.alt || post.title}
+                    className="h-full w-full object-cover"
+                  />
                 ) : (
                   <span className="flex h-full items-center justify-center text-4xl">🐾</span>
                 )}

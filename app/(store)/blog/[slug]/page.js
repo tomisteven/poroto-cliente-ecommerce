@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import JsonLd from '@/components/seo/json-ld';
 import SubscriptionPromo from '@/components/store/subscription-promo';
 import { formatDate } from '@/lib/format';
+import { optimizedImageSrcSet, optimizedImageUrl } from '@/lib/images';
 import { getPublicSettings } from '@/lib/settings';
 import { getStorePost } from '@/lib/storefront';
 import {
@@ -73,7 +74,13 @@ export default async function BlogPostPage({ params }) {
           {post.excerpt ? <p className="mt-3 text-base leading-7 text-muted">{post.excerpt}</p> : null}
         </header>
         {post.coverImage?.url ? (
-          <img src={post.coverImage.url} alt={post.coverImage.alt || post.title} className="mt-6 w-full rounded-card object-cover" />
+          <img
+            src={optimizedImageUrl(post.coverImage.url, 1200)}
+            srcSet={optimizedImageSrcSet(post.coverImage.url, [600, 1200])}
+            sizes="(max-width: 1024px) 100vw, 768px"
+            alt={post.coverImage.alt || post.title}
+            className="mt-6 w-full rounded-card object-cover"
+          />
         ) : null}
         <div className="prose prose-sm mt-8 max-w-none text-sm leading-7 text-muted" dangerouslySetInnerHTML={{ __html: post.content }} />
         {post.author ? <p className="mt-8 border-t border-border pt-4 text-xs text-muted">Publicado por {post.author}</p> : null}

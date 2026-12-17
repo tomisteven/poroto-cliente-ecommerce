@@ -5,6 +5,7 @@ import ProductFilters from '@/components/store/product-filters';
 import ProductGrid from '@/components/store/product-grid';
 import Pagination from '@/components/store/pagination';
 import SubscriptionPromo from '@/components/store/subscription-promo';
+import { optimizedImageUrl } from '@/lib/images';
 import { getStoreBrands, getStoreCategories, getStoreCategory, getStorePage, getStoreProducts } from '@/lib/storefront';
 import {
   buildBreadcrumbJsonLd,
@@ -137,7 +138,7 @@ export default async function CatchAllPage({ params, searchParams }) {
             {category.description ? <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">{category.description}</p> : null}
           </div>
           {category.image?.url ? (
-            <img src={category.image.url} alt={category.image.alt || category.name} className="h-40 w-full rounded-card object-cover" />
+            <img src={optimizedImageUrl(category.image.url, 600)} alt={category.image.alt || category.name} className="h-40 w-full rounded-card object-cover" />
           ) : null}
         </header>
 
@@ -212,7 +213,7 @@ export default async function CatchAllPage({ params, searchParams }) {
         {page.excerpt ? <p className="mt-3 text-base leading-7 text-muted">{page.excerpt}</p> : null}
       </header>
       {page.coverImage?.url ? (
-        <img src={page.coverImage.url} alt={page.coverImage.alt || page.title} className="mt-6 max-h-96 w-full rounded-card object-cover" />
+        <img src={optimizedImageUrl(page.coverImage.url, 1200)} alt={page.coverImage.alt || page.title} className="mt-6 max-h-96 w-full rounded-card object-cover" />
       ) : null}
       <div className="prose prose-sm mt-8 max-w-3xl text-sm leading-7 text-muted" dangerouslySetInnerHTML={{ __html: page.content }} />
     </article>

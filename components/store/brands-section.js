@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { optimizedImageUrl } from '@/lib/images';
 
 const MARQUEE_MIN_BRANDS = 3;
 const MIN_ITEMS_PER_HALF = 14;
@@ -21,7 +22,7 @@ function BrandCircle({ brand, tabIndex, index = 0, link = true }) {
       >
         {brand.logo?.url ? (
           <img
-            src={brand.logo.url}
+            src={optimizedImageUrl(brand.logo.url, 160)}
             alt={brand.logo.alt || brand.name}
             className="max-h-full max-w-full object-contain p-3 transition duration-300 group-hover:scale-105"
             loading="lazy"

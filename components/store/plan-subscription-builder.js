@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import { formatCurrency, formatNumber } from '@/lib/format';
+import { optimizedImageUrl } from '@/lib/images';
 import LocationPicker from '@/components/store/location-picker';
 
 const initialContact = {
@@ -565,7 +566,7 @@ export default function PlanSubscriptionBuilder({
                       <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-brand-ink/5 bg-white">
                         {product.image?.url ? (
                           <img
-                            src={product.image.url}
+                            src={optimizedImageUrl(product.image.url, 160)}
                             alt={product.image.alt || product.name}
                             loading="lazy"
                             className="h-full w-full object-cover"
@@ -615,7 +616,7 @@ export default function PlanSubscriptionBuilder({
                       >
                         {item.image ? (
                           <img
-                            src={item.image}
+                            src={optimizedImageUrl(item.image, 96)}
                             alt={item.name}
                             loading="lazy"
                             className="h-9 w-9 shrink-0 rounded-lg border border-white object-cover shadow-sm"

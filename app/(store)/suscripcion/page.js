@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import JsonLd from '@/components/seo/json-ld';
 import { formatCurrency, formatNumber } from '@/lib/format';
+import { optimizedImageUrl } from '@/lib/images';
 import {
   buildBreadcrumbJsonLd,
   buildCollectionPageJsonLd,
@@ -581,7 +582,7 @@ export default async function SubscriptionsPage() {
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[1.75rem] bg-[#efe5d7] sm:aspect-[5/4] lg:aspect-[4/3]">
               {heroImage ? (
                 <Image
-                  src={heroImage.url}
+                  src={optimizedImageUrl(heroImage.url, 1200)}
                   alt={heroImage.alt || 'Gato en el Club Poroto'}
                   fill
                   priority

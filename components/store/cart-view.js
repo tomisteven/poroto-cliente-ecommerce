@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { cartSubtotal, itemSubtotal, useCartStore } from '@/lib/cart-store';
 import { formatCurrency, formatNumber } from '@/lib/format';
+import { optimizedImageUrl } from '@/lib/images';
 
 export default function CartView() {
   const items = useCartStore((state) => state.items);
@@ -35,7 +36,7 @@ export default function CartView() {
           <article key={item.key} className="surface-card flex gap-4 p-4">
             <Link href={`/producto/${item.slug}`} className="h-20 w-20 shrink-0 overflow-hidden rounded-base bg-surface">
               {item.image ? (
-                <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
+                <img src={optimizedImageUrl(item.image, 200)} alt={item.name} className="h-full w-full object-cover" />
               ) : (
                 <span className="flex h-full items-center justify-center text-2xl">🐾</span>
               )}

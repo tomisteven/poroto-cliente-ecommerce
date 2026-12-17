@@ -3,6 +3,7 @@ import Link from 'next/link';
 import AnnouncementCarousel from '@/components/layout/announcement-carousel';
 import CategoryNav from '@/components/layout/category-nav';
 import CartLink from '@/components/store/cart-link';
+import { optimizedImageUrl } from '@/lib/images';
 import { getPublicNavigation, getPublicSettings } from '@/lib/settings';
 import { getStoreBanners, getStoreCategories } from '@/lib/storefront';
 
@@ -164,10 +165,11 @@ export default async function SiteHeader() {
             <span className="sr-only">Poroto Petshop - Inicio</span>
             {logo?.url ? (
               <Image
-                src={logo.url}
+                src={optimizedImageUrl(logo.url, 400)}
                 alt={logo.alt || business.name || 'Logo'}
                 width={360}
                 height={166}
+                sizes="220px"
                 className="h-[min(var(--logo-height),42px)] w-auto max-w-[220px] object-contain sm:h-[min(var(--logo-height),48px)]"
                 style={{ '--logo-height': `${logoHeight}px` }}
                 priority

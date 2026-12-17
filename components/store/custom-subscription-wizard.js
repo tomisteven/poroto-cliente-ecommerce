@@ -5,6 +5,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import { formatCurrency, formatNumber } from '@/lib/format';
+import { optimizedImageUrl } from '@/lib/images';
 import LocationPicker from '@/components/store/location-picker';
 
 const initialContact = {
@@ -600,7 +601,7 @@ export default function CustomSubscriptionWizard({
                       <div className="flex min-w-0 flex-1 items-start gap-4">
                         {product.image?.url ? (
                           <img
-                            src={product.image.url}
+                            src={optimizedImageUrl(product.image.url, 200)}
                             alt={product.image.alt || product.name}
                             className="h-20 w-20 shrink-0 rounded-2xl border border-border object-cover sm:h-24 sm:w-24"
                           />

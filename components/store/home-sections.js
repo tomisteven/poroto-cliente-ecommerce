@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { optimizedImageSrcSet, optimizedImageUrl } from '@/lib/images';
 import ProductCarousel from './product-carousel';
 import NewsletterForm from './newsletter-form';
 import BrandsSection from './brands-section';
@@ -390,7 +391,9 @@ function TextImage({ section }) {
           />
           {image?.url ? (
             <img
-              src={image.url}
+              src={optimizedImageUrl(image.url, 900)}
+              srcSet={optimizedImageSrcSet(image.url, [450, 900])}
+              sizes="(max-width: 1024px) 100vw, 50vw"
               alt={image.alt || content.title || section.name}
               className="relative w-full rounded-[1.5rem] border border-white object-cover shadow-lift"
               loading="lazy"

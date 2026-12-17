@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { optimizedImageSrcSet, optimizedImageUrl } from '@/lib/images';
 
 function ArrowIcon({ className = 'h-4 w-4' }) {
   return (
@@ -233,7 +234,9 @@ function BannerCard({ banner, index }) {
       {image ? (
         <>
           <img
-            src={image}
+            src={optimizedImageUrl(image, 800)}
+            srcSet={optimizedImageSrcSet(image, [400, 800])}
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 240px"
             alt={banner.imageDesktop?.alt || banner.imageMobile?.alt || banner.title || ''}
             className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
             loading="lazy"

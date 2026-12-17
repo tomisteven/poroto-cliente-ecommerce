@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import ShareLinks from '@/components/store/share-links';
 import SubscriptionPromo from '@/components/store/subscription-promo';
+import { optimizedImageUrl } from '@/lib/images';
 import { SITE_URL } from '@/lib/seo';
 import { getPublicNavigation, getPublicSettings } from '@/lib/settings';
 import HideOnSubscriptionRoutes from './hide-on-subscription-routes';
@@ -48,7 +49,7 @@ export default async function SiteFooter() {
             <span className="sr-only">Poroto Petshop - Inicio</span>
             {logo?.url ? (
               <img
-                src={logo.url}
+                src={optimizedImageUrl(logo.url, 360)}
                 alt={logo.alt || business.name || 'Logo'}
                 className="w-auto max-w-[240px] object-contain"
                 style={{ height: `${logoHeight}px` }}

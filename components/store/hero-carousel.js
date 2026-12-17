@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { optimizedImageSrcSet, optimizedImageUrl } from '@/lib/images';
 
 const TEMPLATE_IDS = new Set([
   'onda',
@@ -180,7 +181,9 @@ function HeroImage({ image, alt, className = '' }) {
   if (image) {
     return (
       <img
-        src={image}
+        src={optimizedImageUrl(image, 1400)}
+        srcSet={optimizedImageSrcSet(image, [800, 1400])}
+        sizes="(max-width: 1024px) 100vw, 55vw"
         alt={alt}
         className={`h-full w-full object-cover ${className}`}
         loading="eager"
@@ -216,7 +219,9 @@ function CutoutPet({ image, alt, className = '' }) {
         aria-hidden="true"
       />
       <img
-        src={image}
+        src={optimizedImageUrl(image, 1000)}
+        srcSet={optimizedImageSrcSet(image, [500, 1000])}
+        sizes="(max-width: 1024px) 80vw, 480px"
         alt={alt}
         className="relative z-10 h-full w-full object-contain object-bottom drop-shadow-[0_28px_28px_rgba(23,33,43,0.28)]"
         style={{

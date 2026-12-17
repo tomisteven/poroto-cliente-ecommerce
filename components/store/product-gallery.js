@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { optimizedImageSrcSet, optimizedImageUrl } from '@/lib/images';
 
 function ArrowIcon({ direction, className = 'h-5 w-5' }) {
   return (
@@ -104,7 +105,9 @@ export default function ProductGallery({ images = [], name = 'Producto' }) {
         {gallery.map((image, index) => (
           <img
             key={image.publicId || image.url || index}
-            src={image.url}
+            src={optimizedImageUrl(image.url, 1100)}
+            srcSet={optimizedImageSrcSet(image.url, [600, 1100])}
+            sizes="(max-width: 640px) 92vw, (max-width: 1024px) 50vw, 620px"
             alt={image.alt || `${name} - imagen ${index + 1}`}
             aria-hidden={index === safeActive ? undefined : 'true'}
             className={`absolute inset-0 h-full w-full select-none object-contain p-3 transition duration-300 ease-out sm:p-6 ${
@@ -156,7 +159,7 @@ export default function ProductGallery({ images = [], name = 'Producto' }) {
                 }`}
               >
                 <img
-                  src={image.url}
+                  src={optimizedImageUrl(image.url, 160)}
                   alt={image.alt || `${name} - imagen ${index + 1}`}
                   className="h-full w-full object-contain p-1.5"
                   loading="lazy"

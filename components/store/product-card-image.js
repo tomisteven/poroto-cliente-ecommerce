@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { optimizedImageSrcSet, optimizedImageUrl } from '@/lib/images';
 
 export default function ProductCardImage({ href, images = [], name = 'Producto' }) {
   const uniqueImages = Array.isArray(images)
@@ -42,7 +43,9 @@ export default function ProductCardImage({ href, images = [], name = 'Producto' 
         {items.map((image, index) => (
           <img
             key={image.publicId || image.url || index}
-            src={image.url}
+            src={optimizedImageUrl(image.url, 600)}
+            srcSet={optimizedImageSrcSet(image.url, [300, 600])}
+            sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 280px"
             alt={image.alt || `${name} - imagen ${index + 1}`}
             className={`absolute inset-0 h-full w-full object-contain p-2 transition duration-300 group-hover:scale-105 ${
               index === displayed ? 'opacity-100' : 'opacity-0'
