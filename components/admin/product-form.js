@@ -1512,7 +1512,12 @@ export default function ProductForm({ productId }) {
                     </span>
                   </span>
                 </label>
-                <Field label="Orden" htmlFor="order" hint="Menor número aparece primero." error={fieldError('order')}>
+                <Field
+                  label="Orden"
+                  htmlFor="order"
+                  hint="Orden manual secundario. Para ordenar arrastrando, usá Catálogo → Ordenar."
+                  error={fieldError('order')}
+                >
                   <input
                     id="order"
                     type="number"

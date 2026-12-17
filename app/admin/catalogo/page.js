@@ -636,9 +636,17 @@ export default function CatalogPage() {
         title="Productos"
         description="Gestioná productos por unidad y fraccionados, su stock, precios, imágenes y SEO."
         actions={
-          <Link href="/admin/catalogo/productos/nuevo" className="btn-primary px-4 py-2 text-xs">
-            Nuevo producto
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/admin/catalogo/ordenar"
+              className="btn-outline px-4 py-2 text-xs"
+            >
+              Ordenar productos
+            </Link>
+            <Link href="/admin/catalogo/productos/nuevo" className="btn-primary px-4 py-2 text-xs">
+              Nuevo producto
+            </Link>
+          </div>
         }
       />
 
