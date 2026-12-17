@@ -19,7 +19,7 @@ export default function QuickAdd({ product, className = '' }) {
 
   if (!product.inStock) {
     return (
-      <span className={`btn-outline pointer-events-none opacity-60 ${className}`}>Sin stock</span>
+      <span className={`btn-outline pointer-events-none border-border bg-surface text-muted ${className}`}>Sin stock</span>
     );
   }
 

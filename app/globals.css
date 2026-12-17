@@ -12,7 +12,7 @@
   --color-text: #1f2937;
   --color-muted: #6b7280;
   --color-border: #e5e7eb;
-  --color-success: #16a34a;
+  --color-success: #166534;
   --color-error: #dc2626;
 
   --color-primary-rgb: 252 175 49;
@@ -24,7 +24,7 @@
   --color-text-rgb: 31 41 55;
   --color-muted-rgb: 107 114 128;
   --color-border-rgb: 229 231 235;
-  --color-success-rgb: 22 163 74;
+  --color-success-rgb: 22 101 52;
   --color-error-rgb: 220 38 38;
 
   --radius-base: 0.75rem;
@@ -94,6 +94,10 @@ body {
 
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+
+  .step-watermark::before {
+    content: attr(data-step);
   }
 }
 

@@ -77,7 +77,7 @@ export default async function OffersPage({ searchParams }) {
       <JsonLd data={breadcrumbJsonLd} />
       <JsonLd data={collectionJsonLd} />
       <header className="mb-6">
-        <p className="text-xs font-bold uppercase tracking-wide text-primary">Ofertas</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-primary-ink">Ofertas</p>
         <h1 className="mt-1 text-3xl font-extrabold">Ofertas de la semana</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
           Aprovechá descuentos vigentes en alimento, piedras sanitarias, snacks, juguetes y

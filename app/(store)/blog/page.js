@@ -56,7 +56,7 @@ export default async function BlogPage({ searchParams }) {
       <JsonLd data={breadcrumbJsonLd} />
       <JsonLd data={collectionJsonLd} />
       <header className="max-w-2xl">
-        <p className="text-xs font-bold uppercase tracking-wide text-primary">Blog</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-primary-ink">Blog</p>
         <h1 className="mt-1 text-3xl font-extrabold">Consejos para perros y gatos</h1>
         <p className="mt-2 text-sm leading-6 text-muted">
           Información útil para el cuidado y la alimentación de tus mascotas.
@@ -90,7 +90,7 @@ export default async function BlogPage({ searchParams }) {
               <div className="p-5">
                 <p className="text-xs text-muted">{formatDate(post.publishedAt)} · {post.readingMinutes || 3} min de lectura</p>
                 <h2 className="mt-2 text-lg font-extrabold leading-snug">
-                  <Link href={`/blog/${post.slug}`} className="hover:text-primary">{post.title}</Link>
+                  <Link href={`/blog/${post.slug}`} className="hover:text-primary-ink">{post.title}</Link>
                 </h2>
                 {post.excerpt ? <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted">{post.excerpt}</p> : null}
               </div>

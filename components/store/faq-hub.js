@@ -93,7 +93,7 @@ function renderInline(text, keyPrefix) {
           node: (
             <Link
               href={href}
-              className="font-bold text-brand-orange underline decoration-brand-orange/30 underline-offset-2 transition hover:decoration-brand-orange"
+              className="font-bold text-brand-orange-ink underline decoration-brand-orange/30 underline-offset-2 transition hover:decoration-brand-orange"
             >
               {label}
             </Link>
@@ -148,7 +148,7 @@ function RichAnswer({ content }) {
           <ul key={`list-${index}`} className="space-y-1">
             {block.map((item, itemIndex) => (
               <li key={`item-${index}-${itemIndex}`} className="flex gap-1.5">
-                <span className="mt-px shrink-0 text-brand-orange">•</span>
+                <span className="mt-px shrink-0 text-brand-orange-ink">•</span>
                 <span>{renderInline(item, `${index}-${itemIndex}`)}</span>
               </li>
             ))}
@@ -270,14 +270,14 @@ export default function FaqHub({ groups = [], whatsappUrl = null }) {
     <div className="bg-brand-cream">
       <section className="container-page pb-6 pt-8 sm:pt-10 md:pb-8">
         <div className="mx-auto max-w-3xl text-center">
-          <p className="inline-flex items-center gap-2 rounded-full border border-brand-orange/20 bg-white/80 px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange shadow-sm sm:text-[11px]">
+          <p className="inline-flex items-center gap-2 rounded-full border border-brand-orange/20 bg-white/80 px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange-ink shadow-sm sm:text-[11px]">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" aria-hidden="true" />
             Ayuda
           </p>
           <h1 className="mt-4 text-4xl font-black tracking-[-0.04em] text-brand-ink sm:text-5xl">
             Preguntas frecuentes
           </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-brand-ink/60 sm:text-base">
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-brand-ink/70 sm:text-base">
             ¿En qué te podemos ayudar? Respuestas rápidas sobre envíos, pagos, productos y
             Suscripción al Club Poroto. Si no encontrás lo que buscás, preguntale a Porotito.
           </p>
@@ -299,7 +299,7 @@ export default function FaqHub({ groups = [], whatsappUrl = null }) {
               <div className="flex items-center gap-3">
                 <PorotitoAvatar className="h-14 w-14" />
                 <div>
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange">
+                  <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange-ink">
                     Asistente virtual con IA
                   </p>
                   <h2 className="mt-0.5 text-2xl font-black leading-tight text-brand-ink">
@@ -314,7 +314,7 @@ export default function FaqHub({ groups = [], whatsappUrl = null }) {
 
               {suggestedQuestions.length ? (
                 <div className="mt-5">
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-ink/45">
+                  <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-ink/70">
                     Preguntas rápidas
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2">
@@ -324,7 +324,7 @@ export default function FaqHub({ groups = [], whatsappUrl = null }) {
                         type="button"
                         onClick={() => askQuestion(question)}
                         disabled={loading}
-                        className="rounded-full border border-brand-orange/25 bg-brand-cream/70 px-3 py-1.5 text-left text-[11px] font-bold leading-4 text-brand-ink/70 transition hover:border-brand-orange/60 hover:bg-white hover:text-brand-orange disabled:opacity-50"
+                        className="rounded-full border border-brand-orange/25 bg-brand-cream/70 px-3 py-1.5 text-left text-[11px] font-bold leading-4 text-brand-ink/70 transition hover:border-brand-orange/60 hover:bg-white hover:text-brand-orange-ink disabled:opacity-50"
                       >
                         {question}
                       </button>
@@ -333,19 +333,19 @@ export default function FaqHub({ groups = [], whatsappUrl = null }) {
                 </div>
               ) : null}
 
-              <p className="mt-5 text-[11px] leading-5 text-brand-ink/45">
+              <p className="mt-5 text-[11px] leading-5 text-brand-ink/70">
                 Porotito usa IA y puede equivocarse. Si necesitás confirmar algo,{' '}
                 {whatsappUrl ? (
                   <a
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-extrabold text-brand-orange hover:underline"
+                    className="font-extrabold text-brand-orange-ink hover:underline"
                   >
                     escribinos por WhatsApp
                   </a>
                 ) : (
-                  <Link href="/contacto" className="font-extrabold text-brand-orange hover:underline">
+                  <Link href="/contacto" className="font-extrabold text-brand-orange-ink hover:underline">
                     escribinos desde Contacto
                   </Link>
                 )}
@@ -363,7 +363,7 @@ export default function FaqHub({ groups = [], whatsappUrl = null }) {
               >
                 {!messages.length ? (
                   <div className="flex h-full min-h-[230px] flex-col items-center justify-center rounded-2xl border border-dashed border-brand-orange/25 bg-white/70 p-5 text-center">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-orange/10 text-brand-orange">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-orange/10 text-brand-orange-ink">
                       <svg
                         viewBox="0 0 24 24"
                         fill="none"
@@ -379,7 +379,7 @@ export default function FaqHub({ groups = [], whatsappUrl = null }) {
                       </svg>
                     </span>
                     <p className="mt-2 text-sm font-extrabold text-brand-ink">¿Qué querés saber?</p>
-                    <p className="mt-1 max-w-xs text-xs leading-5 text-brand-ink/55">
+                    <p className="mt-1 max-w-xs text-xs leading-5 text-brand-ink/70">
                       Escribí tu pregunta abajo o tocá una de las preguntas rápidas.
                     </p>
                   </div>
@@ -464,18 +464,18 @@ export default function FaqHub({ groups = [], whatsappUrl = null }) {
                     maxLength={800}
                     placeholder="Escribí tu pregunta..."
                     aria-label="Pregunta para Porotito"
-                    className="max-h-24 min-h-[42px] flex-1 resize-none rounded-2xl border border-brand-ink/15 bg-brand-cream/35 px-3.5 py-2.5 text-sm leading-5 text-brand-ink outline-none placeholder:text-brand-ink/35 focus:border-brand-orange/60"
+                    className="max-h-24 min-h-[42px] flex-1 resize-none rounded-2xl border border-brand-ink/15 bg-brand-cream/35 px-3.5 py-2.5 text-sm leading-5 text-brand-ink outline-none placeholder:text-brand-ink/70 focus:border-brand-orange/60"
                   />
                   <button
                     type="submit"
                     disabled={loading || !input.trim()}
                     aria-label="Enviar pregunta a Porotito"
-                    className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-brand-orange text-white transition hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-brand-orange text-brand-ink transition hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <SendIcon />
                   </button>
                 </div>
-                <p className="mt-2 text-[10px] leading-4 text-brand-ink/40">
+                <p className="mt-2 text-[10px] leading-4 text-brand-ink/70">
                   Respuestas generadas con IA a partir de la información de Poroto Petshop.
                 </p>
               </form>
@@ -488,7 +488,7 @@ export default function FaqHub({ groups = [], whatsappUrl = null }) {
         <div className="rounded-[2rem] border border-white bg-white/75 p-5 shadow-soft backdrop-blur sm:p-7">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange-ink">
                 Respuestas rápidas
               </p>
               <h2 className="mt-1 text-2xl font-black tracking-[-0.03em] text-brand-ink md:text-3xl">
@@ -499,7 +499,7 @@ export default function FaqHub({ groups = [], whatsappUrl = null }) {
               <label htmlFor="faq-search" className="sr-only">
                 Buscar en preguntas frecuentes
               </label>
-              <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-ink/35" />
+              <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-ink/70" />
               <input
                 id="faq-search"
                 value={query}
@@ -517,8 +517,8 @@ export default function FaqHub({ groups = [], whatsappUrl = null }) {
                 onClick={() => setActiveCategory('Todos')}
                 className={`rounded-full px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wide transition ${
                   activeCategory === 'Todos'
-                    ? 'bg-brand-orange text-white shadow-sm'
-                    : 'border border-brand-ink/10 bg-white text-brand-ink/60 hover:border-brand-orange/40 hover:text-brand-orange'
+                    ? 'bg-brand-orange text-brand-ink shadow-sm'
+                    : 'border border-brand-ink/10 bg-white text-brand-ink/70 hover:border-brand-orange/40 hover:text-brand-orange-ink'
                 }`}
               >
                 Todos ({allFaqs.length})
@@ -530,8 +530,8 @@ export default function FaqHub({ groups = [], whatsappUrl = null }) {
                   onClick={() => setActiveCategory(group.category)}
                   className={`rounded-full px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wide transition ${
                     activeCategory === group.category
-                      ? 'bg-brand-orange text-white shadow-sm'
-                      : 'border border-brand-ink/10 bg-white text-brand-ink/60 hover:border-brand-orange/40 hover:text-brand-orange'
+                      ? 'bg-brand-orange text-brand-ink shadow-sm'
+                      : 'border border-brand-ink/10 bg-white text-brand-ink/70 hover:border-brand-orange/40 hover:text-brand-orange-ink'
                   }`}
                 >
                   {group.category} ({group.items.length})

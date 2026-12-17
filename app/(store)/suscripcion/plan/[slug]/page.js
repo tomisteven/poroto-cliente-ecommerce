@@ -72,7 +72,7 @@ export default async function SubscriptionPlanPage({ params }) {
       <div className="container-page py-6 sm:py-8">
         <Link
           href="/suscripcion#planes"
-          className="inline-flex items-center gap-2 text-xs font-extrabold text-brand-ink/50 transition hover:text-brand-purple"
+          className="inline-flex items-center gap-2 text-xs font-extrabold text-brand-ink/70 transition hover:text-brand-purple-ink"
         >
           ← Volver a los planes
         </Link>

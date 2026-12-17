@@ -54,7 +54,7 @@ export default function ResetPasswordForm({ token = '' }) {
       </p>
 
       {message ? (
-        <div className="mt-5 rounded-base border border-primary/30 bg-primary/5 p-4 text-sm text-primary">
+        <div className="mt-5 rounded-base border border-primary/30 bg-primary/5 p-4 text-sm text-primary-ink">
           <p>{message}</p>
           <Link href="/cuenta" className="btn-primary mt-4">Ingresar</Link>
         </div>

@@ -5,10 +5,10 @@ const MARQUEE_MIN_BRANDS = 3;
 const MIN_ITEMS_PER_HALF = 14;
 
 const BRAND_TONES = [
-  { ring: 'group-hover:border-brand-orange', fallback: 'bg-brand-sun/20 text-brand-orange' },
-  { ring: 'group-hover:border-brand-teal', fallback: 'bg-brand-mint text-brand-teal' },
-  { ring: 'group-hover:border-brand-purple', fallback: 'bg-brand-lilac text-brand-purple' },
-  { ring: 'group-hover:border-brand-coral', fallback: 'bg-brand-rose text-brand-coral' },
+  { ring: 'group-hover:border-brand-orange', fallback: 'bg-brand-sun/20 text-brand-orange-ink' },
+  { ring: 'group-hover:border-brand-teal', fallback: 'bg-brand-mint text-brand-teal-ink' },
+  { ring: 'group-hover:border-brand-purple', fallback: 'bg-brand-lilac text-brand-purple-ink' },
+  { ring: 'group-hover:border-brand-coral', fallback: 'bg-brand-rose text-brand-coral-ink' },
 ];
 
 function BrandCircle({ brand, tabIndex, index = 0, link = true }) {
@@ -34,7 +34,7 @@ function BrandCircle({ brand, tabIndex, index = 0, link = true }) {
           </span>
         )}
       </span>
-      <span className="mt-2.5 line-clamp-2 text-xs font-extrabold leading-4 text-brand-ink transition group-hover:text-brand-orange sm:text-sm">
+      <span className="mt-2.5 line-clamp-2 text-xs font-extrabold leading-4 text-brand-ink transition group-hover:text-brand-orange-ink sm:text-sm">
         {brand.name}
       </span>
     </>
@@ -86,7 +86,7 @@ export default function BrandsSection({ section }) {
 
         <div className="relative flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-teal">Marcas</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-teal-ink">Marcas</p>
             <h2 className="mt-2 text-2xl font-black text-balance text-brand-ink">
               {section.content?.title || 'Marcas que trabajamos'}
             </h2>
@@ -96,7 +96,7 @@ export default function BrandsSection({ section }) {
           </div>
           <Link
             href="/productos"
-            className="inline-flex w-fit items-center rounded-full border border-brand-ink/10 bg-white px-4 py-2 text-xs font-extrabold text-brand-ink shadow-sm transition hover:border-brand-teal hover:text-brand-teal"
+            className="inline-flex w-fit items-center rounded-full border border-brand-ink/10 bg-white px-4 py-2 text-xs font-extrabold text-brand-ink shadow-sm transition hover:border-brand-teal hover:text-brand-teal-ink"
           >
             Ver productos
           </Link>

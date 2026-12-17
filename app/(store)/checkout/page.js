@@ -13,7 +13,7 @@ export default async function CheckoutPage() {
   return (
     <div className="container-page py-10">
       <header className="mb-6">
-        <p className="text-xs font-bold uppercase tracking-wide text-primary">
+        <p className="text-xs font-bold uppercase tracking-wide text-primary-ink">
           {isWhatsapp ? 'Pedido por WhatsApp' : 'Último paso'}
         </p>
         <h1 className="mt-1 text-3xl font-extrabold">

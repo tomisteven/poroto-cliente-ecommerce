@@ -42,7 +42,7 @@ export default function CartView() {
               )}
             </Link>
             <div className="min-w-0 flex-1">
-              <Link href={`/producto/${item.slug}`} className="font-bold hover:text-primary">{item.name}</Link>
+              <Link href={`/producto/${item.slug}`} className="font-bold hover:text-primary-ink">{item.name}</Link>
               <p className="mt-1 text-xs text-muted">
                 {item.type === 'bulk' ? `${formatCurrency(item.pricePerKg)} /kg` : formatCurrency(item.unitPrice)}
               </p>

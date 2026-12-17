@@ -73,7 +73,7 @@ export default function ProductCard({ product }) {
 
         <div className="pointer-events-none absolute left-3 top-3 flex max-w-[85%] flex-col items-start gap-1.5">
           {product.onOffer ? (
-            <span className="rounded-full bg-brand-coral px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-white shadow-glow">
+            <span className="rounded-full bg-brand-coral-ink px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-white shadow-glow">
               {discountPercent > 0 ? `Oferta -${discountPercent}%` : 'Oferta'}
             </span>
           ) : null}
@@ -85,7 +85,7 @@ export default function ProductCard({ product }) {
         </div>
 
         {!product.inStock ? (
-          <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white/75 text-sm font-bold uppercase tracking-wide text-brand-ink/50">
+          <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white/90 text-sm font-bold uppercase tracking-wide text-brand-ink">
             Sin stock
           </span>
         ) : lowStock ? (
@@ -93,7 +93,7 @@ export default function ProductCard({ product }) {
             Últimas {stock}
           </span>
         ) : (
-          <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold text-brand-teal shadow-sm backdrop-blur">
+          <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold text-brand-teal-ink shadow-sm backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-teal" aria-hidden="true" />
             Disponible
           </span>
@@ -102,11 +102,11 @@ export default function ProductCard({ product }) {
 
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
         <div className="flex items-center justify-between gap-2">
-          <p className="truncate text-[10px] font-extrabold uppercase tracking-[0.12em] text-brand-orange">
+          <p className="truncate text-[10px] font-extrabold uppercase tracking-[0.12em] text-brand-orange-ink">
             {product.brand?.name || 'Poroto Petshop'}
           </p>
           {product.category?.name ? (
-            <span className="shrink-0 truncate rounded-full bg-brand-cream px-2 py-0.5 text-[10px] font-bold text-brand-ink/60">
+            <span className="shrink-0 truncate rounded-full bg-brand-cream px-2 py-0.5 text-[10px] font-bold text-brand-ink/70">
               {product.category.name}
             </span>
           ) : null}
@@ -114,7 +114,7 @@ export default function ProductCard({ product }) {
 
         <Link
           href={`/producto/${product.slug}`}
-          className="mt-1.5 line-clamp-2 text-sm font-extrabold leading-5 text-brand-ink transition hover:text-brand-orange"
+          className="mt-1.5 line-clamp-2 text-sm font-extrabold leading-5 text-brand-ink transition hover:text-brand-orange-ink"
         >
           {product.name}
         </Link>
@@ -132,10 +132,10 @@ export default function ProductCard({ product }) {
                 key={chip}
                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                   index % 3 === 0
-                    ? 'bg-brand-mint text-brand-teal'
+                    ? 'bg-brand-mint text-brand-teal-ink'
                     : index % 3 === 1
-                      ? 'bg-brand-lilac text-brand-purple'
-                      : 'bg-brand-cream text-brand-ink/60'
+                      ? 'bg-brand-lilac text-brand-purple-ink'
+                      : 'bg-brand-cream text-brand-ink/70'
                 }`}
               >
                 {chip}
@@ -167,7 +167,7 @@ export default function ProductCard({ product }) {
             </div>
 
             {lowStock ? (
-              <span className="inline-flex shrink-0 items-center gap-1.5 pb-1 text-[10px] font-bold text-brand-coral">
+              <span className="inline-flex shrink-0 items-center gap-1.5 pb-1 text-[10px] font-bold text-brand-coral-ink">
                 <span className="h-1.5 w-1.5 rounded-full bg-brand-coral" aria-hidden="true" />
                 Últimas
               </span>
@@ -179,7 +179,7 @@ export default function ProductCard({ product }) {
             <Link
               href={`/producto/${product.slug}`}
               aria-label={`Ver detalle de ${product.name}`}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-brand-ink/10 bg-white text-brand-ink transition hover:border-brand-teal hover:bg-brand-teal hover:text-white"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-brand-ink/10 bg-white text-brand-ink transition hover:border-brand-teal-ink hover:bg-brand-teal-ink hover:text-white"
             >
               <ArrowIcon />
               <span className="sr-only">Ver detalle de {product.name}</span>

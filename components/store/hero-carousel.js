@@ -194,7 +194,7 @@ function HeroImage({ image, alt, className = '' }) {
   }
   return (
     <div
-      className={`flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-sun via-brand-orange to-brand-coral text-white ${className}`}
+      className={`flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-sun via-brand-orange to-brand-coral text-brand-ink ${className}`}
       aria-hidden="true"
     >
       <PawIcon className="h-24 w-24 opacity-40 sm:h-32 sm:w-32" />
@@ -206,7 +206,7 @@ function CutoutPet({ image, alt, className = '' }) {
   if (!image) {
     return (
       <div className={`relative flex items-end justify-center ${className}`} aria-hidden="true">
-        <div className="flex aspect-[4/5] h-[82%] max-w-[82%] items-center justify-center rounded-[45%_55%_46%_54%/52%_44%_56%_48%] bg-white/55 text-brand-orange/75 shadow-inner">
+        <div className="flex aspect-[4/5] h-[82%] max-w-[82%] items-center justify-center rounded-[45%_55%_46%_54%/52%_44%_56%_48%] bg-white/55 text-brand-orange-ink/75 shadow-inner">
           <PawIcon className="h-24 w-24 sm:h-32 sm:w-32" />
         </div>
       </div>
@@ -273,7 +273,7 @@ function OndaTemplate({ data }) {
           <h1 className="mt-4 text-4xl font-black leading-[0.96] tracking-[-0.04em] text-brand-ink sm:text-5xl lg:text-[3.55rem] xl:text-[4rem]">
             {data.title ? <span className="block">{data.title}</span> : null}{' '}
             {data.titleHighlight ? (
-              <span className="mt-1 block text-brand-orange">{data.titleHighlight}</span>
+              <span className="mt-1 block text-brand-orange-ink">{data.titleHighlight}</span>
             ) : null}
           </h1>
 
@@ -286,21 +286,21 @@ function OndaTemplate({ data }) {
           <div className="mt-7 flex flex-wrap items-center gap-4">
             <Link
               href={data.link}
-              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange py-2 pl-7 pr-2.5 text-base font-black uppercase tracking-[0.04em] text-white shadow-[0_20px_45px_-16px_rgba(252,139,44,0.95)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-coral"
+              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange py-2 pl-7 pr-2.5 text-base font-black uppercase tracking-[0.04em] text-brand-ink shadow-[0_20px_45px_-16px_rgba(252,139,44,0.95)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-coral"
             >
               {data.buttonText || 'Ver productos'}
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-orange shadow-sm transition group-hover:scale-105">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-orange-ink shadow-sm transition group-hover:scale-105">
                 <ArrowUpRightIcon className="h-5 w-5" />
               </span>
             </Link>
-            <DoodleArrow className="hidden h-14 w-14 -rotate-12 text-brand-teal sm:block" />
+            <DoodleArrow className="hidden h-14 w-14 -rotate-12 text-brand-teal-ink sm:block" />
           </div>
 
           {data.highlights.length ? (
             <div className="mt-8 grid max-w-2xl gap-3 sm:grid-cols-3">
               {data.highlights.map((item, index) => (
                 <div key={`${item.title}-${index}`} className="flex items-start gap-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-orange shadow-sm">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-orange-ink shadow-sm">
                     <HighlightIcon name={HIGHLIGHT_ICONS[index] || 'shield'} className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
@@ -308,7 +308,7 @@ function OndaTemplate({ data }) {
                       {item.title}
                     </p>
                     {item.text ? (
-                      <p className="mt-0.5 text-[10px] leading-snug text-brand-ink/55">{item.text}</p>
+                      <p className="mt-0.5 text-[10px] leading-snug text-brand-ink/70">{item.text}</p>
                     ) : null}
                   </div>
                 </div>
@@ -378,7 +378,7 @@ function BloquesTemplate({ data }) {
             aria-hidden="true"
           />
           {data.subtitle ? (
-            <p className="inline-flex items-center gap-2 rounded-full bg-brand-orange/10 px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange sm:text-[11px]">
+            <p className="inline-flex items-center gap-2 rounded-full bg-brand-orange/10 px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange-ink sm:text-[11px]">
               <PawIcon className="h-3 w-3" />
               {data.subtitle}
             </p>
@@ -387,12 +387,12 @@ function BloquesTemplate({ data }) {
           <h1 className="mt-4 text-4xl font-black leading-[0.98] tracking-[-0.04em] text-brand-ink sm:text-5xl lg:text-[3.35rem]">
             {data.title ? <span className="block">{data.title}</span> : null}{' '}
             {data.titleHighlight ? (
-              <span className="mt-1 block text-brand-teal">{data.titleHighlight}</span>
+              <span className="mt-1 block text-brand-teal-ink">{data.titleHighlight}</span>
             ) : null}
           </h1>
 
           {data.text ? (
-            <p className="mt-4 max-w-xl text-base leading-7 text-brand-ink/60 sm:leading-8">
+            <p className="mt-4 max-w-xl text-base leading-7 text-brand-ink/70 sm:leading-8">
               {data.text}
             </p>
           ) : null}
@@ -400,7 +400,7 @@ function BloquesTemplate({ data }) {
           <div className="mt-6">
             <Link
               href={data.link}
-              className="group inline-flex items-center gap-2.5 rounded-2xl bg-brand-orange px-6 py-3.5 text-sm font-black uppercase tracking-[0.05em] text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral sm:text-base"
+              className="group inline-flex items-center gap-2.5 rounded-2xl bg-brand-orange px-6 py-3.5 text-sm font-black uppercase tracking-[0.05em] text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral sm:text-base"
             >
               {data.buttonText || 'Ver productos'}
               <ArrowUpRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -419,8 +419,8 @@ function BloquesTemplate({ data }) {
                       index % 3 === 0
                         ? 'bg-brand-sun text-brand-ink'
                         : index % 3 === 1
-                          ? 'bg-brand-mint text-brand-teal'
-                          : 'bg-brand-rose text-brand-coral'
+                          ? 'bg-brand-mint text-brand-teal-ink'
+                          : 'bg-brand-rose text-brand-coral-ink'
                     }`}
                   >
                     <HighlightIcon name={HIGHLIGHT_ICONS[index] || 'shield'} className="h-4 w-4" />
@@ -429,7 +429,7 @@ function BloquesTemplate({ data }) {
                     {item.title}
                   </p>
                   {item.text ? (
-                    <p className="mt-1 text-[10px] leading-snug text-brand-ink/55">{item.text}</p>
+                    <p className="mt-1 text-[10px] leading-snug text-brand-ink/70">{item.text}</p>
                   ) : null}
                 </div>
               ))}
@@ -450,12 +450,12 @@ function BloquesTemplate({ data }) {
             <HeroImage image={data.image} alt={data.imageAlt} />
           </div>
           {data.badgeText ? (
-            <div className="absolute left-4 top-4 inline-flex max-w-[80%] rotate-[-3deg] items-center gap-2 rounded-full bg-white/95 px-3.5 py-2 text-[10px] font-black uppercase tracking-[0.08em] text-brand-orange shadow-soft backdrop-blur sm:left-6 sm:top-6">
+            <div className="absolute left-4 top-4 inline-flex max-w-[80%] rotate-[-3deg] items-center gap-2 rounded-full bg-white/95 px-3.5 py-2 text-[10px] font-black uppercase tracking-[0.08em] text-brand-orange-ink shadow-soft backdrop-blur sm:left-6 sm:top-6">
               <PawIcon className="h-3.5 w-3.5 shrink-0" />
               <span className="line-clamp-1">{data.badgeText}</span>
             </div>
           ) : null}
-          <DoodleArrow className="absolute -bottom-4 right-5 hidden h-14 w-14 -rotate-45 text-brand-orange sm:block" />
+          <DoodleArrow className="absolute -bottom-4 right-5 hidden h-14 w-14 -rotate-45 text-brand-orange-ink sm:block" />
         </div>
       </div>
     </section>
@@ -484,19 +484,19 @@ function EditorialTemplate({ data }) {
             <HeroImage image={data.image} alt={data.imageAlt} />
           </div>
           {data.badgeText ? (
-            <div className="absolute bottom-5 left-1/2 inline-flex max-w-[85%] -translate-x-1/2 items-center gap-2 rounded-full bg-white px-4 py-2 text-[10px] font-black uppercase tracking-[0.1em] text-brand-orange shadow-soft">
+            <div className="absolute bottom-5 left-1/2 inline-flex max-w-[85%] -translate-x-1/2 items-center gap-2 rounded-full bg-white px-4 py-2 text-[10px] font-black uppercase tracking-[0.1em] text-brand-orange-ink shadow-soft">
               <PawIcon className="h-3.5 w-3.5 shrink-0" />
               <span className="line-clamp-1">{data.badgeText}</span>
             </div>
           ) : null}
-          <DoodleHeart className="absolute -right-4 top-8 h-8 w-8 rotate-12 text-brand-coral" />
+          <DoodleHeart className="absolute -right-4 top-8 h-8 w-8 rotate-12 text-brand-coral-ink" />
         </div>
 
         <div className="order-1 min-w-0 lg:order-2">
           {data.subtitle ? (
             <div className="flex items-center gap-3">
               <span className="h-px w-9 bg-brand-orange" aria-hidden="true" />
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-brand-orange sm:text-[11px]">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-brand-orange-ink sm:text-[11px]">
                 {data.subtitle}
               </p>
             </div>
@@ -505,7 +505,7 @@ function EditorialTemplate({ data }) {
           <h1 className="mt-4 text-4xl font-black leading-[0.98] tracking-[-0.04em] text-brand-ink sm:text-5xl lg:text-[3.6rem]">
             {data.title ? <span className="block">{data.title}</span> : null}{' '}
             {data.titleHighlight ? (
-              <span className="mt-1 block text-brand-orange">{data.titleHighlight}</span>
+              <span className="mt-1 block text-brand-orange-ink">{data.titleHighlight}</span>
             ) : null}
           </h1>
 
@@ -518,7 +518,7 @@ function EditorialTemplate({ data }) {
           <div className="mt-6">
             <Link
               href={data.link}
-              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange px-6 py-3.5 text-base font-black text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral"
+              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange px-6 py-3.5 text-base font-black text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral"
             >
               {data.buttonText || 'Ver productos'}
               <ArrowUpRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -532,7 +532,7 @@ function EditorialTemplate({ data }) {
                   key={`${item.title}-${index}`}
                   className="flex items-start gap-4 border-t border-brand-ink/10 py-3 last:border-b"
                 >
-                  <span className="mt-0.5 text-[11px] font-black tracking-[0.12em] text-brand-orange">
+                  <span className="mt-0.5 text-[11px] font-black tracking-[0.12em] text-brand-orange-ink">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                   <div className="min-w-0">
@@ -540,7 +540,7 @@ function EditorialTemplate({ data }) {
                       {item.title}
                     </p>
                     {item.text ? (
-                      <p className="mt-0.5 text-xs leading-5 text-brand-ink/55">{item.text}</p>
+                      <p className="mt-0.5 text-xs leading-5 text-brand-ink/70">{item.text}</p>
                     ) : null}
                   </div>
                 </div>
@@ -555,7 +555,7 @@ function EditorialTemplate({ data }) {
 
 function ImpactoTemplate({ data }) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-brand-orange via-brand-orange to-[#f75f3d] text-white">
+    <section className="relative overflow-hidden bg-gradient-to-br from-brand-orange via-brand-orange to-[#f75f3d] text-brand-ink">
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.08]"
         style={{
@@ -577,23 +577,23 @@ function ImpactoTemplate({ data }) {
       <div className="container-page relative grid grid-cols-1 items-center gap-8 py-8 sm:py-10 lg:grid-cols-[1.04fr_0.96fr] lg:gap-12 lg:py-12">
         <div className="min-w-0">
           {data.subtitle ? (
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white backdrop-blur sm:text-[11px]">
+            <p className="inline-flex items-center gap-2 rounded-full border border-brand-ink/15 bg-white/25 px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-ink backdrop-blur sm:text-[11px]">
               <PawIcon className="h-3 w-3" />
               {data.subtitle}
             </p>
           ) : null}
 
-          <h1 className="mt-4 text-4xl font-black leading-[0.96] tracking-[-0.04em] text-white sm:text-5xl lg:text-[3.55rem] xl:text-[4rem]">
+          <h1 className="mt-4 text-4xl font-black leading-[0.96] tracking-[-0.04em] text-brand-ink sm:text-5xl lg:text-[3.55rem] xl:text-[4rem]">
             {data.title ? <span className="block">{data.title}</span> : null}{' '}
             {data.titleHighlight ? (
-              <span className="mt-2 inline-block rounded-2xl bg-white px-4 py-1 text-brand-orange shadow-lg sm:px-5">
+              <span className="mt-2 inline-block rounded-2xl bg-white px-4 py-1 text-brand-orange-ink shadow-lg sm:px-5">
                 {data.titleHighlight}
               </span>
             ) : null}
           </h1>
 
           {data.text ? (
-            <p className="mt-5 max-w-xl text-base leading-7 text-white/90 sm:text-lg sm:leading-8">
+            <p className="mt-5 max-w-xl text-base leading-7 text-brand-ink/80 sm:text-lg sm:leading-8">
               {data.text}
             </p>
           ) : null}
@@ -601,10 +601,10 @@ function ImpactoTemplate({ data }) {
           <div className="mt-7">
             <Link
               href={data.link}
-              className="group inline-flex items-center gap-3 rounded-full bg-white py-2 pl-6 pr-2 text-base font-black uppercase tracking-[0.04em] text-brand-orange shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-cream"
+              className="group inline-flex items-center gap-3 rounded-full bg-white py-2 pl-6 pr-2 text-base font-black uppercase tracking-[0.04em] text-brand-orange-ink shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-cream"
             >
               {data.buttonText || 'Ver productos'}
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-orange text-white transition group-hover:scale-105">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-orange text-brand-ink transition group-hover:scale-105">
                 <ArrowUpRightIcon className="h-5 w-5" />
               </span>
             </Link>
@@ -615,16 +615,16 @@ function ImpactoTemplate({ data }) {
               {data.highlights.map((item, index) => (
                 <div
                   key={`${item.title}-${index}`}
-                  className="rounded-2xl border border-white/20 bg-white/12 p-3 backdrop-blur"
+                  className="rounded-2xl border border-brand-ink/15 bg-white/25 p-3 backdrop-blur"
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/20 text-white">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/45 text-brand-ink">
                     <HighlightIcon name={HIGHLIGHT_ICONS[index] || 'shield'} className="h-4 w-4" />
                   </span>
-                  <p className="mt-2 text-[11px] font-black uppercase leading-tight tracking-[0.04em] text-white">
+                  <p className="mt-2 text-[11px] font-black uppercase leading-tight tracking-[0.04em] text-brand-ink">
                     {item.title}
                   </p>
                   {item.text ? (
-                    <p className="mt-1 text-[10px] leading-snug text-white/80">{item.text}</p>
+                    <p className="mt-1 text-[10px] leading-snug text-brand-ink/80">{item.text}</p>
                   ) : null}
                 </div>
               ))}
@@ -676,7 +676,7 @@ function AnimalOndaTemplate({ data }) {
           <h1 className="mt-4 text-4xl font-black leading-[0.95] tracking-[-0.04em] text-brand-ink sm:text-5xl lg:text-[3.5rem] xl:text-[4rem]">
             {data.title ? <span className="block">{data.title}</span> : null}{' '}
             {data.titleHighlight ? (
-              <span className="mt-1 block text-brand-orange">{data.titleHighlight}</span>
+              <span className="mt-1 block text-brand-orange-ink">{data.titleHighlight}</span>
             ) : null}
           </h1>
 
@@ -689,21 +689,21 @@ function AnimalOndaTemplate({ data }) {
           <div className="mt-7 flex flex-wrap items-center gap-4">
             <Link
               href={data.link}
-              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange py-2 pl-7 pr-2.5 text-base font-black uppercase tracking-[0.04em] text-white shadow-[0_20px_45px_-16px_rgba(252,139,44,0.95)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-coral"
+              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange py-2 pl-7 pr-2.5 text-base font-black uppercase tracking-[0.04em] text-brand-ink shadow-[0_20px_45px_-16px_rgba(252,139,44,0.95)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-coral"
             >
               {data.buttonText || 'Ver productos'}
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-orange shadow-sm transition group-hover:scale-105">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-orange-ink shadow-sm transition group-hover:scale-105">
                 <ArrowUpRightIcon className="h-5 w-5" />
               </span>
             </Link>
-            <DoodleArrow className="hidden h-14 w-14 -rotate-12 text-brand-teal sm:block" />
+            <DoodleArrow className="hidden h-14 w-14 -rotate-12 text-brand-teal-ink sm:block" />
           </div>
 
           {data.highlights.length ? (
             <div className="mt-8 grid max-w-2xl gap-3 sm:grid-cols-3">
               {data.highlights.map((item, index) => (
                 <div key={`${item.title}-${index}`} className="flex items-start gap-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-orange shadow-sm">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-orange-ink shadow-sm">
                     <HighlightIcon name={HIGHLIGHT_ICONS[index] || 'shield'} className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
@@ -711,7 +711,7 @@ function AnimalOndaTemplate({ data }) {
                       {item.title}
                     </p>
                     {item.text ? (
-                      <p className="mt-0.5 text-[10px] leading-snug text-brand-ink/55">{item.text}</p>
+                      <p className="mt-0.5 text-[10px] leading-snug text-brand-ink/70">{item.text}</p>
                     ) : null}
                   </div>
                 </div>
@@ -770,7 +770,7 @@ function AnimalOndaTemplate({ data }) {
             className="relative z-10 h-[360px] w-full sm:h-[440px] lg:h-[540px]"
           />
 
-          <DoodleHeart className="absolute right-5 top-16 z-20 hidden h-8 w-8 rotate-12 text-brand-orange sm:block" />
+          <DoodleHeart className="absolute right-5 top-16 z-20 hidden h-8 w-8 rotate-12 text-brand-orange-ink sm:block" />
 
           {data.badgeText ? (
             <HeroBadge
@@ -808,7 +808,7 @@ function AnimalCirculoTemplate({ data }) {
       <div className="container-page relative grid grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] items-end gap-1.5 pb-0 pt-5 sm:gap-6 sm:pt-9 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:pt-10">
         <div className="relative z-20 min-w-0 self-center pb-4 sm:pb-8 lg:pb-10">
           {data.subtitle ? (
-            <p className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-brand-orange/10 px-2.5 py-1 text-[8px] font-extrabold uppercase leading-tight tracking-[0.08em] text-brand-orange sm:gap-2 sm:px-4 sm:py-1.5 sm:text-[11px] sm:tracking-[0.18em]">
+            <p className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-brand-orange/10 px-2.5 py-1 text-[8px] font-extrabold uppercase leading-tight tracking-[0.08em] text-brand-orange-ink sm:gap-2 sm:px-4 sm:py-1.5 sm:text-[11px] sm:tracking-[0.18em]">
               <PawIcon className="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3" />
               <span className="min-w-0">{data.subtitle}</span>
             </p>
@@ -817,7 +817,7 @@ function AnimalCirculoTemplate({ data }) {
           <h1 className="mt-2.5 text-[1.6rem] font-black leading-[0.98] tracking-[-0.035em] text-brand-ink sm:mt-4 sm:text-[2.65rem] sm:leading-[0.96] lg:text-[3.5rem] xl:text-[4rem]">
             {data.title ? <span className="block">{data.title}</span> : null}{' '}
             {data.titleHighlight ? (
-              <span className="mt-0.5 block text-brand-coral sm:mt-1">{data.titleHighlight}</span>
+              <span className="mt-0.5 block text-brand-coral-ink sm:mt-1">{data.titleHighlight}</span>
             ) : null}
           </h1>
 
@@ -830,7 +830,7 @@ function AnimalCirculoTemplate({ data }) {
           <div className="mt-3 sm:mt-7">
             <Link
               href={data.link}
-              className="group inline-flex items-center gap-2 rounded-full bg-brand-orange px-3.5 py-2 text-[12px] font-black text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral sm:gap-3 sm:px-6 sm:py-3.5 sm:text-base"
+              className="group inline-flex items-center gap-2 rounded-full bg-brand-orange px-3.5 py-2 text-[12px] font-black text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral sm:gap-3 sm:px-6 sm:py-3.5 sm:text-base"
             >
               {data.buttonText || 'Ver productos'}
               <ArrowUpRightIcon className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:h-4 sm:w-4" />
@@ -849,8 +849,8 @@ function AnimalCirculoTemplate({ data }) {
                       index % 3 === 0
                         ? 'bg-brand-sun text-brand-ink'
                         : index % 3 === 1
-                          ? 'bg-brand-mint text-brand-teal'
-                          : 'bg-brand-rose text-brand-coral'
+                          ? 'bg-brand-mint text-brand-teal-ink'
+                          : 'bg-brand-rose text-brand-coral-ink'
                     }`}
                   >
                     <HighlightIcon
@@ -863,7 +863,7 @@ function AnimalCirculoTemplate({ data }) {
                       {item.title}
                     </p>
                     {item.text ? (
-                      <p className="mt-0.5 hidden text-[11px] leading-snug text-brand-ink/55 sm:block">
+                      <p className="mt-0.5 hidden text-[11px] leading-snug text-brand-ink/70 sm:block">
                         {item.text}
                       </p>
                     ) : null}
@@ -902,11 +902,11 @@ function AnimalCirculoTemplate({ data }) {
             className="relative z-10 h-[290px] w-full sm:h-[440px] lg:h-[550px]"
           />
 
-          <DoodleSpark className="absolute -right-1 top-9 z-20 hidden h-10 w-10 text-brand-teal sm:block" />
-          <DoodleHeart className="absolute bottom-10 left-5 z-20 hidden h-8 w-8 -rotate-12 text-brand-coral sm:block" />
+          <DoodleSpark className="absolute -right-1 top-9 z-20 hidden h-10 w-10 text-brand-teal-ink sm:block" />
+          <DoodleHeart className="absolute bottom-10 left-5 z-20 hidden h-8 w-8 -rotate-12 text-brand-coral-ink sm:block" />
 
           {data.badgeText ? (
-            <div className="absolute bottom-3 left-2 z-30 inline-flex max-w-[92%] rotate-[-4deg] items-center gap-1.5 rounded-full bg-white px-2.5 py-1.5 text-[9px] font-black uppercase tracking-[0.06em] text-brand-orange shadow-soft sm:bottom-6 sm:left-8 sm:gap-2 sm:px-4 sm:py-2 sm:text-[10px] sm:tracking-[0.08em]">
+            <div className="absolute bottom-3 left-2 z-30 inline-flex max-w-[92%] rotate-[-4deg] items-center gap-1.5 rounded-full bg-white px-2.5 py-1.5 text-[9px] font-black uppercase tracking-[0.06em] text-brand-orange-ink shadow-soft sm:bottom-6 sm:left-8 sm:gap-2 sm:px-4 sm:py-2 sm:text-[10px] sm:tracking-[0.08em]">
               <PawIcon className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
               <span className="line-clamp-1">{data.badgeText}</span>
             </div>
@@ -934,7 +934,7 @@ function AnimalEscenarioTemplate({ data }) {
           <div className="absolute inset-x-3 bottom-0 top-0 overflow-hidden rounded-t-[12rem] rounded-b-none bg-gradient-to-b from-brand-teal/25 via-brand-mint to-brand-sun/60">
             <div className="absolute -right-10 top-16 h-32 w-32 rounded-full bg-white/55" aria-hidden="true" />
             <div className="absolute left-6 top-10 h-16 w-16 rounded-full bg-brand-sun/80" aria-hidden="true" />
-            <PawIcon className="absolute bottom-16 left-7 h-20 w-20 rotate-[-18deg] text-brand-teal/20" />
+            <PawIcon className="absolute bottom-16 left-7 h-20 w-20 rotate-[-18deg] text-brand-teal-ink/20" />
             <PawIcon className="absolute right-8 top-32 h-12 w-12 rotate-[16deg] text-white/60" />
             <span className="absolute left-[24%] top-[22%] h-2.5 w-2.5 rounded-full bg-brand-coral/70" aria-hidden="true" />
             <span className="absolute right-[26%] top-[18%] h-2 w-2 rounded-full bg-brand-purple/50" aria-hidden="true" />
@@ -951,11 +951,11 @@ function AnimalEscenarioTemplate({ data }) {
             className="absolute inset-x-5 bottom-0 top-4 z-10"
           />
 
-          <DoodleSpark className="absolute -left-1 top-8 z-30 hidden h-9 w-9 text-brand-orange sm:block" />
-          <DoodleHeart className="absolute -right-1 bottom-16 z-30 hidden h-8 w-8 rotate-12 text-brand-coral sm:block" />
+          <DoodleSpark className="absolute -left-1 top-8 z-30 hidden h-9 w-9 text-brand-orange-ink sm:block" />
+          <DoodleHeart className="absolute -right-1 bottom-16 z-30 hidden h-8 w-8 rotate-12 text-brand-coral-ink sm:block" />
 
           {data.badgeText ? (
-            <div className="absolute left-4 top-5 z-30 inline-flex max-w-[82%] rotate-[-3deg] items-center gap-2 rounded-full bg-white px-4 py-2 text-[10px] font-black uppercase tracking-[0.08em] text-brand-orange shadow-soft sm:left-7 sm:top-7">
+            <div className="absolute left-4 top-5 z-30 inline-flex max-w-[82%] rotate-[-3deg] items-center gap-2 rounded-full bg-white px-4 py-2 text-[10px] font-black uppercase tracking-[0.08em] text-brand-orange-ink shadow-soft sm:left-7 sm:top-7">
               <PawIcon className="h-3.5 w-3.5 shrink-0" />
               <span className="line-clamp-1">{data.badgeText}</span>
             </div>
@@ -973,7 +973,7 @@ function AnimalEscenarioTemplate({ data }) {
           <h1 className="mt-4 text-4xl font-black leading-[0.96] tracking-[-0.04em] text-brand-ink sm:text-5xl lg:text-[3.5rem] xl:text-[4rem]">
             {data.title ? <span className="block">{data.title}</span> : null}{' '}
             {data.titleHighlight ? (
-              <span className="mt-1 block text-brand-teal">{data.titleHighlight}</span>
+              <span className="mt-1 block text-brand-teal-ink">{data.titleHighlight}</span>
             ) : null}
           </h1>
 
@@ -986,10 +986,10 @@ function AnimalEscenarioTemplate({ data }) {
           <div className="mt-7">
             <Link
               href={data.link}
-              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange py-2 pl-7 pr-2.5 text-base font-black uppercase tracking-[0.04em] text-white shadow-[0_20px_45px_-16px_rgba(252,139,44,0.95)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-coral"
+              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange py-2 pl-7 pr-2.5 text-base font-black uppercase tracking-[0.04em] text-brand-ink shadow-[0_20px_45px_-16px_rgba(252,139,44,0.95)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-coral"
             >
               {data.buttonText || 'Ver productos'}
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-orange shadow-sm transition group-hover:scale-105">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-orange-ink shadow-sm transition group-hover:scale-105">
                 <ArrowUpRightIcon className="h-5 w-5" />
               </span>
             </Link>
@@ -1002,14 +1002,14 @@ function AnimalEscenarioTemplate({ data }) {
                   key={`${item.title}-${index}`}
                   className="rounded-2xl border border-white bg-white/80 p-3 shadow-sm backdrop-blur"
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-cream text-brand-orange">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-cream text-brand-orange-ink">
                     <HighlightIcon name={HIGHLIGHT_ICONS[index] || 'shield'} className="h-4 w-4" />
                   </span>
                   <p className="mt-2 text-[11px] font-black uppercase leading-tight tracking-[0.04em] text-brand-ink">
                     {item.title}
                   </p>
                   {item.text ? (
-                    <p className="mt-1 text-[10px] leading-snug text-brand-ink/55">{item.text}</p>
+                    <p className="mt-1 text-[10px] leading-snug text-brand-ink/70">{item.text}</p>
                   ) : null}
                 </div>
               ))}

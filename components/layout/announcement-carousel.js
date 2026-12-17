@@ -41,7 +41,7 @@ export default function AnnouncementCarousel({ items = [] }) {
 
   return (
     <div
-      className="bg-primary text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.22)]"
+      className="bg-primary text-primary-contrast"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -61,7 +61,7 @@ export default function AnnouncementCarousel({ items = [] }) {
                 <span className="flex min-w-0 items-center justify-center gap-1.5">
                   <span className="truncate">{title}</span>
                   {detail ? (
-                    <span className="hidden truncate text-white/80 sm:inline">
+                    <span className="hidden truncate text-primary-contrast/80 sm:inline">
                       · {detail}
                     </span>
                   ) : null}
@@ -71,7 +71,7 @@ export default function AnnouncementCarousel({ items = [] }) {
               return (
                 <div
                   key={item.id || itemIndex}
-                  className="w-full shrink-0 px-10 text-center text-[11px] font-semibold sm:px-14 sm:text-sm"
+                  className="w-full shrink-0 pl-4 pr-32 text-center text-[11px] font-semibold sm:px-36 sm:text-sm"
                   aria-hidden={itemIndex !== index}
                 >
                   {item.link ? (
@@ -93,20 +93,24 @@ export default function AnnouncementCarousel({ items = [] }) {
         </div>
 
         {announcements.length > 1 ? (
-          <div className="absolute right-0 flex items-center gap-1.5">
+          <div className="absolute right-0 flex items-center gap-0.5">
             {announcements.map((item, itemIndex) => (
               <button
                 key={item.id || itemIndex}
                 type="button"
                 onClick={() => setIndex(itemIndex)}
-                className={`h-1.5 rounded-full transition-all ${
-                  itemIndex === index
-                    ? 'w-4 bg-white'
-                    : 'w-1.5 bg-white/45 hover:bg-white/70'
-                }`}
+                className="flex h-7 w-7 items-center justify-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-contrast focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                 aria-label={`Ver anuncio ${itemIndex + 1}`}
                 aria-current={itemIndex === index}
-              />
+              >
+                <span
+                  className={`h-1.5 rounded-full transition-all ${
+                    itemIndex === index
+                      ? 'w-4 bg-primary-contrast'
+                      : 'w-1.5 bg-primary-contrast/50'
+                  }`}
+                />
+              </button>
             ))}
           </div>
         ) : null}

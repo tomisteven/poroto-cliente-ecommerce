@@ -73,7 +73,7 @@ function DeliveryOption({ active, icon, title, description, onClick }) {
           : 'border-border bg-background text-muted hover:border-primary/50'
       }`}
     >
-      <span className={`flex items-center gap-2 text-sm font-bold ${active ? 'text-primary' : ''}`}>
+      <span className={`flex items-center gap-2 text-sm font-bold ${active ? 'text-primary-ink' : ''}`}>
         {icon}
         {title}
       </span>
@@ -195,7 +195,7 @@ export default function ProductShippingPayments({
   return (
     <section className={embedded ? '' : 'mt-6 border-t border-border pt-5'}>
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary-ink">
           <TruckIcon />
         </span>
         <div>
@@ -263,7 +263,7 @@ export default function ProductShippingPayments({
               type="button"
               onClick={useCurrentLocation}
               disabled={locating || loading}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-primary underline-offset-4 hover:underline disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-ink underline-offset-4 hover:underline disabled:opacity-60"
             >
               <LocationIcon className="h-4 w-4" />
               {locating ? 'Ubicando...' : 'Usar mi ubicación'}
@@ -292,7 +292,7 @@ export default function ProductShippingPayments({
                 {quote.estimatedDeliveryText || shipping.estimatedDeliveryText}
               </p>
               {!quote.freeShippingApplied && freeShippingGap > 0 ? (
-                <p className="mt-1 text-[11px] font-semibold text-primary">
+                <p className="mt-1 text-[11px] font-semibold text-primary-ink">
                   Sumá {formatCurrency(freeShippingGap)} para acceder al envío gratis.
                 </p>
               ) : null}
@@ -320,7 +320,7 @@ export default function ProductShippingPayments({
           <p className="text-sm font-bold text-text">Retiro sin costo</p>
           {business.address ? (
             <p className="mt-1 flex items-start gap-1.5">
-              <LocationIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <LocationIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary-ink" />
               <span>
                 {business.address}
                 {business.city ? `, ${business.city}` : ''}
@@ -329,7 +329,7 @@ export default function ProductShippingPayments({
           ) : null}
           <p className="mt-1">Te avisamos por email cuando el pedido esté listo para retirar.</p>
           {hoursText ? <p className="mt-1">Horarios: {hoursText}</p> : null}
-          <Link href="/envios" className="mt-2 inline-block font-bold text-primary underline-offset-4 hover:underline">
+          <Link href="/envios" className="mt-2 inline-block font-bold text-primary-ink underline-offset-4 hover:underline">
             Ver horarios y ubicación
           </Link>
         </div>
@@ -342,7 +342,7 @@ export default function ProductShippingPayments({
       ) : null}
 
       <div className="mt-4 flex items-start gap-2.5 rounded-base border border-primary/20 bg-primary/5 px-3 py-2.5">
-        <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+        <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary-ink" />
         <p className="text-[11px] leading-5 text-muted">
           <strong className="text-text">Compra protegida.</strong>{' '}
           {transferDiscount > 0

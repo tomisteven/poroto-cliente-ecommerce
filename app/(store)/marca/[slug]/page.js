@@ -78,9 +78,9 @@ export default async function BrandPage({ params, searchParams }) {
       <JsonLd data={breadcrumbJsonLd} />
       <JsonLd data={collectionJsonLd} />
       <nav className="flex items-center gap-2 text-xs text-muted" aria-label="Miga de pan">
-        <Link href="/" className="hover:text-primary">Inicio</Link>
+        <Link href="/" className="hover:text-primary-ink">Inicio</Link>
         <span>/</span>
-        <Link href="/productos" className="hover:text-primary">Productos</Link>
+        <Link href="/productos" className="hover:text-primary-ink">Productos</Link>
         <span>/</span>
         <span className="text-text">{brand.name}</span>
       </nav>
@@ -88,7 +88,7 @@ export default async function BrandPage({ params, searchParams }) {
       <header className="mt-5 flex flex-wrap items-center gap-5">
         {brand.logo?.url ? <img src={optimizedImageUrl(brand.logo.url, 160)} alt={brand.logo.alt || brand.name} className="h-20 w-20 rounded-card border border-border object-contain p-2" /> : null}
         <div>
-          <p className="text-xs font-bold uppercase tracking-wide text-primary">Marca</p>
+          <p className="text-xs font-bold uppercase tracking-wide text-primary-ink">Marca</p>
           <h1 className="mt-1 text-3xl font-extrabold">{brand.name}</h1>
           {brand.description ? <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">{brand.description}</p> : null}
         </div>

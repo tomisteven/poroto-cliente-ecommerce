@@ -168,10 +168,10 @@ function CustomVisual({ discountPercent = 25 }) {
 
       <div className="relative rounded-[2.2rem] border-[6px] border-white bg-white p-4 shadow-lift sm:p-5">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-purple">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-purple-ink">
             Tu suscripción
           </p>
-          <span className="rounded-full bg-brand-lilac px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-brand-purple">
+          <span className="rounded-full bg-brand-lilac px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-brand-purple-ink">
             A tu medida
           </span>
         </div>
@@ -188,13 +188,13 @@ function CustomVisual({ discountPercent = 25 }) {
               title: 'Ajustás las cantidades',
               text: 'Por unidad o por kilo, como necesites.',
               icon: <SparklesIcon className="h-5 w-5" />,
-              tone: 'bg-brand-mint text-brand-teal',
+              tone: 'bg-brand-mint text-brand-teal-ink',
             },
             {
               title: 'Elegís la frecuencia',
               text: 'Cada 1, 2, 4, 6 u 8 semanas. Precio mensual.',
               icon: <PawIcon className="h-4 w-4" />,
-              tone: 'bg-brand-lilac text-brand-purple',
+              tone: 'bg-brand-lilac text-brand-purple-ink',
             },
           ].map((item) => (
             <div
@@ -206,21 +206,21 @@ function CustomVisual({ discountPercent = 25 }) {
               </span>
               <div className="min-w-0">
                 <p className="text-sm font-black text-brand-ink">{item.title}</p>
-                <p className="mt-0.5 text-[11px] leading-4 text-brand-ink/50">{item.text}</p>
+                <p className="mt-0.5 text-[11px] leading-4 text-brand-ink/70">{item.text}</p>
               </div>
             </div>
           ))}
         </div>
 
-        <div className="mt-3 rounded-2xl bg-brand-purple p-4 text-white">
+        <div className="mt-3 rounded-2xl bg-brand-purple-ink p-4 text-white">
           <div className="flex items-end justify-between gap-3">
             <div>
-              <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-white/50">
+              <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-white/80">
                 Descuento recurrente
               </p>
               <p className="mt-1 text-3xl font-black leading-none">{discountPercent}% OFF</p>
             </div>
-            <span className="rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold text-white/75">
+            <span className="rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold text-white">
               en cada entrega
             </span>
           </div>
@@ -232,7 +232,7 @@ function CustomVisual({ discountPercent = 25 }) {
               <TruckIcon className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-white/45">
+              <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-white/70">
                 Entrega
               </p>
               <p className="text-xs font-black">En la frecuencia que elijas</p>
@@ -303,7 +303,7 @@ export default async function CustomSubscriptionPage() {
         <div className="container-page relative py-8 sm:py-10 lg:py-14">
           <Link
             href="/suscripcion"
-            className="inline-flex items-center gap-2 text-xs font-extrabold text-brand-ink/50 transition hover:text-brand-purple"
+            className="inline-flex items-center gap-2 text-xs font-extrabold text-brand-ink/70 transition hover:text-brand-purple-ink"
           >
             ← Volver a suscripciones
           </Link>
@@ -317,7 +317,7 @@ export default async function CustomSubscriptionPage() {
 
               <h1 className="mt-5 text-[2.3rem] font-black leading-[0.98] tracking-[-0.03em] text-brand-ink sm:text-5xl lg:text-[3.4rem]">
                 Una suscripción
-                <span className="block text-brand-purple">100% a tu medida.</span>
+                <span className="block text-brand-purple-ink">100% a tu medida.</span>
               </h1>
 
               <p className="mt-5 max-w-xl text-base leading-7 text-brand-ink/65 sm:text-lg">
@@ -337,7 +337,7 @@ export default async function CustomSubscriptionPage() {
                 ].map((label) => (
                   <span
                     key={label}
-                    className="rounded-full border border-brand-purple/15 bg-white/70 px-3 py-1 text-[10px] font-bold text-brand-purple"
+                    className="rounded-full border border-brand-purple/15 bg-white/70 px-3 py-1 text-[10px] font-bold text-brand-purple-ink"
                   >
                     {label}
                   </span>
@@ -382,7 +382,7 @@ export default async function CustomSubscriptionPage() {
                   className="inline-flex items-center gap-2 rounded-full border border-brand-ink/10 bg-white/70 px-5 py-3 text-sm font-bold text-brand-ink/65 transition hover:border-brand-ink/20 hover:text-brand-ink"
                 >
                   Ver los planes
-                  <span className="text-brand-purple" aria-hidden="true">
+                  <span className="text-brand-purple-ink" aria-hidden="true">
                     →
                   </span>
                 </Link>
@@ -403,7 +403,7 @@ export default async function CustomSubscriptionPage() {
             />
             <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-2xl">
-                <span className="inline-flex items-center gap-2 rounded-full bg-brand-purple/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-purple">
+                <span className="inline-flex items-center gap-2 rounded-full bg-brand-purple/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-purple-ink">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-purple" aria-hidden="true" />
                   {subscriptionSettings.comingSoonBadge || 'Próximamente'}
                 </span>
@@ -411,7 +411,7 @@ export default async function CustomSubscriptionPage() {
                   {subscriptionSettings.comingSoonTitle ||
                     'Estamos preparando el club de suscripciones'}
                 </h2>
-                <p className="mt-3 max-w-xl text-sm leading-6 text-brand-ink/55">
+                <p className="mt-3 max-w-xl text-sm leading-6 text-brand-ink/70">
                   {subscriptionSettings.comingSoonText ||
                     'Muy pronto vas a poder armar tu BOX a medida, con los productos y la frecuencia que quieras.'}
                 </p>
@@ -426,7 +426,7 @@ export default async function CustomSubscriptionPage() {
                       key={label}
                       className="inline-flex items-center gap-2 rounded-2xl bg-brand-cream px-3 py-2 font-bold"
                     >
-                      <CheckIcon className="h-3.5 w-3.5 shrink-0 text-brand-purple" />
+                      <CheckIcon className="h-3.5 w-3.5 shrink-0 text-brand-purple-ink" />
                       {label}
                     </span>
                   ))}
@@ -465,13 +465,13 @@ export default async function CustomSubscriptionPage() {
       ) : plan ? (
         <section id="armar" className="container-page scroll-mt-24 pb-16 pt-6">
           <div className="max-w-2xl">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange-ink">
               Armá tu BOX a medida
             </p>
             <h2 className="mt-2 text-3xl font-black tracking-[-0.02em] text-brand-ink md:text-4xl">
               Elegí productos, cantidades y frecuencia de entrega
             </h2>
-            <p className="mt-3 text-sm leading-6 text-brand-ink/55">
+            <p className="mt-3 text-sm leading-6 text-brand-ink/70">
               Elegí los productos y las cantidades de cada BOX. Vos elegís la frecuencia: todas las
               semanas o cada 2, 4, 6 u 8 semanas. El descuento del {discountPercent}% se aplica en
               cada entrega sobre el subtotal de productos. El total mensual es equivalente a 4
@@ -489,13 +489,13 @@ export default async function CustomSubscriptionPage() {
           </div>
 
           {whatsapp ? (
-            <p className="mt-6 text-center text-xs text-brand-ink/45">
+            <p className="mt-6 text-center text-xs text-brand-ink/70">
               ¿Preferís que lo armemos juntos?{' '}
               <a
                 href={whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-bold text-brand-purple hover:underline"
+                className="font-bold text-brand-purple-ink hover:underline"
               >
                 Escribinos por WhatsApp
               </a>
@@ -506,13 +506,13 @@ export default async function CustomSubscriptionPage() {
       ) : (
         <section className="container-page pb-16">
           <div className="rounded-[2rem] border border-brand-ink/5 bg-white p-8 text-center shadow-soft">
-            <span className="inline-flex rounded-full bg-brand-purple/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wide text-brand-purple">
+            <span className="inline-flex rounded-full bg-brand-purple/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wide text-brand-purple-ink">
               Próximamente
             </span>
             <h2 className="mt-4 text-2xl font-black text-brand-ink">
               Estamos preparando esta opción
             </h2>
-            <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-brand-ink/55">
+            <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-brand-ink/70">
               Escribinos y te armamos una suscripción a medida.
             </p>
             {whatsapp ? (

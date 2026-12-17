@@ -39,7 +39,7 @@ export default async function HomePage() {
     return (
       <section className="container-page flex min-h-[60vh] items-center justify-center py-20">
         <div className="surface-card max-w-xl p-8 text-center">
-          <p className="text-sm font-bold uppercase tracking-wide text-primary">
+          <p className="text-sm font-bold uppercase tracking-wide text-primary-ink">
             {business.name || 'Petshop'}
           </p>
           <h1 className="mt-3 text-3xl font-extrabold">Estamos en mantenimiento</h1>
@@ -68,16 +68,16 @@ export default async function HomePage() {
           <h1 className="mt-5 max-w-3xl text-4xl font-extrabold leading-tight md:text-6xl">
             {business.name || 'Tu petshop de confianza'}
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-white/90 md:text-lg">
+          <p className="mt-5 max-w-2xl text-base leading-7 text-primary-contrast/80 md:text-lg">
             {site?.seo?.defaultDescription ||
               'Alimento balanceado por kilo o en bolsa cerrada, accesorios y asesoramiento para perros y gatos.'}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/productos" className="btn bg-white text-primary hover:brightness-95">
+            <Link href="/productos" className="btn bg-white text-primary-ink hover:brightness-95">
               Ver productos
             </Link>
             {waLink ? (
-              <a href={waLink} target="_blank" rel="noopener noreferrer" className="btn border border-white/40 text-white hover:bg-white/10">
+              <a href={waLink} target="_blank" rel="noopener noreferrer" className="btn border border-primary-contrast/40 text-primary-contrast hover:bg-primary-contrast/10">
                 Consultanos por WhatsApp
               </a>
             ) : null}

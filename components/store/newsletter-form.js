@@ -44,7 +44,7 @@ export default function NewsletterForm({ buttonText = 'Suscribirme' }) {
         <button
           type="submit"
           disabled={loading}
-          className="btn shrink-0 bg-white text-primary hover:brightness-95"
+          className="btn shrink-0 bg-white text-primary-ink hover:brightness-95"
         >
           {loading ? 'Enviando...' : buttonText}
         </button>

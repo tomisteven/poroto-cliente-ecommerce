@@ -205,7 +205,11 @@ export default function CategoryNav({ categories = [], extraItems = [], embedded
             <Chevron open={open} />
           </button>
 
-          <Link href="/ofertas" className={linkClass}>
+          <Link
+            href="/ofertas"
+            className={linkClass}
+            aria-current={pathname === '/ofertas' ? 'page' : undefined}
+          >
             <span
               className="hidden h-1.5 w-1.5 shrink-0 rounded-full bg-brand-coral sm:inline-block"
               aria-hidden="true"
@@ -215,7 +219,8 @@ export default function CategoryNav({ categories = [], extraItems = [], embedded
 
           <Link
             href="/suscripcion"
-            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-brand-orange to-brand-coral px-2.5 py-1.5 text-[11px] font-black text-white shadow-[0_12px_25px_-14px_rgba(252,139,44,0.9)] transition hover:brightness-105 sm:gap-1.5 sm:px-4 sm:text-[13px]"
+            aria-current={pathname?.startsWith('/suscripcion') ? 'page' : undefined}
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-brand-orange to-brand-coral px-2.5 py-1.5 text-[11px] font-black text-brand-ink shadow-[0_12px_25px_-14px_rgba(252,139,44,0.9)] transition hover:brightness-105 sm:gap-1.5 sm:px-4 sm:text-[13px]"
           >
             <PawIcon className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
             <span className="sm:hidden">Suscripción</span>
@@ -252,7 +257,7 @@ export default function CategoryNav({ categories = [], extraItems = [], embedded
         >
           <div className="flex items-center justify-between gap-3 border-b border-brand-ink/5 bg-gradient-to-r from-brand-lilac/70 via-white to-brand-cream px-4 py-3 sm:px-5">
             <div>
-              <p className="text-[9px] font-extrabold uppercase tracking-[0.2em] text-brand-orange">
+              <p className="text-[9px] font-extrabold uppercase tracking-[0.2em] text-brand-orange-ink">
                 Tienda Poroto
               </p>
               <p className="mt-0.5 text-base font-black leading-none tracking-[-0.01em] text-brand-ink sm:text-lg">
@@ -263,7 +268,7 @@ export default function CategoryNav({ categories = [], extraItems = [], embedded
               <Link
                 href="/productos"
                 onClick={() => setOpen(false)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-brand-ink px-3.5 py-2 text-[10px] font-black uppercase tracking-[0.08em] text-white shadow-sm transition hover:bg-brand-orange sm:text-[11px]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-brand-ink px-3.5 py-2 text-[10px] font-black uppercase tracking-[0.08em] text-white shadow-sm transition hover:bg-brand-orange-ink sm:text-[11px]"
               >
                 Ver todos
                 <ArrowUpRightIcon />
@@ -272,7 +277,7 @@ export default function CategoryNav({ categories = [], extraItems = [], embedded
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Cerrar menú de categorías"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand-ink/60 shadow-sm ring-1 ring-brand-ink/5 transition hover:text-brand-orange"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand-ink/70 shadow-sm ring-1 ring-brand-ink/5 transition hover:text-brand-orange-ink"
               >
                 <CloseIcon />
               </button>
@@ -289,17 +294,17 @@ export default function CategoryNav({ categories = [], extraItems = [], embedded
                     onClick={() => setOpen(false)}
                     className="group flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-brand-ink/5 bg-brand-cream/60 px-3 py-2 transition duration-200 hover:-translate-y-0.5 hover:border-brand-orange hover:bg-brand-orange hover:shadow-glow"
                   >
-                    <span className="min-w-0 text-[10px] font-black uppercase leading-tight tracking-[0.04em] text-brand-ink transition group-hover:text-white sm:text-[11px]">
+                    <span className="min-w-0 text-[10px] font-black uppercase leading-tight tracking-[0.04em] text-brand-ink sm:text-[11px]">
                       {category.name}
                     </span>
-                    <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-white px-1.5 text-[10px] font-extrabold text-brand-orange shadow-sm transition group-hover:bg-white/25 group-hover:text-white">
+                    <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-white px-1.5 text-[10px] font-extrabold text-brand-orange-ink shadow-sm">
                       {category.productCount}
                     </span>
                   </Link>
                 ))}
               </div>
             ) : (
-              <p className="p-4 text-center text-xs font-bold uppercase tracking-wide text-brand-ink/50">
+              <p className="p-4 text-center text-xs font-bold uppercase tracking-wide text-brand-ink/70">
                 Próximamente
               </p>
             )}
@@ -322,7 +327,8 @@ export default function CategoryNav({ categories = [], extraItems = [], embedded
               target={item.openInNewTab ? '_blank' : undefined}
               rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
               onClick={() => setMoreOpen(false)}
-              className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-[13px] font-bold text-brand-ink transition hover:bg-brand-cream hover:text-brand-orange"
+              aria-current={pathname === item.url ? 'page' : undefined}
+              className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-[13px] font-bold text-brand-ink transition hover:bg-brand-cream hover:text-brand-orange-ink"
             >
               {item.label}
               {item.openInNewTab ? <ArrowUpRightIcon className="h-3.5 w-3.5" /> : null}

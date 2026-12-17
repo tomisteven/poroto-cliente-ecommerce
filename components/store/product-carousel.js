@@ -6,32 +6,32 @@ import ProductCard from './product-card';
 
 const TONES = {
   orange: {
-    eyebrow: 'text-brand-orange',
-    pill: 'bg-brand-orange/10 text-brand-orange',
+    eyebrow: 'text-brand-orange-ink',
+    pill: 'bg-brand-orange/10 text-brand-orange-ink',
     dot: 'bg-brand-orange',
-    link: 'text-brand-orange',
-    arrow: 'hover:border-brand-orange hover:text-brand-orange',
+    link: 'text-brand-orange-ink',
+    arrow: 'hover:border-brand-orange hover:text-brand-orange-ink',
   },
   coral: {
-    eyebrow: 'text-brand-coral',
-    pill: 'bg-brand-coral/10 text-brand-coral',
+    eyebrow: 'text-brand-coral-ink',
+    pill: 'bg-brand-coral/10 text-brand-coral-ink',
     dot: 'bg-brand-coral',
-    link: 'text-brand-coral',
-    arrow: 'hover:border-brand-coral hover:text-brand-coral',
+    link: 'text-brand-coral-ink',
+    arrow: 'hover:border-brand-coral hover:text-brand-coral-ink',
   },
   teal: {
-    eyebrow: 'text-brand-teal',
-    pill: 'bg-brand-teal/10 text-brand-teal',
+    eyebrow: 'text-brand-teal-ink',
+    pill: 'bg-brand-teal/10 text-brand-teal-ink',
     dot: 'bg-brand-teal',
-    link: 'text-brand-teal',
-    arrow: 'hover:border-brand-teal hover:text-brand-teal',
+    link: 'text-brand-teal-ink',
+    arrow: 'hover:border-brand-teal hover:text-brand-teal-ink',
   },
   purple: {
-    eyebrow: 'text-brand-purple',
-    pill: 'bg-brand-purple/10 text-brand-purple',
+    eyebrow: 'text-brand-purple-ink',
+    pill: 'bg-brand-purple/10 text-brand-purple-ink',
     dot: 'bg-brand-purple',
-    link: 'text-brand-purple',
-    arrow: 'hover:border-brand-purple hover:text-brand-purple',
+    link: 'text-brand-purple-ink',
+    arrow: 'hover:border-brand-purple hover:text-brand-purple-ink',
   },
 };
 

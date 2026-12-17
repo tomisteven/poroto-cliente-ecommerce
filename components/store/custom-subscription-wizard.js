@@ -416,7 +416,7 @@ export default function CustomSubscriptionWizard({
             </p>
             <p className="mt-1"><strong>Envío por entrega:</strong> {shippingLabel}</p>
             <p className="mt-2 text-lg font-extrabold"><strong>Total de cada entrega:</strong> {paymentLabel} ({paymentNote})</p>
-            <p className="text-lg font-extrabold text-primary"><strong>Total mensual equivalente:</strong> {formatCurrency(billing.monthlyAmount || totals.total)}</p>
+            <p className="text-lg font-extrabold text-primary-ink"><strong>Total mensual equivalente:</strong> {formatCurrency(billing.monthlyAmount || totals.total)}</p>
             <div className="mt-3 rounded-base border border-border bg-background p-3">
               <p><strong>Sin suscripción pagarías:</strong> {formatCurrency(billing.regularMonthlyAmount || 0)} por mes</p>
               <p className="text-success"><strong>Con suscripción:</strong> {formatCurrency(billing.monthlyAmount || 0)} por mes</p>
@@ -436,7 +436,7 @@ export default function CustomSubscriptionWizard({
             ) : null}
             <Link
               href="/cuenta"
-              className="inline-flex w-full items-center justify-center rounded-full bg-brand-purple px-5 py-3 text-sm font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-brand-purple/90"
+              className="inline-flex w-full items-center justify-center rounded-full bg-brand-purple-ink px-5 py-3 text-sm font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-brand-purple-ink/90"
             >
               Seguir mi suscripción en Mi cuenta
             </Link>
@@ -459,7 +459,7 @@ export default function CustomSubscriptionWizard({
         <section className="surface-card p-6 sm:p-7">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-primary">Paso 1 de 3</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-primary-ink">Paso 1 de 3</p>
               <h2 className="mt-1 text-2xl font-extrabold sm:text-3xl">Elegí tus productos</h2>
               <p className="mt-1 max-w-2xl text-sm leading-6 text-muted sm:text-base">
                 Sumá lo que consumís siempre. Podés combinar alimentos, piedras y accesorios. Las
@@ -579,7 +579,7 @@ export default function CustomSubscriptionWizard({
                           }`}
                         >
                           <div>
-                            <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-primary">
+                            <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-primary-ink">
                               {product.subscriptionOnly
                                 ? 'Exclusivos para suscripción'
                                 : 'Catálogo completo'}
@@ -618,7 +618,7 @@ export default function CustomSubscriptionWizard({
                               </p>
                             ) : null}
                             {product.subscriptionOnly ? (
-                              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-primary">
+                              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-primary-ink">
                                 Exclusivo suscripción
                               </span>
                             ) : null}
@@ -712,7 +712,7 @@ export default function CustomSubscriptionWizard({
         </section>
 
         <section className="surface-card p-5">
-          <p className="text-xs font-bold uppercase tracking-wide text-primary">Paso 2</p>
+          <p className="text-xs font-bold uppercase tracking-wide text-primary-ink">Paso 2</p>
           <h2 className="mt-1 text-xl font-extrabold">Elegí el ritmo de entrega</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {(plan?.frequencies?.length ? plan.frequencies : [1, 2, 4, 6, 8]).map((frequency) => (
@@ -780,7 +780,7 @@ export default function CustomSubscriptionWizard({
                 </p>
               </div>
               <div className="rounded-base border border-primary/20 bg-primary/5 p-3">
-                <p className="text-xs font-bold uppercase tracking-wide text-primary">
+                <p className="text-xs font-bold uppercase tracking-wide text-primary-ink">
                   Total mensual equivalente
                 </p>
                 <p className="mt-1 text-lg font-extrabold">{formatCurrency(monthlyAmount)}</p>
@@ -810,7 +810,7 @@ export default function CustomSubscriptionWizard({
         </section>
 
         <section className="surface-card p-5">
-          <p className="text-xs font-bold uppercase tracking-wide text-primary">Paso 3</p>
+          <p className="text-xs font-bold uppercase tracking-wide text-primary-ink">Paso 3</p>
           <h2 className="mt-1 text-xl font-extrabold">Tus datos y entrega</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div>
@@ -971,7 +971,7 @@ export default function CustomSubscriptionWizard({
               />
               <span>
                 Acepto los{' '}
-                <Link href="/terminos-y-condiciones" className="font-semibold text-primary hover:underline">
+                <Link href="/terminos-y-condiciones" className="font-semibold text-primary-ink hover:underline">
                   términos y condiciones
                 </Link>{' '}
                 de la suscripción.
@@ -1002,7 +1002,7 @@ export default function CustomSubscriptionWizard({
             </span>
           ) : null}
         </div>
-        <p className="mt-1 text-[11px] font-bold uppercase tracking-wide text-primary">
+        <p className="mt-1 text-[11px] font-bold uppercase tracking-wide text-primary-ink">
           {frequencyLabel(frequencyWeeks)}
         </p>
         <div className="mt-4 space-y-3">
@@ -1069,7 +1069,7 @@ export default function CustomSubscriptionWizard({
 
         <div className="mt-3 rounded-base border border-border p-3 text-xs">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-bold text-primary">Descuento recurrente</span>
+            <span className="font-bold text-primary-ink">Descuento recurrente</span>
             <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-extrabold text-primary-contrast">
               {discountPercent}% OFF
             </span>

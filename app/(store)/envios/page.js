@@ -51,7 +51,7 @@ export default async function ShippingPage() {
       <JsonLd data={breadcrumbJsonLd} />
       <JsonLd data={pageJsonLd} />
       <header className="max-w-2xl">
-        <p className="text-xs font-bold uppercase tracking-wide text-primary">Envíos</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-primary-ink">Envíos</p>
         <h1 className="mt-1 text-3xl font-extrabold">Envíos a domicilio y retiro en Caballito</h1>
         <p className="mt-2 text-sm leading-6 text-muted">
           Calculamos el costo de envío según la distancia desde nuestro local en Caballito. También

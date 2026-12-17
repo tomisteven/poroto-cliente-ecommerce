@@ -72,8 +72,8 @@ function ArrowIcon({ className = 'h-4 w-4' }) {
 function PromoLink({ href, children, tone = 'primary', className = '' }) {
   const styles =
     tone === 'primary'
-      ? 'bg-white text-brand-orange hover:bg-brand-cream'
-      : 'border border-white/35 bg-white/15 text-white hover:border-white hover:bg-white/25';
+      ? 'bg-white text-brand-orange-ink hover:bg-brand-cream'
+      : 'border border-brand-ink/20 bg-white/25 text-brand-ink hover:border-brand-ink/40 hover:bg-white/40';
   return (
     <Link
       href={href}
@@ -122,14 +122,14 @@ export default async function SubscriptionPromo({
               <PromoIcon className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-purple">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-purple-ink">
                 Suscripción al Club Poroto
               </p>
-              <h3 className="mt-1 text-xl font-black leading-tight text-brand-ink sm:text-2xl">
+              <h2 className="mt-1 text-xl font-black leading-tight text-brand-ink sm:text-2xl">
                 {copy.title}
-              </h3>
-              <p className="mt-1 max-w-2xl text-sm leading-6 text-brand-ink/60">{text}</p>
-              <p className="mt-2 text-[11px] font-bold text-brand-ink/55">
+              </h2>
+              <p className="mt-1 max-w-2xl text-sm leading-6 text-brand-ink/70">{text}</p>
+              <p className="mt-2 text-[11px] font-bold text-brand-ink/70">
                 1 BOX por semana · {discount}% OFF en el BOX a medida · Envío gratis desde $
                 {formatNumber(freeShippingMin)}
               </p>
@@ -138,14 +138,14 @@ export default async function SubscriptionPromo({
           <div className="flex shrink-0 flex-col gap-2 sm:w-56">
             <Link
               href="/suscripcion"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-purple"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-purple-ink"
             >
               Ver planes
               <ArrowIcon className="h-3.5 w-3.5" />
             </Link>
             <Link
               href="/suscripcion/personalizada"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-brand-ink/10 bg-white px-4 py-2.5 text-xs font-extrabold text-brand-ink transition hover:border-brand-purple hover:text-brand-purple"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-brand-ink/10 bg-white px-4 py-2.5 text-xs font-extrabold text-brand-ink transition hover:border-brand-purple hover:text-brand-purple-ink"
             >
               Armar mi BOX a medida
             </Link>
@@ -157,7 +157,7 @@ export default async function SubscriptionPromo({
 
   return (
     <section
-      className={`relative overflow-hidden rounded-[2rem] bg-brand-orange p-6 text-white shadow-lift sm:p-8 lg:p-10 ${className}`}
+      className={`relative overflow-hidden rounded-[2rem] bg-brand-orange p-6 text-brand-ink shadow-lift sm:p-8 lg:p-10 ${className}`}
     >
       <div
         className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-white/20 blur-3xl"
@@ -169,44 +169,44 @@ export default async function SubscriptionPromo({
       />
       <div className="relative grid gap-7 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-orange">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-orange-ink">
             <PromoIcon className="h-3.5 w-3.5" />
             {bandEyebrow}
           </span>
-          <h2 className="mt-3 max-w-2xl text-2xl font-black leading-tight text-white sm:text-3xl lg:text-4xl">
+          <h2 className="mt-3 max-w-2xl text-2xl font-black leading-tight text-brand-ink sm:text-3xl lg:text-4xl">
             {copy.title}
           </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-white/85 sm:text-base">{text}</p>
-          <ul className="mt-4 flex flex-wrap gap-2 text-[11px] font-bold text-white">
-            <li className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-brand-ink/80 sm:text-base">{text}</p>
+          <ul className="mt-4 flex flex-wrap gap-2 text-[11px] font-bold text-brand-ink">
+            <li className="rounded-full border border-brand-ink/15 bg-white/25 px-3 py-1.5">
               Suscripción mensual: 1 BOX por semana
             </li>
-            <li className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">
+            <li className="rounded-full border border-brand-ink/15 bg-white/25 px-3 py-1.5">
               {discount}% OFF en el BOX a medida
             </li>
-            <li className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">
+            <li className="rounded-full border border-brand-ink/15 bg-white/25 px-3 py-1.5">
               Envío gratis desde ${formatNumber(freeShippingMin)} por mes
             </li>
-            <li className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">
+            <li className="rounded-full border border-brand-ink/15 bg-white/25 px-3 py-1.5">
               {isFooter ? footerDeliveryLabel : `Entrega semanal: ${deliveryLabel}`}
             </li>
-            <li className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">
+            <li className="rounded-full border border-brand-ink/15 bg-white/25 px-3 py-1.5">
               BOX a medida: frecuencia a elección
             </li>
-            <li className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">
+            <li className="rounded-full border border-brand-ink/15 bg-white/25 px-3 py-1.5">
               Cancela la suscripción cuando quieras sin costo adicional
             </li>
           </ul>
         </div>
 
-        <div className="rounded-[1.5rem] border border-white/25 bg-white/15 p-4 backdrop-blur sm:p-5">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-white">
+        <div className="rounded-[1.5rem] border border-brand-ink/15 bg-white/25 p-4 backdrop-blur sm:p-5">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-ink/80">
             Elegí tu plan
           </p>
-          <p className="mt-1 text-lg font-black leading-tight text-white">
+          <p className="mt-1 text-lg font-black leading-tight text-brand-ink">
             Piedritas, combo con comida o tu BOX a medida.
           </p>
-          <p className="mt-2 text-xs leading-5 text-white/85">
+          <p className="mt-2 text-xs leading-5 text-brand-ink/80">
             Precio mensual con 1 BOX por semana (4 entregas al mes). En el BOX a medida elegís la
             frecuencia: cada 1, 2, 4, 6 u 8 semanas.
           </p>

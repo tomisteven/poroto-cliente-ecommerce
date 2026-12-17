@@ -138,17 +138,17 @@ export default function SubscriptionSpotlight({ section }) {
     {
       icon: 'truck',
       label: `Envío gratis desde $${formatNumber(freeShippingMin)} por mes`,
-      tone: 'bg-brand-mint text-brand-teal',
+      tone: 'bg-brand-mint text-brand-teal-ink',
     },
     {
       icon: 'box',
       label: `BOX a medida con ${discount}% OFF`,
-      tone: 'bg-brand-lilac text-brand-purple',
+      tone: 'bg-brand-lilac text-brand-purple-ink',
     },
     {
       icon: 'pause',
       label: 'Pausá o cancelá cuando quieras',
-      tone: 'bg-brand-rose text-brand-coral',
+      tone: 'bg-brand-rose text-brand-coral-ink',
     },
   ];
 
@@ -167,7 +167,7 @@ export default function SubscriptionSpotlight({ section }) {
         <div className="relative grid gap-3 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch lg:gap-4">
           <div className="px-3 pb-3 pt-3 sm:px-4 sm:pb-4 sm:pt-4 lg:px-5 lg:py-5">
             <p className="inline-flex items-center gap-1.5 rounded-full border border-[#7661d6]/10 bg-white px-3 py-1 text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#6f5bc9] shadow-sm sm:text-[10px]">
-              <PawIcon className="h-3 w-3 text-brand-orange" />
+              <PawIcon className="h-3 w-3 text-brand-orange-ink" />
               {content.eyebrow || 'Suscripción al Club Poroto'}
             </p>
 

@@ -101,7 +101,7 @@ function renderInline(text, keyPrefix, onNavigate) {
             <Link
               href={href}
               onClick={onNavigate}
-              className="font-bold text-brand-orange underline decoration-brand-orange/30 underline-offset-2 transition hover:decoration-brand-orange"
+              className="font-bold text-brand-orange-ink underline decoration-brand-orange/30 underline-offset-2 transition hover:decoration-brand-orange"
             >
               {label}
             </Link>
@@ -156,7 +156,7 @@ function RichMessage({ content, onNavigate }) {
           <ul key={`list-${index}`} className="space-y-1">
             {block.map((item, itemIndex) => (
               <li key={`item-${index}-${itemIndex}`} className="flex gap-1.5">
-                <span className="mt-px shrink-0 text-brand-orange">•</span>
+                <span className="mt-px shrink-0 text-brand-orange-ink">•</span>
                 <span>{renderInline(item, `${index}-${itemIndex}`, onNavigate)}</span>
               </li>
             ))}
@@ -264,14 +264,16 @@ export default function StoreChatWidget({ whatsappUrl = null }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Abrir chat de Porotito"
-          aria-controls="store-chat-panel"
-          className="porotito-launcher-float group relative inline-flex h-14 items-center gap-2.5 rounded-full border-2 border-white/80 bg-brand-orange pl-1.5 pr-4 text-white shadow-lift transition-colors duration-200 hover:bg-brand-orange/95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50 focus-visible:ring-offset-2"
+          aria-haspopup="dialog"
+          className="porotito-launcher-float group relative inline-flex h-14 items-center gap-2.5 rounded-full border-2 border-white/80 bg-brand-orange pl-1.5 pr-4 text-brand-ink shadow-lift transition-colors duration-200 hover:bg-brand-orange/95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50 focus-visible:ring-offset-2"
         >
-          <PorotitoAvatar className="h-11 w-11" />
+          <span className="sr-only">Abrir chat: </span>
+          <span aria-hidden="true">
+            <PorotitoAvatar className="h-11 w-11" />
+          </span>
           <span className="text-left leading-tight">
             <span className="block text-sm font-black tracking-[-0.01em]">Porotito</span>
-            <span className="block text-[9px] font-extrabold uppercase tracking-[0.12em] text-white/85">
+            <span className="block text-[9px] font-extrabold uppercase tracking-[0.12em] text-brand-ink/80">
               Asistente
             </span>
           </span>
@@ -292,7 +294,7 @@ export default function StoreChatWidget({ whatsappUrl = null }) {
           <PorotitoAvatar className="h-10 w-10" />
           <div className="min-w-0">
             <p className="truncate text-sm font-black leading-tight text-brand-ink">Porotito</p>
-            <p className="truncate text-[10px] font-semibold text-brand-ink/50">
+            <p className="truncate text-[10px] font-semibold text-brand-ink/70">
               Asistente virtual de Poroto Petshop
             </p>
           </div>
@@ -301,7 +303,7 @@ export default function StoreChatWidget({ whatsappUrl = null }) {
           type="button"
           onClick={() => setOpen(false)}
           aria-label="Cerrar chat de Porotito"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-brand-ink/55 transition hover:text-brand-ink"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-brand-ink/70 transition hover:text-brand-ink"
         >
           <CloseIcon />
         </button>
@@ -348,7 +350,7 @@ export default function StoreChatWidget({ whatsappUrl = null }) {
                 key={prompt.label}
                 type="button"
                 onClick={() => sendMessage(prompt.message)}
-                className="rounded-full border border-brand-orange/25 bg-white px-2.5 py-1.5 text-[11px] font-bold text-brand-ink/70 transition hover:border-brand-orange/60 hover:text-brand-orange"
+                className="rounded-full border border-brand-orange/25 bg-white px-2.5 py-1.5 text-[11px] font-bold text-brand-ink/70 transition hover:border-brand-orange/60 hover:text-brand-orange-ink"
               >
                 {prompt.label}
               </button>
@@ -391,25 +393,25 @@ export default function StoreChatWidget({ whatsappUrl = null }) {
             maxLength={800}
             placeholder="Escribile a Porotito..."
             aria-label="Mensaje para Porotito"
-            className="max-h-24 min-h-[42px] flex-1 resize-none rounded-2xl border border-brand-ink/15 bg-brand-cream/35 px-3.5 py-2.5 text-sm leading-5 text-brand-ink outline-none placeholder:text-brand-ink/35 focus:border-brand-orange/60"
+            className="max-h-24 min-h-[42px] flex-1 resize-none rounded-2xl border border-brand-ink/15 bg-brand-cream/35 px-3.5 py-2.5 text-sm leading-5 text-brand-ink outline-none placeholder:text-brand-ink/70 focus:border-brand-orange/60"
           />
           <button
             type="submit"
             disabled={loading || !input.trim()}
             aria-label="Enviar mensaje a Porotito"
-            className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-brand-orange text-white transition hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-brand-orange text-brand-ink transition hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <SendIcon />
           </button>
         </div>
-        <div className="mt-2 flex items-center justify-between gap-2 text-[10px] leading-4 text-brand-ink/40">
+        <div className="mt-2 flex items-center justify-between gap-2 text-[10px] leading-4 text-brand-ink/70">
           <span>Porotito usa IA · puede equivocarse</span>
           {whatsappUrl ? (
             <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="shrink-0 font-extrabold text-brand-orange hover:underline"
+              className="shrink-0 font-extrabold text-brand-orange-ink hover:underline"
             >
               Escribinos por WhatsApp
             </a>

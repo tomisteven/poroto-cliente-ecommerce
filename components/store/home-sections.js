@@ -30,21 +30,21 @@ const BENEFIT_PALETTES = [
   },
   {
     card: 'bg-brand-mint text-brand-ink',
-    icon: 'bg-white text-brand-teal',
-    number: 'text-brand-teal/15',
-    link: 'text-brand-teal hover:text-brand-teal/80',
+    icon: 'bg-white text-brand-teal-ink',
+    number: 'text-brand-teal-ink/15',
+    link: 'text-brand-teal-ink hover:text-brand-teal-ink/80',
   },
   {
     card: 'bg-brand-lilac text-brand-ink',
-    icon: 'bg-white text-brand-purple',
-    number: 'text-brand-purple/15',
-    link: 'text-brand-purple hover:text-brand-purple/80',
+    icon: 'bg-white text-brand-purple-ink',
+    number: 'text-brand-purple-ink/15',
+    link: 'text-brand-purple-ink hover:text-brand-purple-ink/80',
   },
   {
     card: 'bg-brand-rose text-brand-ink',
-    icon: 'bg-white text-brand-coral',
-    number: 'text-brand-coral/15',
-    link: 'text-brand-coral hover:text-brand-coral/80',
+    icon: 'bg-white text-brand-coral-ink',
+    number: 'text-brand-coral-ink/15',
+    link: 'text-brand-coral-ink hover:text-brand-coral-ink/80',
   },
 ];
 
@@ -145,10 +145,10 @@ function BenefitArrow({ className = 'h-4 w-4' }) {
 
 function SectionHeader({ eyebrow, title, text, href, linkLabel = 'Ver todo', tone = 'orange' }) {
   const eyebrowTone = {
-    orange: 'text-brand-orange',
-    teal: 'text-brand-teal',
-    purple: 'text-brand-purple',
-    coral: 'text-brand-coral',
+    orange: 'text-brand-orange-ink',
+    teal: 'text-brand-teal-ink',
+    purple: 'text-brand-purple-ink',
+    coral: 'text-brand-coral-ink',
   }[tone];
 
   return (
@@ -163,7 +163,7 @@ function SectionHeader({ eyebrow, title, text, href, linkLabel = 'Ver todo', ton
       {href ? (
         <Link
           href={href}
-          className="inline-flex w-fit items-center gap-2 rounded-full border border-brand-ink/10 bg-white px-4 py-2 text-xs font-extrabold text-brand-ink shadow-sm transition hover:border-brand-orange hover:text-brand-orange"
+          className="inline-flex w-fit items-center gap-2 rounded-full border border-brand-ink/10 bg-white px-4 py-2 text-xs font-extrabold text-brand-ink shadow-sm transition hover:border-brand-orange hover:text-brand-orange-ink"
         >
           {linkLabel}
           <BenefitArrow className="h-3.5 w-3.5" />
@@ -305,22 +305,21 @@ function HowToBuy({ section }) {
               className="group relative flex flex-col overflow-hidden rounded-[1.75rem] border border-brand-ink/5 bg-white p-5 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift md:p-6"
             >
               <span
-                className="pointer-events-none absolute -right-3 -top-5 select-none text-6xl font-black leading-none text-brand-orange/10"
+                data-step={String(index + 1).padStart(2, '0')}
+                className="step-watermark pointer-events-none absolute -right-3 -top-5 select-none text-6xl font-black leading-none text-brand-orange-ink/10"
                 aria-hidden="true"
-              >
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-orange/10 text-brand-orange">
+              />
+              <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-orange/10 text-brand-orange-ink">
                 <StepIcon name={item.icon || STEP_ICONS[index]} className="h-5 w-5" />
               </span>
-              <p className="relative mt-4 text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange">
+              <p className="relative mt-4 text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange-ink">
                 Paso {index + 1}
               </p>
               <h3 className="relative mt-1 text-lg font-black leading-tight text-brand-ink md:text-xl">
                 {item.title}
               </h3>
               {item.text ? (
-                <p className="relative mt-2 text-sm leading-6 text-brand-ink/60">{item.text}</p>
+                <p className="relative mt-2 text-sm leading-6 text-brand-ink/70">{item.text}</p>
               ) : null}
             </article>
           ))}
@@ -330,14 +329,14 @@ function HowToBuy({ section }) {
       <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
         <Link
           href="/productos"
-          className="group inline-flex items-center gap-2.5 rounded-full bg-brand-orange px-5 py-3 text-sm font-black text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral"
+          className="group inline-flex items-center gap-2.5 rounded-full bg-brand-orange px-5 py-3 text-sm font-black text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral"
         >
           Empezar mi pedido
           <BenefitArrow className="h-4 w-4 transition group-hover:translate-x-0.5" />
         </Link>
         <Link
           href="/preguntas-frecuentes"
-          className="inline-flex items-center gap-2 rounded-full border border-brand-ink/10 bg-white px-5 py-3 text-sm font-extrabold text-brand-ink shadow-sm transition hover:border-brand-orange hover:text-brand-orange"
+          className="inline-flex items-center gap-2 rounded-full border border-brand-ink/10 bg-white px-5 py-3 text-sm font-extrabold text-brand-ink shadow-sm transition hover:border-brand-orange hover:text-brand-orange-ink"
         >
           Tengo una duda
         </Link>
@@ -359,7 +358,7 @@ function TextImage({ section }) {
         }`}
       >
         <div className="px-2 py-2 md:px-4">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-orange">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-orange-ink">
             {content.eyebrow || 'Poroto Petshop'}
           </p>
           <h2 className="mt-2 text-2xl font-black text-balance text-brand-ink md:text-4xl">
@@ -372,7 +371,7 @@ function TextImage({ section }) {
           {content.buttonText && content.link ? (
             <Link
               href={content.link}
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-3 text-sm font-extrabold text-white shadow-glow transition hover:-translate-y-0.5"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-3 text-sm font-extrabold text-brand-ink shadow-glow transition hover:-translate-y-0.5"
             >
               {content.buttonText}
               <BenefitArrow className="h-4 w-4" />
@@ -448,10 +447,10 @@ function Testimonials({ section }) {
 
 function ContactRow({ label, children, tone = 'orange' }) {
   const tones = {
-    orange: 'bg-brand-orange/15 text-brand-orange',
-    teal: 'bg-brand-teal/15 text-brand-teal',
-    purple: 'bg-brand-purple/15 text-brand-purple',
-    coral: 'bg-brand-coral/15 text-brand-coral',
+    orange: 'bg-brand-orange/15 text-brand-orange-ink',
+    teal: 'bg-brand-teal/15 text-brand-teal-ink',
+    purple: 'bg-brand-purple/15 text-brand-purple-ink',
+    coral: 'bg-brand-coral/15 text-brand-coral-ink',
   };
 
   return (
@@ -478,7 +477,7 @@ function Faqs({ section }) {
     <section className="container-page py-12 md:py-16">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-10">
         <div className="self-start lg:sticky lg:top-28">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-orange">Ayuda</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-orange-ink">Ayuda</p>
           <h2 className="mt-2 text-3xl font-black text-balance text-brand-ink md:text-4xl">
             {section.content?.title || 'Preguntas frecuentes'}
           </h2>
@@ -498,7 +497,7 @@ function Faqs({ section }) {
             <div className="mt-4 flex flex-wrap gap-2">
               <Link
                 href="/contacto"
-                className="inline-flex items-center gap-1.5 rounded-full bg-brand-orange px-4 py-2 text-xs font-extrabold text-white transition hover:bg-brand-orange/90"
+                className="inline-flex items-center gap-1.5 rounded-full bg-brand-orange px-4 py-2 text-xs font-extrabold text-brand-ink transition hover:bg-brand-orange/90"
               >
                 Contactanos
                 <BenefitArrow className="h-3.5 w-3.5" />
@@ -536,7 +535,7 @@ function Faqs({ section }) {
                 </summary>
                 <div className="border-t border-brand-ink/5 px-4 pb-5 pt-4 pl-[3.5rem] sm:px-5 sm:pl-[4.5rem]">
                   {faq.category ? (
-                    <span className="inline-flex rounded-full bg-brand-cream px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-brand-ink/60">
+                    <span className="inline-flex rounded-full bg-brand-cream px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-brand-ink/70">
                       {faq.category}
                     </span>
                   ) : null}
@@ -570,7 +569,7 @@ function MapSection({ section, settings }) {
             className="pointer-events-none absolute -left-8 bottom-0 h-32 w-32 rounded-full bg-brand-sun/25 blur-2xl"
             aria-hidden="true"
           />
-          <p className="relative text-xs font-bold uppercase tracking-[0.18em] text-brand-orange">
+          <p className="relative text-xs font-bold uppercase tracking-[0.18em] text-brand-orange-ink">
             Nuestro local
           </p>
           <h2 className="relative mt-2 text-3xl font-black text-balance text-brand-ink md:text-4xl">
@@ -616,7 +615,7 @@ function MapSection({ section, settings }) {
               href={mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-4 py-2.5 text-xs font-extrabold text-white shadow-glow transition hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-4 py-2.5 text-xs font-extrabold text-brand-ink shadow-glow transition hover:-translate-y-0.5"
             >
               Cómo llegar
               <BenefitArrow className="h-3.5 w-3.5" />
@@ -626,7 +625,7 @@ function MapSection({ section, settings }) {
                 href={`https://wa.me/${whatsappNumber}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center rounded-full border border-brand-ink/10 bg-white px-4 py-2.5 text-xs font-extrabold text-brand-ink transition hover:border-brand-teal hover:text-brand-teal"
+                className="inline-flex items-center rounded-full border border-brand-ink/10 bg-white px-4 py-2.5 text-xs font-extrabold text-brand-ink transition hover:border-brand-teal hover:text-brand-teal-ink"
               >
                 Consultar por WhatsApp
               </a>
@@ -643,7 +642,7 @@ function MapSection({ section, settings }) {
               loading="lazy"
             />
           ) : (
-            <div className="flex h-full min-h-80 items-center justify-center p-8 text-center text-sm text-brand-ink/60">
+            <div className="flex h-full min-h-80 items-center justify-center p-8 text-center text-sm text-brand-ink/70">
               Configurá la dirección del local para mostrar el mapa.
             </div>
           )}
@@ -659,7 +658,7 @@ function NewsletterSection({ section }) {
 
   return (
     <section className="container-page py-12 md:py-16">
-      <div className="relative overflow-hidden rounded-[2rem] bg-brand-purple px-6 py-9 text-white shadow-lift md:px-10 md:py-12">
+      <div className="relative overflow-hidden rounded-[2rem] bg-brand-purple-ink px-6 py-9 text-white shadow-lift md:px-10 md:py-12">
         <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-brand-sun/25 blur-3xl" aria-hidden="true" />
         <div className="absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-brand-teal/30 blur-3xl" aria-hidden="true" />
 
@@ -669,12 +668,12 @@ function NewsletterSection({ section }) {
             <h2 className="mt-3 text-3xl font-black text-balance md:text-4xl">
               {content.title || 'Ofertas y consejos, directo a tu correo'}
             </h2>
-            <p className="mt-3 max-w-xl text-sm leading-7 text-white/75">
+            <p className="mt-3 max-w-xl text-sm leading-7 text-white/90">
               {content.text ||
                 'Sumate gratis para recibir beneficios exclusivos y ayudas para elegir lo mejor para tu mascota.'}
             </p>
 
-            <ul className="mt-6 grid gap-3 text-sm text-white/85 sm:grid-cols-2 lg:grid-cols-1">
+            <ul className="mt-6 grid gap-3 text-sm text-white/90 sm:grid-cols-2 lg:grid-cols-1">
               {benefits.map((benefit) => (
                 <li key={benefit} className="flex items-center gap-2">
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-sun text-[10px] font-black text-brand-ink">
@@ -686,13 +685,13 @@ function NewsletterSection({ section }) {
             </ul>
           </div>
 
-          <div className="rounded-[1.5rem] border border-white/20 bg-white/10 p-5 backdrop-blur md:p-6">
+          <div className="rounded-[1.5rem] border border-white/25 bg-white/10 p-5 backdrop-blur md:p-6">
             <p className="font-black">Sumate en segundos</p>
-            <p className="mt-1 text-sm leading-6 text-white/70">
+            <p className="mt-1 text-sm leading-6 text-white/85">
               Ingresá tu email y empezá a recibir novedades.
             </p>
             <NewsletterForm buttonText={content.buttonText || 'Quiero recibir ofertas'} />
-            <p className="mt-3 text-[11px] leading-5 text-white/55">
+            <p className="mt-3 text-[11px] leading-5 text-white/80">
               Sin spam. Podés darte de baja cuando quieras.
             </p>
           </div>
@@ -703,17 +702,17 @@ function NewsletterSection({ section }) {
 }
 
 const KINETIC_ITEMS = [
-  { label: 'Alimento', className: 'border border-white/25 bg-white/15 text-white' },
-  { label: 'Arena', className: 'border border-white/25 bg-white/15 text-white' },
-  { label: 'Snacks', className: 'border border-white/25 bg-white/15 text-white' },
-  { label: 'Accesorios', className: 'border border-white/25 bg-white/15 text-white' },
+  { label: 'Alimento', className: 'border border-brand-ink/20 bg-white/25 text-brand-ink' },
+  { label: 'Arena', className: 'border border-brand-ink/20 bg-white/25 text-brand-ink' },
+  { label: 'Snacks', className: 'border border-brand-ink/20 bg-white/25 text-brand-ink' },
+  { label: 'Accesorios', className: 'border border-brand-ink/20 bg-white/25 text-brand-ink' },
 ];
 
 function KineticText({ section }) {
   const content = section.content || {};
   return (
     <section className="container-page py-12 md:py-16">
-      <div className="relative grid gap-8 overflow-hidden rounded-[2rem] bg-brand-orange p-6 text-white shadow-lift md:grid-cols-[1.15fr_0.85fr] md:items-center md:p-12">
+      <div className="relative grid gap-8 overflow-hidden rounded-[2rem] bg-brand-orange p-6 text-brand-ink shadow-lift md:grid-cols-[1.15fr_0.85fr] md:items-center md:p-12">
         <div
           className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/20 blur-3xl"
           aria-hidden="true"
@@ -723,15 +722,15 @@ function KineticText({ section }) {
           aria-hidden="true"
         />
         <div className="relative">
-          <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-orange">
+          <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-orange-ink">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" />
             {content.eyebrow || 'Poroto Petshop'}
           </p>
-          <h2 className="mt-4 text-3xl font-black leading-[1.05] text-balance text-white md:text-5xl">
+          <h2 className="mt-4 text-3xl font-black leading-[1.05] text-balance text-brand-ink md:text-5xl">
             {content.title || section.name}
           </h2>
           {content.text ? (
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-white/90 md:text-base">
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-brand-ink/80 md:text-base">
               {content.text}
             </p>
           ) : null}

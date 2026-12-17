@@ -179,7 +179,7 @@ export default function OrderDetail({ orderNumber, initialEmail = '', settings }
       <div className="surface-card p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-primary">Pedido {order.orderNumber}</p>
+            <p className="text-xs font-bold uppercase tracking-wide text-primary-ink">Pedido {order.orderNumber}</p>
             <h1 className="mt-1 text-2xl font-extrabold">{STATUS_LABELS[order.status] || order.status}</h1>
             <p className="mt-1 text-sm text-muted">Creado el {formatDate(order.createdAt)}</p>
           </div>
@@ -224,7 +224,7 @@ export default function OrderDetail({ orderNumber, initialEmail = '', settings }
                   href={order.payment.receiptUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1 inline-block text-xs font-semibold text-primary underline"
+                  className="mt-1 inline-block text-xs font-semibold text-primary-ink underline"
                 >
                   Ver comprobante
                 </a>

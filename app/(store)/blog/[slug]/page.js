@@ -64,9 +64,9 @@ export default async function BlogPostPage({ params }) {
       <JsonLd data={breadcrumbJsonLd} />
       <article className="mx-auto max-w-3xl">
         <nav className="flex items-center gap-2 text-xs text-muted" aria-label="Miga de pan">
-          <Link href="/" className="hover:text-primary">Inicio</Link>
+          <Link href="/" className="hover:text-primary-ink">Inicio</Link>
           <span>/</span>
-          <Link href="/blog" className="hover:text-primary">Blog</Link>
+          <Link href="/blog" className="hover:text-primary-ink">Blog</Link>
         </nav>
         <header className="mt-5">
           <p className="text-xs text-muted">{formatDate(post.publishedAt)} · {post.readingMinutes || 3} min de lectura</p>
@@ -95,7 +95,7 @@ export default async function BlogPostPage({ params }) {
           <h2 className="text-xl font-extrabold">Más artículos</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {related.map((item) => (
-              <Link key={item.id} href={`/blog/${item.slug}`} className="surface-card p-4 text-sm font-bold hover:text-primary">
+              <Link key={item.id} href={`/blog/${item.slug}`} className="surface-card p-4 text-sm font-bold hover:text-primary-ink">
                 {item.title}
               </Link>
             ))}

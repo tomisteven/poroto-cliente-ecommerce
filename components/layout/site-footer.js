@@ -56,7 +56,7 @@ export default async function SiteFooter() {
                 loading="lazy"
               />
             ) : (
-              <span className="text-lg font-extrabold text-primary">{business.name || 'Petshop'}</span>
+              <span className="text-lg font-extrabold text-primary-ink">{business.name || 'Petshop'}</span>
             )}
           </Link>
           <p className="mt-2 max-w-sm text-sm leading-6 text-muted">
@@ -80,18 +80,18 @@ export default async function SiteFooter() {
           <p className="text-sm font-bold uppercase tracking-wide text-text">Institucional</p>
           <ul className="mt-4 space-y-2 text-sm">
             <li>
-              <Link href="/suscripcion" className="font-semibold text-primary transition hover:underline">
+              <Link href="/suscripcion" className="font-semibold text-primary-ink transition hover:underline">
                 Suscripción al Club Poroto
               </Link>
             </li>
             <li>
-              <Link href="/suscripcion/personalizada" className="text-muted transition hover:text-primary">
+              <Link href="/suscripcion/personalizada" className="text-muted transition hover:text-primary-ink">
                 BOX a medida
               </Link>
             </li>
             {items.map((item) => (
               <li key={item._id || item.url || item.label}>
-                <Link href={item.url || '/'} className="text-muted transition hover:text-primary">
+                <Link href={item.url || '/'} className="text-muted transition hover:text-primary-ink">
                   {item.label}
                 </Link>
               </li>
@@ -122,7 +122,7 @@ export default async function SiteFooter() {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                  className="text-sm font-semibold text-primary-ink underline-offset-4 hover:underline"
                 >
                   {label}
                 </a>

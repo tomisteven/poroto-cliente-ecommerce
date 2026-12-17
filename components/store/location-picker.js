@@ -269,10 +269,10 @@ export default function LocationPicker({ origin, value, onPick }) {
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange-ink">
             Autocompletar dirección
           </p>
-          <p className="mt-1 text-xs leading-5 text-brand-ink/55">
+          <p className="mt-1 text-xs leading-5 text-brand-ink/70">
             Buscá calle y altura, usá tu ubicación actual o elegí el punto en el mapa. Después
             podés corregir los datos si hace falta.
           </p>
@@ -282,7 +282,7 @@ export default function LocationPicker({ origin, value, onPick }) {
             type="button"
             onClick={useCurrentLocation}
             disabled={locating || resolving}
-            className="inline-flex items-center gap-1.5 rounded-full bg-brand-ink px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-brand-purple disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-full bg-brand-ink px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-brand-purple-ink disabled:cursor-not-allowed disabled:opacity-60"
           >
             <PinIcon className="h-3.5 w-3.5" />
             {locating ? 'Buscando ubicación…' : 'Usar mi ubicación'}
@@ -290,7 +290,7 @@ export default function LocationPicker({ origin, value, onPick }) {
           <button
             type="button"
             onClick={() => setMapOpen((current) => !current)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-brand-ink/10 bg-white px-3.5 py-2 text-xs font-extrabold text-brand-ink transition hover:border-brand-orange hover:text-brand-orange"
+            className="inline-flex items-center gap-1.5 rounded-full border border-brand-ink/10 bg-white px-3.5 py-2 text-xs font-extrabold text-brand-ink transition hover:border-brand-orange hover:text-brand-orange-ink"
           >
             <MapIcon className="h-3.5 w-3.5" />
             {mapOpen ? 'Ocultar mapa' : 'Elegir en el mapa'}
@@ -303,7 +303,7 @@ export default function LocationPicker({ origin, value, onPick }) {
           Buscar dirección
         </label>
         <div className="relative">
-          <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-ink/35" />
+          <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-ink/70" />
           <input
             id="address-search-input"
             type="search"
@@ -342,12 +342,12 @@ export default function LocationPicker({ origin, value, onPick }) {
                   onClick={() => selectSuggestion(item)}
                   className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left transition hover:bg-brand-cream/70"
                 >
-                  <PinIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange" />
+                  <PinIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange-ink" />
                   <span className="min-w-0">
                     <span className="block text-sm font-extrabold leading-tight text-brand-ink">
                       {item.label || item.street || item.displayName}
                     </span>
-                    <span className="mt-0.5 block truncate text-[11px] font-semibold text-brand-ink/50">
+                    <span className="mt-0.5 block truncate text-[11px] font-semibold text-brand-ink/70">
                       {item.displayName}
                     </span>
                   </span>
@@ -358,7 +358,7 @@ export default function LocationPicker({ origin, value, onPick }) {
         ) : null}
 
         {showResults && searched && !searching && !suggestions.length ? (
-          <p className="mt-2 text-xs leading-5 text-brand-ink/55">
+          <p className="mt-2 text-xs leading-5 text-brand-ink/70">
             No encontramos esa dirección. Probá escribir calle y altura (ej: Av. Rivadavia 1234),
             o marcala en el mapa.
           </p>
@@ -366,19 +366,19 @@ export default function LocationPicker({ origin, value, onPick }) {
       </div>
 
       {resolving ? (
-        <p className="mt-2 text-center text-xs font-semibold text-brand-purple">
+        <p className="mt-2 text-center text-xs font-semibold text-brand-purple-ink">
           Buscando la dirección…
         </p>
       ) : null}
       {label ? (
-        <p className="mt-2 rounded-xl bg-brand-mint/70 px-3 py-2 text-xs leading-5 text-brand-teal">
+        <p className="mt-2 rounded-xl bg-brand-mint/70 px-3 py-2 text-xs leading-5 text-brand-teal-ink">
           <strong className="font-extrabold">Ubicación detectada:</strong> {label}
         </p>
       ) : null}
       {error ? (
         <p
           role="alert"
-          className="mt-2 rounded-xl border border-brand-coral/20 bg-brand-rose/50 px-3 py-2 text-xs leading-5 text-brand-coral"
+          className="mt-2 rounded-xl border border-brand-coral/20 bg-brand-rose/50 px-3 py-2 text-xs leading-5 text-brand-coral-ink"
         >
           {error}
         </p>
@@ -387,7 +387,7 @@ export default function LocationPicker({ origin, value, onPick }) {
       {mapOpen ? (
         <div className="z-0 mt-3 overflow-hidden rounded-2xl border border-brand-ink/10 bg-white p-2">
           <LocationMap center={center} selected={selected} onPick={handleMapPick} />
-          <p className="px-1 pt-2 text-center text-[11px] leading-4 text-brand-ink/50">
+          <p className="px-1 pt-2 text-center text-[11px] leading-4 text-brand-ink/70">
             Tocá el punto exacto de tu casa o edificio y completamos la dirección automáticamente.
           </p>
         </div>

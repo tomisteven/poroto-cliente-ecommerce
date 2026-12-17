@@ -123,11 +123,11 @@ export default async function CatchAllPage({ params, searchParams }) {
         <JsonLd data={breadcrumbJsonLd} />
         <JsonLd data={collectionJsonLd} />
         <nav className="flex flex-wrap items-center gap-2 text-xs text-muted" aria-label="Miga de pan">
-          <Link href="/" className="hover:text-primary">Inicio</Link>
+          <Link href="/" className="hover:text-primary-ink">Inicio</Link>
           {breadcrumbs.map((crumb) => (
             <span key={crumb.slug} className="flex items-center gap-2">
               <span>/</span>
-              <Link href={`/${crumb.slug}`} className="hover:text-primary">{crumb.name}</Link>
+              <Link href={`/${crumb.slug}`} className="hover:text-primary-ink">{crumb.name}</Link>
             </span>
           ))}
         </nav>
@@ -204,7 +204,7 @@ export default async function CatchAllPage({ params, searchParams }) {
       <JsonLd data={breadcrumbJsonLd} />
       <JsonLd data={webPageJsonLd} />
       <nav className="flex items-center gap-2 text-xs text-muted" aria-label="Miga de pan">
-        <Link href="/" className="hover:text-primary">Inicio</Link>
+        <Link href="/" className="hover:text-primary-ink">Inicio</Link>
         <span>/</span>
         <span className="text-text">{page.title}</span>
       </nav>

@@ -45,7 +45,7 @@ export default function ContactForm() {
         <textarea id="contact-message" rows="5" required value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className="field-input" />
       </div>
       {status.text ? (
-        <p className={`text-sm ${status.type === 'success' ? 'text-primary' : 'text-error'}`}>{status.text}</p>
+        <p className={`text-sm ${status.type === 'success' ? 'text-primary-ink' : 'text-error'}`}>{status.text}</p>
       ) : null}
       <button type="submit" disabled={loading} className="btn-primary">
         {loading ? 'Enviando...' : 'Enviar consulta'}

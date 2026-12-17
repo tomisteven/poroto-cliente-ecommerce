@@ -175,7 +175,7 @@ export default async function SiteHeader() {
                 priority
               />
             ) : (
-              <span className="text-xl font-extrabold tracking-tight text-primary">
+              <span className="text-xl font-extrabold tracking-tight text-primary-ink">
                 {business.name || 'Petshop'}
               </span>
             )}
@@ -185,7 +185,7 @@ export default async function SiteHeader() {
             <Link
               href="/cuenta"
               aria-label="Mi cuenta"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-brand-ink/10 bg-background text-brand-ink transition hover:border-brand-orange hover:text-brand-orange xl:h-9 xl:w-auto xl:gap-1.5 xl:border-0 xl:px-2.5 xl:text-[13px] xl:font-bold xl:text-brand-ink/70 xl:hover:text-brand-orange"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-brand-ink/10 bg-background text-brand-ink transition hover:border-brand-orange hover:text-brand-orange-ink xl:h-9 xl:w-auto xl:gap-1.5 xl:border-0 xl:px-2.5 xl:text-[13px] xl:font-bold xl:text-brand-ink/70 xl:hover:text-brand-orange-ink"
             >
               <UserIcon className="h-4 w-4" />
               <span className="hidden xl:inline">Mi cuenta</span>

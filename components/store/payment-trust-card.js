@@ -83,7 +83,7 @@ const METHOD_ICONS = {
 function TrustItem({ icon, label }) {
   return (
     <div className="flex flex-col items-center gap-1.5 rounded-xl bg-brand-cream px-2 py-2.5 text-center">
-      <span className="text-brand-orange">{icon}</span>
+      <span className="text-brand-orange-ink">{icon}</span>
       <span className="text-[10px] font-bold leading-3 text-muted">{label}</span>
     </div>
   );
@@ -121,14 +121,14 @@ export default function PaymentTrustCard({ payments = {}, pickupEnabled = true }
 
   return (
     <section className="overflow-hidden rounded-[2rem] border border-white/80 bg-white shadow-soft">
-      <div className="bg-gradient-to-r from-brand-orange to-brand-coral px-5 py-4 text-white">
+      <div className="bg-gradient-to-r from-brand-orange to-brand-coral px-5 py-4 text-brand-ink">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/20">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/40 ring-1 ring-brand-ink/10">
             <ShieldIcon className="h-5 w-5" />
           </span>
           <div>
             <h2 className="text-base font-black">Pagos y compra segura</h2>
-            <p className="mt-0.5 text-xs text-white/80">
+            <p className="mt-0.5 text-xs text-brand-ink/80">
               Checkout protegido y confirmación por email.
             </p>
           </div>
@@ -151,14 +151,14 @@ export default function PaymentTrustCard({ payments = {}, pickupEnabled = true }
                     key={method.key}
                     className="flex items-start gap-3 rounded-2xl border border-brand-ink/5 bg-white px-3 py-3"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-orange/10 text-brand-orange">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-orange/10 text-brand-orange-ink">
                       <MethodIcon className="h-4 w-4" />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-1">
                         <p className="text-sm font-bold text-text">{method.title}</p>
                         {method.badge ? (
-                          <span className="shrink-0 rounded-full bg-brand-orange/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-brand-orange">
+                          <span className="shrink-0 rounded-full bg-brand-orange/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-brand-orange-ink">
                             {method.badge}
                           </span>
                         ) : null}
@@ -187,7 +187,7 @@ export default function PaymentTrustCard({ payments = {}, pickupEnabled = true }
           </div>
           <Link
             href="/preguntas-frecuentes"
-            className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-brand-orange underline-offset-4 hover:underline"
+            className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-brand-orange-ink underline-offset-4 hover:underline"
           >
             Ver preguntas frecuentes
             <span aria-hidden="true">→</span>

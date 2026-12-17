@@ -177,7 +177,7 @@ export default function AccountAddresses() {
         </div>
 
         {error ? <p className="mt-4 text-sm text-error">{error}</p> : null}
-        {notice ? <p className="mt-4 text-sm text-primary">{notice}</p> : null}
+        {notice ? <p className="mt-4 text-sm text-primary-ink">{notice}</p> : null}
 
         {!items.length ? (
           <p className="mt-5 rounded-base bg-surface p-5 text-sm text-muted">
@@ -193,7 +193,7 @@ export default function AccountAddresses() {
                     {address.recipient ? <p className="text-sm text-muted">{address.recipient}</p> : null}
                   </div>
                   {address.isDefault ? (
-                    <span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-primary">
+                    <span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-primary-ink">
                       Predeterminada
                     </span>
                   ) : null}

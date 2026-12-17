@@ -136,7 +136,7 @@ export default function ProductFilters({ categories = [], brands = [], basePath 
           <button
             type="button"
             onClick={clearFilters}
-            className="mt-3 w-full rounded-base border border-border px-3 py-2 text-xs font-semibold text-muted transition hover:border-primary hover:text-primary"
+            className="mt-3 w-full rounded-base border border-border px-3 py-2 text-xs font-semibold text-muted transition hover:border-primary hover:text-primary-ink"
           >
             Limpiar filtros
           </button>
@@ -146,7 +146,7 @@ export default function ProductFilters({ categories = [], brands = [], basePath 
       <div className="surface-card hidden p-4 lg:block">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-extrabold">Filtros</h2>
-          <button type="button" onClick={clearFilters} className="text-xs font-semibold text-muted hover:text-primary">
+          <button type="button" onClick={clearFilters} className="text-xs font-semibold text-muted hover:text-primary-ink">
             Limpiar
           </button>
         </div>

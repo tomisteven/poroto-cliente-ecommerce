@@ -22,7 +22,7 @@ export default async function StoreLayout({ children }) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-surface px-4 py-12">
         <div className="surface-card w-full max-w-xl p-8 text-center">
-          <p className="text-xs font-bold uppercase tracking-wide text-primary">
+          <p className="text-xs font-bold uppercase tracking-wide text-primary-ink">
             {business.name || 'Poroto Petshop'}
           </p>
           <h1 className="mt-2 text-3xl font-extrabold">Estamos haciendo mantenimiento</h1>
@@ -55,6 +55,12 @@ export default async function StoreLayout({ children }) {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-brand-ink focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white focus:shadow-lift"
+      >
+        Saltar al contenido principal
+      </a>
       <SiteHeader />
       <main id="contenido" className="flex-1">
         {children}

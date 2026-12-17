@@ -53,7 +53,7 @@ export default async function ContactPage() {
       <JsonLd data={pageJsonLd} />
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wide text-primary">Contacto</p>
+          <p className="text-xs font-bold uppercase tracking-wide text-primary-ink">Contacto</p>
           <h1 className="mt-1 text-3xl font-extrabold">Contacto y ubicación en Caballito</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
             Completá el formulario y te respondemos a la brevedad. También podés escribirnos por

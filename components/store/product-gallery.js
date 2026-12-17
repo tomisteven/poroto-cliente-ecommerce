@@ -26,7 +26,7 @@ function GalleryArrow({ direction, onClick, label }) {
       type="button"
       onClick={onClick}
       aria-label={label}
-      className={`absolute top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-brand-ink/5 bg-white/95 text-brand-ink shadow-soft backdrop-blur transition hover:scale-105 hover:border-brand-orange hover:text-brand-orange ${
+      className={`absolute top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-brand-ink/5 bg-white/95 text-brand-ink shadow-soft backdrop-blur transition hover:scale-105 hover:border-brand-orange hover:text-brand-orange-ink ${
         direction === 'left' ? 'left-2 sm:left-3' : 'right-2 sm:right-3'
       }`}
     >
@@ -169,7 +169,7 @@ export default function ProductGallery({ images = [], name = 'Producto' }) {
               </button>
             ))}
           </div>
-          <p className="mt-2 text-center text-[11px] font-semibold text-muted/80 sm:hidden">
+          <p className="mt-2 text-center text-[11px] font-semibold text-muted sm:hidden">
             Deslizá la imagen o tocá una miniatura para ver más.
           </p>
         </>

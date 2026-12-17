@@ -68,7 +68,7 @@ const CATEGORY_THEMES = {
   piedras: {
     icon: SparklesIcon,
     description: 'Piedritas y maderitas en tu BOX SEMANAL, sin salir de casa.',
-    tone: 'bg-brand-mint text-brand-teal',
+    tone: 'bg-brand-mint text-brand-teal-ink',
   },
   'piedras-comida': {
     icon: BagIcon,
@@ -80,7 +80,7 @@ const CATEGORY_THEMES = {
     icon: HomeIcon,
     description:
       'Comida, piedras, accesorios y litera en tu BOX SEMANAL para que no tengas que pensar en nada.',
-    tone: 'bg-brand-lilac text-brand-purple',
+    tone: 'bg-brand-lilac text-brand-purple-ink',
   },
   otros: {
     icon: PawIcon,
@@ -333,7 +333,7 @@ function PlanCard({ plan, comingSoon, site }) {
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/40">
+          <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/70">
             {plan.category?.name || 'Suscripción'}
           </p>
           <h3 className="mt-1 text-lg font-black leading-tight tracking-[-0.02em] text-brand-ink">
@@ -341,22 +341,22 @@ function PlanCard({ plan, comingSoon, site }) {
           </h3>
         </div>
         {badge ? (
-          <span className="shrink-0 rounded-full bg-brand-orange/10 px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-brand-orange">
+          <span className="shrink-0 rounded-full bg-brand-orange/10 px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-brand-orange-ink">
             {badge}
           </span>
         ) : null}
       </div>
 
-      <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] text-brand-teal">
+      <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] text-brand-teal-ink">
         {frequencyLabel(plan)}
       </p>
-      <p className="mt-2.5 text-[13px] leading-5 text-brand-ink/55">{plan.description}</p>
+      <p className="mt-2.5 text-[13px] leading-5 text-brand-ink/70">{plan.description}</p>
 
       <div className="mt-3 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
         <p className="text-2xl font-black leading-none tracking-[-0.03em] text-brand-ink">
           {priceLabel(plan)}
         </p>
-        <span className="text-[11px] font-semibold text-brand-ink/40">
+        <span className="text-[11px] font-semibold text-brand-ink/70">
           {hasPrice ? pricePeriodLabel(plan) : 'según los productos'}
         </span>
       </div>
@@ -365,7 +365,7 @@ function PlanCard({ plan, comingSoon, site }) {
         <ul className="mt-4 flex-1 space-y-1.5 text-xs leading-4 text-brand-ink/70">
           {items.map((item) => (
             <li key={item} className="flex gap-2">
-              <CheckIcon className="mt-0.5 h-3 w-3 shrink-0 text-brand-orange" />
+              <CheckIcon className="mt-0.5 h-3 w-3 shrink-0 text-brand-orange-ink" />
               <span>{item}</span>
             </li>
           ))}
@@ -379,7 +379,7 @@ function PlanCard({ plan, comingSoon, site }) {
               href={planWhatsapp}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-orange"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-orange-ink"
             >
               Quiero que me avisen
               <ArrowUpRightIcon className="h-3.5 w-3.5" />
@@ -396,8 +396,10 @@ function PlanCard({ plan, comingSoon, site }) {
         ) : (
           <Link
             href={`/suscripcion/plan/${encodeURIComponent(plan.slug)}`}
-            className={`group inline-flex w-full items-center justify-between gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold text-white transition ${
-              featured ? 'bg-brand-orange hover:bg-brand-orange/90' : 'bg-brand-ink hover:bg-brand-orange'
+            className={`group inline-flex w-full items-center justify-between gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold transition ${
+              featured
+                ? 'bg-brand-orange text-brand-ink hover:bg-brand-orange/90'
+                : 'bg-brand-ink text-white hover:bg-brand-orange-ink'
             }`}
           >
             <span>Quiero este plan</span>
@@ -421,18 +423,18 @@ function CustomPlanStrip({ plan }) {
         </span>
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-brand-orange px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-white">
+            <span className="rounded-full bg-brand-orange px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-brand-ink">
               {discount}% OFF
             </span>
             <p className="text-sm font-black text-brand-ink">BOX a medida</p>
           </div>
-          <p className="mt-0.5 text-xs leading-5 text-brand-ink/55">
+          <p className="mt-0.5 text-xs leading-5 text-brand-ink/70">
             Elegí productos y cantidades. Vos elegís la frecuencia: todas las semanas o cada 1, 2,
             4, 6 u 8 semanas.
           </p>
         </div>
       </div>
-      <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-brand-ink px-4 py-2 text-[11px] font-extrabold text-white transition group-hover:bg-brand-orange sm:self-auto">
+      <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-brand-ink px-4 py-2 text-[11px] font-extrabold text-white transition group-hover:bg-brand-orange-ink sm:self-auto">
         Armar mi BOX
         <ArrowUpRightIcon className="h-3.5 w-3.5" />
       </span>
@@ -534,28 +536,28 @@ export default async function SubscriptionsPage() {
         <div className="container-page">
           <div className="grid gap-7 py-7 sm:py-9 lg:grid-cols-[1.12fr_0.88fr] lg:items-center lg:gap-10 lg:py-10">
             <div className="min-w-0">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-brand-ink/55">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-brand-ink/70">
                 Club Suscripciones Poroto
               </p>
               <h1 className="mt-3 max-w-xl text-[1.85rem] font-black leading-[1.08] tracking-[-0.035em] text-brand-ink sm:text-[2.3rem] lg:text-[2.6rem]">
-                Con tu suscripción, <span className="text-brand-orange">te olvidás</span> de que te
+                Con tu suscripción, <span className="text-brand-orange-ink">te olvidás</span> de que te
                 falten las piedras y comidas.
               </h1>
-              <p className="mt-3 max-w-lg text-sm leading-6 text-brand-ink/60 sm:text-base">
+              <p className="mt-3 max-w-lg text-sm leading-6 text-brand-ink/70 sm:text-base">
                 Piedras sanitarias, comida y accesorios para tu gato en tu{' '}
                 <strong className="font-extrabold text-brand-ink">BOX SEMANAL</strong>.
               </p>
 
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-brand-orange px-3 py-1.5 text-[11px] font-extrabold leading-4 text-white">
+                <span className="rounded-full bg-brand-orange px-3 py-1.5 text-[11px] font-extrabold leading-4 text-brand-ink">
                   Suscripción mensual = 1 BOX por semana
                 </span>
-                <span className="rounded-full border border-brand-ink/10 bg-white/75 px-3 py-1.5 text-[11px] font-bold leading-4 text-brand-ink/60">
+                <span className="rounded-full border border-brand-ink/10 bg-white/75 px-3 py-1.5 text-[11px] font-bold leading-4 text-brand-ink/75">
                   4 entregas al mes
                 </span>
               </div>
 
-              <p className="mt-4 text-xs font-bold leading-5 text-brand-ink/55">
+              <p className="mt-4 text-xs font-bold leading-5 text-brand-ink/70">
                 Desde ${formatNumber(20000)} al mes · Envío gratis desde $
                 {formatNumber(freeShippingMin)} · Cancelá cuando quieras sin costo adicional
               </p>
@@ -605,7 +607,7 @@ export default async function SubscriptionsPage() {
         {customPlan && !comingSoon ? <CustomPlanStrip plan={customPlan} /> : null}
 
         <header className="mb-4">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange-ink">
             {comingSoon ? 'Vista previa de planes' : 'Planes mensuales · BOX semanal'}
           </p>
           <h2 className="mt-1 text-xl font-black tracking-[-0.02em] text-brand-ink md:text-2xl">
@@ -616,13 +618,13 @@ export default async function SubscriptionsPage() {
         {comingSoon ? (
           <div className="mt-5 flex flex-col gap-3 rounded-[1.4rem] border border-brand-sun/60 bg-brand-sun/25 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="max-w-2xl">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange-ink">
                 {settings.comingSoonBadge || 'Próximamente'}
               </p>
               <p className="mt-1 text-sm font-black text-brand-ink">
                 {settings.comingSoonTitle || 'Estamos preparando el club de suscripciones'}
               </p>
-              <p className="mt-1 text-xs leading-5 text-brand-ink/60">
+              <p className="mt-1 text-xs leading-5 text-brand-ink/70">
                 {settings.comingSoonText ||
                   'Muy pronto vas a poder elegir tu plan, armar tu BOX SEMANAL y recibir tu pedido en casa.'}
               </p>
@@ -632,7 +634,7 @@ export default async function SubscriptionsPage() {
                 href={comingSoonWhatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-orange"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-orange-ink"
               >
                 Quiero que me avisen
                 <ArrowUpRightIcon className="h-3.5 w-3.5" />
@@ -644,7 +646,7 @@ export default async function SubscriptionsPage() {
         {!standardPlans.length ? (
           <div className="mt-8 rounded-[1.5rem] border border-brand-ink/10 bg-white p-7 text-center shadow-soft">
             <h3 className="text-lg font-black text-brand-ink">Estamos preparando los planes</h3>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-brand-ink/55">
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-brand-ink/70">
               Escribinos y te contamos las opciones disponibles para tu gato.
             </p>
             {generalWhatsapp ? (
@@ -679,13 +681,13 @@ export default async function SubscriptionsPage() {
                         >
                           {group.name}
                         </h3>
-                        <p className="text-[11px] leading-4 text-brand-ink/50">
+                        <p className="text-[11px] leading-4 text-brand-ink/70">
                           {group.description || group.theme.description}
                         </p>
                       </div>
                     </div>
                     {group.from > 0 ? (
-                      <span className="text-xs font-extrabold text-brand-ink/50">
+                      <span className="text-xs font-extrabold text-brand-ink/70">
                         Desde {formatCurrency(group.from)} / mes
                       </span>
                     ) : null}
@@ -711,7 +713,7 @@ export default async function SubscriptionsPage() {
       <section className="border-y border-brand-ink/5 bg-white/65 py-8 md:py-10">
         <div className="container-page grid gap-7 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
           <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange-ink">
               Cómo funciona
             </p>
             <h2 className="mt-1 text-2xl font-black tracking-[-0.02em] text-brand-ink md:text-3xl">
@@ -720,11 +722,11 @@ export default async function SubscriptionsPage() {
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               {STEPS.map((item) => (
                 <div key={item.step}>
-                  <p className="text-[10px] font-extrabold tracking-[0.12em] text-brand-orange">
+                  <p className="text-[10px] font-extrabold tracking-[0.12em] text-brand-orange-ink">
                     {item.step}
                   </p>
                   <h3 className="mt-1 text-sm font-black leading-5 text-brand-ink">{item.title}</h3>
-                  <p className="mt-0.5 text-xs leading-5 text-brand-ink/55">{item.text}</p>
+                  <p className="mt-0.5 text-xs leading-5 text-brand-ink/70">{item.text}</p>
                 </div>
               ))}
             </div>
@@ -732,11 +734,11 @@ export default async function SubscriptionsPage() {
 
           <div className="rounded-[1.5rem] border border-brand-ink/10 bg-white p-5 shadow-soft">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-mint text-brand-teal">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-mint text-brand-teal-ink">
                 <TruckIcon className="h-4 w-4" />
               </span>
               <div>
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange-ink">
                   Entrega y envío
                 </p>
                 <h2 className="text-lg font-black leading-tight text-brand-ink">
@@ -747,13 +749,13 @@ export default async function SubscriptionsPage() {
 
             <div className="mt-4 space-y-2 text-xs">
               <div className="flex items-baseline justify-between gap-4 border-b border-brand-ink/5 pb-2">
-                <span className="shrink-0 font-bold uppercase tracking-[0.1em] text-brand-ink/40">
+                <span className="shrink-0 font-bold uppercase tracking-[0.1em] text-brand-ink/70">
                   Días
                 </span>
                 <span className="text-right font-bold text-brand-ink/70">{deliveryDays}</span>
               </div>
               <div className="flex items-baseline justify-between gap-4 border-b border-brand-ink/5 pb-2">
-                <span className="shrink-0 font-bold uppercase tracking-[0.1em] text-brand-ink/40">
+                <span className="shrink-0 font-bold uppercase tracking-[0.1em] text-brand-ink/70">
                   Horarios
                 </span>
                 <span className="text-right font-bold text-brand-ink/70">
@@ -761,7 +763,7 @@ export default async function SubscriptionsPage() {
                 </span>
               </div>
               <div className="flex items-baseline justify-between gap-4 border-b border-brand-ink/5 pb-2">
-                <span className="shrink-0 font-bold uppercase tracking-[0.1em] text-brand-ink/40">
+                <span className="shrink-0 font-bold uppercase tracking-[0.1em] text-brand-ink/70">
                   Zonas
                 </span>
                 <span className="text-right font-bold text-brand-ink/70">
@@ -769,7 +771,7 @@ export default async function SubscriptionsPage() {
                 </span>
               </div>
               <div className="flex items-baseline justify-between gap-4">
-                <span className="shrink-0 font-bold uppercase tracking-[0.1em] text-brand-ink/40">
+                <span className="shrink-0 font-bold uppercase tracking-[0.1em] text-brand-ink/70">
                   Envío
                 </span>
                 <span className="text-right font-bold text-brand-ink/70">
@@ -779,7 +781,7 @@ export default async function SubscriptionsPage() {
               </div>
             </div>
 
-            <p className="mt-4 rounded-xl bg-brand-cream px-3 py-2 text-[11px] leading-4 text-brand-ink/50">
+            <p className="mt-4 rounded-xl bg-brand-cream px-3 py-2 text-[11px] leading-4 text-brand-ink/70">
               Podés pausar, saltear o cambiar el día hasta{' '}
               {cutoffHours > 0 ? `${cutoffHours} horas` : '48 horas'} antes del armado.
             </p>
@@ -790,13 +792,13 @@ export default async function SubscriptionsPage() {
       <section id="faq" className="container-page scroll-mt-24 py-8 md:py-10">
         <div className="grid gap-6 lg:grid-cols-[0.72fr_1.28fr] lg:items-start lg:gap-10">
           <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange-ink">
               Preguntas frecuentes
             </p>
             <h2 className="mt-1 text-2xl font-black tracking-[-0.02em] text-brand-ink md:text-3xl">
               Lo que querés saber antes de sumarte
             </h2>
-            <p className="mt-2 max-w-sm text-sm leading-6 text-brand-ink/55">
+            <p className="mt-2 max-w-sm text-sm leading-6 text-brand-ink/70">
               Si te queda alguna duda, escribinos y te respondemos.
             </p>
             {generalWhatsapp ? (
@@ -804,7 +806,7 @@ export default async function SubscriptionsPage() {
                 href={generalWhatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-orange"
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-orange-ink"
               >
                 Hablar por WhatsApp
                 <ArrowUpRightIcon className="h-3.5 w-3.5" />
@@ -820,11 +822,11 @@ export default async function SubscriptionsPage() {
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[13px] font-black leading-5 text-brand-ink [&::-webkit-details-marker]:hidden">
                   {faq.question}
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-cream text-sm font-black text-brand-orange transition group-open:rotate-45">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-cream text-sm font-black text-brand-orange-ink transition group-open:rotate-45">
                     +
                   </span>
                 </summary>
-                <p className="mt-2 border-t border-brand-ink/5 pt-2 text-xs leading-5 text-brand-ink/55">
+                <p className="mt-2 border-t border-brand-ink/5 pt-2 text-xs leading-5 text-brand-ink/70">
                   {faq.answer}
                 </p>
               </details>
@@ -834,11 +836,11 @@ export default async function SubscriptionsPage() {
       </section>
 
       <section className="container-page pb-6">
-        <div className="flex flex-col items-center justify-between gap-2 border-t border-brand-ink/10 pt-4 text-center text-xs text-brand-ink/40 sm:flex-row sm:text-left">
+        <div className="flex flex-col items-center justify-between gap-2 border-t border-brand-ink/10 pt-4 text-center text-xs text-brand-ink/70 sm:flex-row sm:text-left">
           <p>
             {business.name || 'Poroto Petshop'} · {business.city || 'Buenos Aires'}
           </p>
-          <Link href="/terminos-y-condiciones" className="font-semibold hover:text-brand-orange">
+          <Link href="/terminos-y-condiciones" className="font-semibold hover:text-brand-orange-ink">
             Términos y condiciones
           </Link>
         </div>

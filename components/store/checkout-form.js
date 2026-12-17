@@ -34,7 +34,7 @@ function Alert({ children, tone = 'error' }) {
       className={`rounded-base border px-4 py-3 text-sm ${
         tone === 'error'
           ? 'border-error/30 bg-error/5 text-error'
-          : 'border-primary/30 bg-primary/5 text-primary'
+          : 'border-primary/30 bg-primary/5 text-primary-ink'
       }`}
     >
       {children}
@@ -705,7 +705,7 @@ export default function CheckoutForm({ settings }) {
                   {quoting ? 'Calculando...' : 'Calcular envío'}
                 </button>
                 {shipping ? (
-                  <p className="text-sm font-semibold text-primary">
+                  <p className="text-sm font-semibold text-primary-ink">
                     {shipping.freeShippingApplied ? 'Envío sin costo' : formatCurrency(shipping.cost)}
                     {shipping.distanceKm != null ? ` · ${shipping.distanceKm} km` : ''}
                   </p>
@@ -819,13 +819,13 @@ export default function CheckoutForm({ settings }) {
             <strong>{formatCurrency(subtotal)}</strong>
           </div>
           {coupon ? (
-            <div className="flex justify-between text-primary">
+            <div className="flex justify-between text-primary-ink">
               <span>Cupón {coupon.code}</span>
               <strong>-{formatCurrency(coupon.discount)}</strong>
             </div>
           ) : null}
           {transferDiscount > 0 ? (
-            <div className="flex justify-between text-primary">
+            <div className="flex justify-between text-primary-ink">
               <span>Descuento transferencia</span>
               <strong>-{formatCurrency(transferDiscount)}</strong>
             </div>

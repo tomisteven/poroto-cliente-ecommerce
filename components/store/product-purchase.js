@@ -16,7 +16,7 @@ function PriceHeader({ price, compareAt, suffix = '', savings = 0, discountPerce
   return (
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange">
+        <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange-ink">
           Precio
         </p>
         <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -33,12 +33,12 @@ function PriceHeader({ price, compareAt, suffix = '', savings = 0, discountPerce
         {savings > 0 || discountPercent > 0 ? (
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             {discountPercent > 0 ? (
-              <span className="rounded-full bg-brand-coral px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white">
+              <span className="rounded-full bg-brand-coral-ink px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white">
                 -{discountPercent}%
               </span>
             ) : null}
             {savings > 0 ? (
-              <p className="text-xs font-extrabold text-brand-coral">
+              <p className="text-xs font-extrabold text-brand-coral-ink">
                 Ahorrás {formatCurrency(savings)}
               </p>
             ) : null}
@@ -47,7 +47,7 @@ function PriceHeader({ price, compareAt, suffix = '', savings = 0, discountPerce
       </div>
       <span
         className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide ${
-          inStock ? 'bg-brand-mint text-brand-teal' : 'bg-brand-rose text-brand-coral'
+          inStock ? 'bg-brand-mint text-brand-teal-ink' : 'bg-brand-rose text-brand-coral-ink'
         }`}
       >
         {stockText}
@@ -63,7 +63,7 @@ function StepButton({ children, onClick, label, disabled = false }) {
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="flex h-10 w-10 items-center justify-center text-lg font-bold text-brand-ink/60 transition hover:bg-brand-cream hover:text-brand-orange disabled:cursor-not-allowed disabled:opacity-40"
+      className="flex h-10 w-10 items-center justify-center text-lg font-bold text-brand-ink/70 transition hover:bg-brand-cream hover:text-brand-orange-ink disabled:cursor-not-allowed disabled:opacity-40"
     >
       {children}
     </button>
@@ -117,7 +117,7 @@ function OptionSelector({ options, value, onChange, product, title = 'Peso neto'
             >
               <span
                 className={`block text-sm font-black leading-tight ${
-                  active ? 'text-brand-orange' : 'text-brand-ink'
+                  active ? 'text-brand-orange-ink' : 'text-brand-ink'
                 }`}
               >
                 {option.label}
@@ -126,7 +126,7 @@ function OptionSelector({ options, value, onChange, product, title = 'Peso neto'
                 {formatCurrency(option.price)}
               </span>
               {out ? (
-                <span className="mt-0.5 block text-[10px] font-bold uppercase text-brand-coral">
+                <span className="mt-0.5 block text-[10px] font-bold uppercase text-brand-coral-ink">
                   Sin stock
                 </span>
               ) : null}
@@ -243,7 +243,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
     <div className="mt-3 flex items-end justify-between gap-3 rounded-2xl bg-brand-sun/40 p-3.5">
       <div>
         <p className="text-sm font-black text-brand-ink">Total</p>
-        <p className="mt-0.5 text-[11px] text-brand-ink/60">
+        <p className="mt-0.5 text-[11px] text-brand-ink/70">
           {quantity} {quantity === 1 ? 'unidad' : 'unidades'} · {formatCurrency(optionPrice)} c/u
         </p>
       </div>
@@ -274,8 +274,8 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
                 onClick={() => setBulkView('bags')}
                 className={`flex-1 rounded-full px-3 py-2 text-xs font-extrabold transition ${
                   bulkView === 'bags'
-                    ? 'bg-white text-brand-orange shadow-sm'
-                    : 'text-brand-ink/50'
+                    ? 'bg-white text-brand-orange-ink shadow-sm'
+                    : 'text-brand-ink/70'
                 }`}
               >
                 En bolsa
@@ -285,8 +285,8 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
                 onClick={() => setBulkView('kg')}
                 className={`flex-1 rounded-full px-3 py-2 text-xs font-extrabold transition ${
                   bulkView === 'kg'
-                    ? 'bg-white text-brand-orange shadow-sm'
-                    : 'text-brand-ink/50'
+                    ? 'bg-white text-brand-orange-ink shadow-sm'
+                    : 'text-brand-ink/70'
                 }`}
               >
                 Por kilos
@@ -309,7 +309,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
               <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
                 <button
                   type="button"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
                   disabled={!selectedOption || !optionInStock}
                   onClick={() => {
                     addUnit(product, quantity, { ...selectedOption, stock: optionStock });
@@ -325,7 +325,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
                 </button>
                 <Link
                   href="/carrito"
-                  className="inline-flex items-center justify-center rounded-full border border-brand-ink/10 bg-white px-4 py-3 text-sm font-extrabold text-brand-ink transition hover:border-brand-teal hover:text-brand-teal"
+                  className="inline-flex items-center justify-center rounded-full border border-brand-ink/10 bg-white px-4 py-3 text-sm font-extrabold text-brand-ink transition hover:border-brand-teal hover:text-brand-teal-ink"
                 >
                   Ver carrito
                 </Link>
@@ -338,7 +338,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
                   type="button"
                   onClick={() => setMode('kg')}
                   className={`flex-1 rounded-full px-3 py-2 text-xs font-extrabold transition ${
-                    mode === 'kg' ? 'bg-white text-brand-orange shadow-sm' : 'text-brand-ink/50'
+                    mode === 'kg' ? 'bg-white text-brand-orange-ink shadow-sm' : 'text-brand-ink/70'
                   }`}
                 >
                   Por kilos
@@ -347,7 +347,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
                   type="button"
                   onClick={() => setMode('amount')}
                   className={`flex-1 rounded-full px-3 py-2 text-xs font-extrabold transition ${
-                    mode === 'amount' ? 'bg-white text-brand-orange shadow-sm' : 'text-brand-ink/50'
+                    mode === 'amount' ? 'bg-white text-brand-orange-ink shadow-sm' : 'text-brand-ink/70'
                   }`}
                 >
                   Por monto
@@ -415,7 +415,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
               <div className="mt-3 flex items-end justify-between gap-3 rounded-2xl bg-brand-sun/40 p-3.5">
                 <div>
                   <p className="text-sm font-black text-brand-ink">Total estimado</p>
-                  <p className="mt-0.5 text-[11px] text-brand-ink/60">
+                  <p className="mt-0.5 text-[11px] text-brand-ink/70">
                     {formatNumber(calculatedKg)} kg · {formatCurrency(pricePerKg)}/kg
                   </p>
                 </div>
@@ -427,7 +427,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
               <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
                 <button
                   type="button"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
                   disabled={!product.inStock}
                   onClick={() => {
                     addBulk(product, calculatedKg);
@@ -439,7 +439,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
                 </button>
                 <Link
                   href="/carrito"
-                  className="inline-flex items-center justify-center rounded-full border border-brand-ink/10 bg-white px-4 py-3 text-sm font-extrabold text-brand-ink transition hover:border-brand-teal hover:text-brand-teal"
+                  className="inline-flex items-center justify-center rounded-full border border-brand-ink/10 bg-white px-4 py-3 text-sm font-extrabold text-brand-ink transition hover:border-brand-teal hover:text-brand-teal-ink"
                 >
                   Ver carrito
                 </Link>
@@ -484,7 +484,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
           <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
             <button
               type="button"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
               disabled={!selectedOption || !optionInStock}
               onClick={() => {
                 addUnit(product, quantity, { ...selectedOption, stock: optionStock });
@@ -496,7 +496,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
             </button>
             <Link
               href="/carrito"
-              className="inline-flex items-center justify-center rounded-full border border-brand-ink/10 bg-white px-4 py-3 text-sm font-extrabold text-brand-ink transition hover:border-brand-teal hover:text-brand-teal"
+              className="inline-flex items-center justify-center rounded-full border border-brand-ink/10 bg-white px-4 py-3 text-sm font-extrabold text-brand-ink transition hover:border-brand-teal hover:text-brand-teal-ink"
             >
               Ver carrito
             </Link>
@@ -574,7 +574,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
         <div className="mt-3 flex items-end justify-between gap-3 rounded-2xl bg-brand-sun/40 p-3.5">
           <div>
             <p className="text-sm font-black text-brand-ink">Total</p>
-            <p className="mt-0.5 text-[11px] text-brand-ink/60">
+            <p className="mt-0.5 text-[11px] text-brand-ink/70">
               {quantity} {quantity === 1 ? 'unidad' : 'unidades'} · {formatCurrency(unitPrice)} c/u
             </p>
           </div>
@@ -586,7 +586,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
         <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
           <button
             type="button"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
             disabled={!product.inStock}
             onClick={() => {
               addUnit(product, quantity);
@@ -598,7 +598,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
           </button>
           <Link
             href="/carrito"
-            className="inline-flex items-center justify-center rounded-full border border-brand-ink/10 bg-white px-4 py-3 text-sm font-extrabold text-brand-ink transition hover:border-brand-teal hover:text-brand-teal"
+            className="inline-flex items-center justify-center rounded-full border border-brand-ink/10 bg-white px-4 py-3 text-sm font-extrabold text-brand-ink transition hover:border-brand-teal hover:text-brand-teal-ink"
           >
             Ver carrito
           </Link>

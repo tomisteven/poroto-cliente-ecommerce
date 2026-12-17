@@ -74,7 +74,7 @@ export default async function ProductsPage({ searchParams }) {
       <JsonLd data={breadcrumbJsonLd} />
       <JsonLd data={collectionJsonLd} />
       <header className="mb-6">
-        <p className="text-xs font-bold uppercase tracking-wide text-primary">Catálogo</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-primary-ink">Catálogo</p>
         <h1 className="mt-1 text-3xl font-extrabold">Productos para perros y gatos</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
           Filtrá por especie, edad, marca o formato. Comprá alimento balanceado por kilo o en bolsa

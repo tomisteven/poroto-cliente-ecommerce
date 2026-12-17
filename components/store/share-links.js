@@ -46,7 +46,7 @@ export default function ShareLinks({ siteUrl, title = 'Poroto Petshop' }) {
           href={network.buildUrl({ url, title })}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-semibold text-muted transition hover:border-primary hover:text-primary"
+          className="rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-semibold text-muted transition hover:border-primary hover:text-primary-ink"
         >
           {network.label}
         </a>

@@ -18,7 +18,7 @@ export default async function SearchPage({ searchParams }) {
   return (
     <div className="container-page py-10">
       <header className="max-w-2xl">
-        <p className="text-xs font-bold uppercase tracking-wide text-primary">Búsqueda</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-primary-ink">Búsqueda</p>
         <h1 className="mt-1 text-3xl font-extrabold">{query ? `Resultados para “${query}”` : 'Buscar en la tienda'}</h1>
         <div className="mt-5">
           <SearchForm />

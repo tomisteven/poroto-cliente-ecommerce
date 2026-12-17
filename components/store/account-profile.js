@@ -147,7 +147,7 @@ export default function AccountProfile({ user }) {
           </p>
 
           {profileError ? <p className="text-sm text-error">{profileError}</p> : null}
-          {profileMessage ? <p className="text-sm text-primary">{profileMessage}</p> : null}
+          {profileMessage ? <p className="text-sm text-primary-ink">{profileMessage}</p> : null}
 
           <button type="submit" disabled={savingProfile} className="btn-primary">
             {savingProfile ? 'Guardando...' : 'Guardar datos'}
@@ -204,7 +204,7 @@ export default function AccountProfile({ user }) {
           </div>
 
           {passwordError ? <p className="text-sm text-error">{passwordError}</p> : null}
-          {passwordMessage ? <p className="text-sm text-primary">{passwordMessage}</p> : null}
+          {passwordMessage ? <p className="text-sm text-primary-ink">{passwordMessage}</p> : null}
 
           <button type="submit" disabled={savingPassword} className="btn-primary">
             {savingPassword ? 'Actualizando...' : 'Cambiar contraseña'}

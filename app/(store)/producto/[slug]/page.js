@@ -83,9 +83,9 @@ function PawIcon({ className = 'h-4 w-4' }) {
 
 const ATTR_PALETTES = [
   'bg-brand-sun/70 text-brand-ink',
-  'bg-brand-mint text-brand-teal',
-  'bg-brand-lilac text-brand-purple',
-  'bg-brand-rose text-brand-coral',
+  'bg-brand-mint text-brand-teal-ink',
+  'bg-brand-lilac text-brand-purple-ink',
+  'bg-brand-rose text-brand-coral-ink',
 ];
 
 export default async function ProductPage({ params }) {
@@ -139,17 +139,17 @@ export default async function ProductPage({ params }) {
           className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-brand-ink/5 bg-white/75 px-4 py-2 text-[11px] font-semibold text-muted shadow-sm backdrop-blur"
           aria-label="Miga de pan"
         >
-          <Link href="/" className="transition hover:text-brand-orange">
+          <Link href="/" className="transition hover:text-brand-orange-ink">
             Inicio
           </Link>
           <span className="text-brand-ink/25">/</span>
-          <Link href="/productos" className="transition hover:text-brand-orange">
+          <Link href="/productos" className="transition hover:text-brand-orange-ink">
             Productos
           </Link>
           {breadcrumbs?.map((crumb) => (
             <span key={crumb.slug} className="flex items-center gap-2">
               <span className="text-brand-ink/25">/</span>
-              <Link href={`/${crumb.slug}`} className="transition hover:text-brand-orange">
+              <Link href={`/${crumb.slug}`} className="transition hover:text-brand-orange-ink">
                 {crumb.name}
               </Link>
             </span>
@@ -175,9 +175,9 @@ export default async function ProductPage({ params }) {
 
             <div className="mt-3 grid grid-cols-3 gap-2">
               {[
-                { label: 'Envío coordinado', emoji: '🚚', className: 'bg-brand-mint text-brand-teal' },
+                { label: 'Envío coordinado', emoji: '🚚', className: 'bg-brand-mint text-brand-teal-ink' },
                 { label: 'Retiro sin costo', emoji: '🏪', className: 'bg-brand-sun/70 text-brand-ink' },
-                { label: 'Compra segura', emoji: '🔒', className: 'bg-brand-lilac text-brand-purple' },
+                { label: 'Compra segura', emoji: '🔒', className: 'bg-brand-lilac text-brand-purple-ink' },
               ].map((item) => (
                 <div
                   key={item.label}
@@ -197,14 +197,14 @@ export default async function ProductPage({ params }) {
               {product.brand?.name ? (
                 <Link
                   href={`/marca/${product.brand.slug}`}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-brand-orange/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-brand-orange transition hover:bg-brand-orange/20"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-brand-orange/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-brand-orange-ink transition hover:bg-brand-orange/20"
                 >
                   <SparkIcon className="h-3 w-3" />
                   {product.brand.name}
                 </Link>
               ) : null}
               {product.category?.name ? (
-                <span className="inline-flex rounded-full bg-white px-3 py-1 text-[11px] font-bold text-brand-ink/60 shadow-sm">
+                <span className="inline-flex rounded-full bg-white px-3 py-1 text-[11px] font-bold text-brand-ink/70 shadow-sm">
                   {product.category.name}
                 </span>
               ) : null}
@@ -237,7 +237,7 @@ export default async function ProductPage({ params }) {
             {variants?.length ? (
               <div className="mt-4 rounded-[1.4rem] border border-white/80 bg-white/70 p-4 shadow-soft">
                 <p className="flex items-center gap-2 text-sm font-black text-brand-ink">
-                  <PawIcon className="h-4 w-4 text-brand-orange" />
+                  <PawIcon className="h-4 w-4 text-brand-orange-ink" />
                   Otras presentaciones
                 </p>
                 <div className="mt-2.5 flex flex-wrap gap-2">
@@ -269,7 +269,7 @@ export default async function ProductPage({ params }) {
                 <PawIcon className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-orange">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-orange-ink">
                   Todo lo que necesitás saber
                 </p>
                 <h2 className="text-xl font-black text-brand-ink">Descripción</h2>
@@ -290,7 +290,7 @@ export default async function ProductPage({ params }) {
                       className="group rounded-[1.15rem] border border-brand-ink/5 bg-brand-cream/60 p-4"
                     >
                       <summary className="cursor-pointer list-none font-bold text-brand-ink [&::-webkit-details-marker]:hidden">
-                        <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-white text-[10px] font-black text-brand-orange">
+                        <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-white text-[10px] font-black text-brand-orange-ink">
                           {String(index + 1).padStart(2, '0')}
                         </span>
                         {faq.question}
@@ -315,7 +315,7 @@ export default async function ProductPage({ params }) {
           <section className="mt-10">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-purple">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-purple-ink">
                   Combinan bien
                 </p>
                 <h2 className="mt-2 text-2xl font-black text-balance text-brand-ink md:text-3xl">
@@ -324,7 +324,7 @@ export default async function ProductPage({ params }) {
               </div>
               <Link
                 href="/productos"
-                className="inline-flex w-fit items-center rounded-full border border-brand-ink/10 bg-white px-4 py-2 text-xs font-extrabold text-brand-ink shadow-sm transition hover:border-brand-purple hover:text-brand-purple"
+                className="inline-flex w-fit items-center rounded-full border border-brand-ink/10 bg-white px-4 py-2 text-xs font-extrabold text-brand-ink shadow-sm transition hover:border-brand-purple hover:text-brand-purple-ink"
               >
                 Ver catálogo
               </Link>

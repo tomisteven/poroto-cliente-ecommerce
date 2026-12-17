@@ -110,7 +110,7 @@ const FALLBACK_PROMOS = [
     cta: 'Elegir kilos',
     href: '/productos',
     icon: 'scale',
-    className: 'bg-brand-teal text-white',
+    className: 'bg-brand-teal-ink text-white',
     iconClass: 'bg-white/15 text-white',
     ctaClass: 'border border-white/30 bg-white/15 text-white hover:bg-white/25',
     decoration: 'bg-white/10',
@@ -137,7 +137,7 @@ const FALLBACK_PROMOS = [
     cta: 'Cómo llegar',
     href: '/contacto',
     icon: 'store',
-    className: 'bg-[#cc5520] text-white',
+    className: 'bg-brand-orange-ink text-white',
     iconClass: 'bg-white/15 text-white',
     ctaClass: 'border border-white/30 bg-white/15 text-white hover:bg-white/25',
     decoration: 'bg-white/10',
@@ -150,7 +150,7 @@ const FALLBACK_PROMOS = [
     cta: 'Escribinos',
     href: '/contacto',
     icon: 'heart',
-    className: 'bg-[#c94b5a] text-white',
+    className: 'bg-brand-coral-ink text-white',
     iconClass: 'bg-white/15 text-white',
     ctaClass: 'border border-white/30 bg-white/15 text-white hover:bg-white/25',
     decoration: 'bg-white/10',
@@ -213,11 +213,11 @@ function FallbackCard({ promo }) {
 }
 
 const BANNER_TONES = [
-  'bg-brand-teal text-white',
-  'bg-brand-purple text-white',
+  'bg-brand-teal-ink text-white',
+  'bg-brand-purple-ink text-white',
   'bg-brand-blue text-white',
-  'bg-[#cc5520] text-white',
-  'bg-[#c94b5a] text-white',
+  'bg-brand-orange-ink text-white',
+  'bg-brand-coral-ink text-white',
 ];
 
 function BannerCard({ banner, index }) {
@@ -307,7 +307,7 @@ export default function PromoGrid({ section }) {
     <section className="container-page py-6 md:py-8">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-orange-ink">
             {content.eyebrow || 'Comprá como te gusta'}
           </p>
           <h2 className="mt-1 max-w-2xl text-xl font-black text-balance md:text-2xl">
@@ -321,7 +321,7 @@ export default function PromoGrid({ section }) {
         </div>
         <Link
           href="/productos"
-          className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-brand-ink/10 bg-white px-3.5 py-2 text-[11px] font-extrabold text-brand-ink shadow-sm transition hover:border-brand-orange hover:text-brand-orange"
+          className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-brand-ink/10 bg-white px-3.5 py-2 text-[11px] font-extrabold text-brand-ink shadow-sm transition hover:border-brand-orange hover:text-brand-orange-ink"
         >
           Ver catálogo completo
           <ArrowIcon className="h-3.5 w-3.5" />

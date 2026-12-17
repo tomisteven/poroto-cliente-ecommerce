@@ -7,10 +7,10 @@ import { formatCurrency, formatDate, formatNumber } from '@/lib/format';
 
 const STATUS_META = {
   pending: { label: 'Pendiente de pago', tone: 'bg-brand-sun text-brand-ink' },
-  active: { label: 'Activa', tone: 'bg-brand-mint text-brand-teal' },
-  paused: { label: 'Pausada', tone: 'bg-brand-lilac text-brand-purple' },
-  past_due: { label: 'Pago pendiente', tone: 'bg-brand-rose text-brand-coral' },
-  cancelled: { label: 'Cancelada', tone: 'bg-brand-ink/10 text-brand-ink/60' },
+  active: { label: 'Activa', tone: 'bg-brand-mint text-brand-teal-ink' },
+  paused: { label: 'Pausada', tone: 'bg-brand-lilac text-brand-purple-ink' },
+  past_due: { label: 'Pago pendiente', tone: 'bg-brand-rose text-brand-coral-ink' },
+  cancelled: { label: 'Cancelada', tone: 'bg-brand-ink/10 text-brand-ink/70' },
 };
 
 const STATUS_HINTS = {
@@ -107,12 +107,12 @@ function PanelHeader({ count, status }) {
     <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 sm:px-6">
       <div>
         <h2 className="text-lg font-black text-brand-ink">Mis suscripciones</h2>
-        <p className="mt-0.5 text-xs text-brand-ink/50">
+        <p className="mt-0.5 text-xs text-brand-ink/70">
           Tus BOX, la próxima entrega y el detalle de cada plan.
         </p>
       </div>
       {status === 'ready' && count != null ? (
-        <span className="rounded-full bg-brand-cream px-2.5 py-1 text-[11px] font-extrabold text-brand-orange">
+        <span className="rounded-full bg-brand-cream px-2.5 py-1 text-[11px] font-extrabold text-brand-orange-ink">
           {count} suscripción{count === 1 ? '' : 'es'}
         </span>
       ) : null}
@@ -131,7 +131,7 @@ function StatusNote({ status, pausedUntil }) {
   }
   if (status === 'paused') {
     return (
-      <div className="rounded-xl border border-brand-purple/15 bg-brand-lilac/50 px-3 py-2.5 text-xs leading-5 text-brand-purple">
+      <div className="rounded-xl border border-brand-purple/15 bg-brand-lilac/50 px-3 py-2.5 text-xs leading-5 text-brand-purple-ink">
         Tu suscripción está pausada
         {pausedUntil ? ` hasta el ${formatDate(pausedUntil)}` : ''}. Escribinos si querés
         reactivarla.
@@ -140,7 +140,7 @@ function StatusNote({ status, pausedUntil }) {
   }
   if (status === 'past_due') {
     return (
-      <div className="rounded-xl border border-brand-coral/20 bg-brand-rose/60 px-3 py-2.5 text-xs leading-5 text-brand-coral">
+      <div className="rounded-xl border border-brand-coral/20 bg-brand-rose/60 px-3 py-2.5 text-xs leading-5 text-brand-coral-ink">
         Hay un pago pendiente en tu suscripción. Escribinos por WhatsApp para regularizarlo.
       </div>
     );
@@ -157,14 +157,14 @@ function SubscriptionDetailRow({ subscription }) {
       <td colSpan={6} className="px-4 pb-5 pt-1 sm:px-6">
         <div className="grid gap-4 rounded-2xl border border-brand-ink/5 bg-white p-4 lg:grid-cols-[1.25fr_0.75fr]">
           <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/45">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/70">
               Productos de tu BOX
             </p>
             {subscription.items?.length ? (
               <div className="mt-2 overflow-x-auto">
                 <table className="w-full min-w-[320px] text-left text-xs">
                   <thead>
-                    <tr className="border-b border-brand-ink/5 text-[10px] uppercase tracking-wide text-brand-ink/45">
+                    <tr className="border-b border-brand-ink/5 text-[10px] uppercase tracking-wide text-brand-ink/70">
                       <th className="py-1.5 pr-3 font-extrabold">Producto</th>
                       <th className="py-1.5 pr-3 font-extrabold">Cantidad</th>
                       <th className="py-1.5 text-right font-extrabold">Subtotal</th>
@@ -177,7 +177,7 @@ function SubscriptionDetailRow({ subscription }) {
                           {item.name}
                           {item.variant ? ` (${item.variant})` : ''}
                         </td>
-                        <td className="whitespace-nowrap py-2 pr-3 text-brand-ink/60">
+                        <td className="whitespace-nowrap py-2 pr-3 text-brand-ink/70">
                           {itemQuantityLabel(item)}
                         </td>
                         <td className="whitespace-nowrap py-2 text-right font-bold text-brand-ink">
@@ -189,7 +189,7 @@ function SubscriptionDetailRow({ subscription }) {
                 </table>
               </div>
             ) : (
-              <p className="mt-2 text-xs text-brand-ink/50">Sin productos detallados.</p>
+              <p className="mt-2 text-xs text-brand-ink/70">Sin productos detallados.</p>
             )}
           </div>
 
@@ -199,7 +199,7 @@ function SubscriptionDetailRow({ subscription }) {
             ) : null}
 
             <div className="rounded-xl bg-brand-cream/60 px-3 py-2.5 text-xs leading-5 text-brand-ink/65">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-brand-ink/45">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-brand-ink/70">
                 Entrega
               </p>
               {address ? (
@@ -227,13 +227,13 @@ function SubscriptionDetailRow({ subscription }) {
 
             {subscription.deliveries?.length ? (
               <div>
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-brand-ink/45">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-brand-ink/70">
                   Últimas entregas
                 </p>
                 <div className="mt-1.5 overflow-x-auto">
                   <table className="w-full min-w-[280px] text-left text-[11px]">
                     <thead>
-                      <tr className="border-b border-brand-ink/5 text-[10px] uppercase tracking-wide text-brand-ink/45">
+                      <tr className="border-b border-brand-ink/5 text-[10px] uppercase tracking-wide text-brand-ink/70">
                         <th className="py-1 pr-2 font-extrabold">Entrega</th>
                         <th className="py-1 pr-2 font-extrabold">Estado</th>
                         <th className="py-1 text-right font-extrabold">Total</th>
@@ -289,14 +289,14 @@ export default function AccountSubscriptions({ items = [], status = 'idle', site
           <h3 className="text-base font-black text-brand-ink">
             No pudimos cargar tus suscripciones
           </h3>
-          <p className="mt-1 text-sm text-brand-ink/55">
+          <p className="mt-1 text-sm text-brand-ink/70">
             Revisá tu conexión o intentá de nuevo en unos segundos.
           </p>
           {onRetry ? (
             <button
               type="button"
               onClick={onRetry}
-              className="mt-4 inline-flex items-center justify-center rounded-full border border-brand-ink/10 bg-white px-5 py-2.5 text-xs font-extrabold text-brand-ink transition hover:border-brand-orange hover:text-brand-orange"
+              className="mt-4 inline-flex items-center justify-center rounded-full border border-brand-ink/10 bg-white px-5 py-2.5 text-xs font-extrabold text-brand-ink transition hover:border-brand-orange hover:text-brand-orange-ink"
             >
               Reintentar
             </button>
@@ -313,27 +313,27 @@ export default function AccountSubscriptions({ items = [], status = 'idle', site
       {!items.length ? (
         <div className="border-t border-brand-ink/5 p-6 sm:p-10">
           <div className="mx-auto max-w-md text-center">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-lilac text-brand-purple">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-lilac text-brand-purple-ink">
               <PawIcon className="h-6 w-6" />
             </span>
             <h3 className="mt-3 text-lg font-black text-brand-ink">
               Todavía no tenés suscripciones
             </h3>
-            <p className="mt-1.5 text-sm leading-6 text-brand-ink/60">
+            <p className="mt-1.5 text-sm leading-6 text-brand-ink/70">
               Cuando te suscribas usando tu DNI, teléfono o email, tu BOX va a aparecer acá con su
               próxima entrega y todos los detalles.
             </p>
             <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
               <Link
                 href="/suscripcion"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3 text-sm font-black text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3 text-sm font-black text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral"
               >
                 Ver planes del Club
                 <ArrowIcon />
               </Link>
               <Link
                 href="/suscripcion/personalizada"
-                className="inline-flex items-center justify-center rounded-full border border-brand-purple/20 bg-brand-lilac/50 px-5 py-3 text-sm font-extrabold text-brand-purple transition hover:bg-brand-lilac"
+                className="inline-flex items-center justify-center rounded-full border border-brand-purple/20 bg-brand-lilac/50 px-5 py-3 text-sm font-extrabold text-brand-purple-ink transition hover:bg-brand-lilac"
               >
                 Armar mi BOX a medida
               </Link>
@@ -342,13 +342,13 @@ export default function AccountSubscriptions({ items = [], status = 'idle', site
         </div>
       ) : (
         <>
-          <p className="border-t border-brand-ink/5 px-5 py-2 text-[11px] text-brand-ink/45 sm:hidden">
+          <p className="border-t border-brand-ink/5 px-5 py-2 text-[11px] text-brand-ink/70 sm:hidden">
             Deslizá la tabla para ver todas las columnas.
           </p>
           <div className="overflow-x-auto border-t border-brand-ink/5 sm:border-t">
             <table className="w-full min-w-[860px] text-left text-sm">
               <thead>
-                <tr className="bg-brand-cream/50 text-[10px] uppercase tracking-[0.1em] text-brand-ink/50">
+                <tr className="bg-brand-cream/50 text-[10px] uppercase tracking-[0.1em] text-brand-ink/70">
                   <th className="px-4 py-3 font-extrabold sm:px-6">Plan</th>
                   <th className="px-4 py-3 font-extrabold">Estado</th>
                   <th className="px-4 py-3 font-extrabold">Frecuencia</th>
@@ -393,7 +393,7 @@ export default function AccountSubscriptions({ items = [], status = 'idle', site
                           <p className="font-black leading-tight text-brand-ink">
                             {subscription.planName || 'Tu suscripción'}
                           </p>
-                          <p className="mt-0.5 text-xs font-semibold text-brand-ink/45">
+                          <p className="mt-0.5 text-xs font-semibold text-brand-ink/70">
                             N.º {subscription.subscriptionNumber}
                           </p>
                         </td>
@@ -408,7 +408,7 @@ export default function AccountSubscriptions({ items = [], status = 'idle', site
                             {meta.label}
                           </span>
                           {STATUS_HINTS[subscription.status] ? (
-                            <p className="mt-1 text-[11px] font-semibold text-brand-ink/45">
+                            <p className="mt-1 text-[11px] font-semibold text-brand-ink/70">
                               {STATUS_HINTS[subscription.status]}
                             </p>
                           ) : null}
@@ -417,7 +417,7 @@ export default function AccountSubscriptions({ items = [], status = 'idle', site
                           <p className="font-bold text-brand-ink">
                             {frequencyLabel(subscription.frequencyWeeks)}
                           </p>
-                          <p className="mt-0.5 text-xs text-brand-ink/50">
+                          <p className="mt-0.5 text-xs text-brand-ink/70">
                             {frequencyHint(subscription.frequencyWeeks)}
                           </p>
                         </td>
@@ -426,7 +426,7 @@ export default function AccountSubscriptions({ items = [], status = 'idle', site
                             {isCancelled ? `Cancelada el ${deliveryValue}` : deliveryValue}
                           </p>
                           {deliveryHint ? (
-                            <p className="mt-0.5 text-xs text-brand-ink/50">{deliveryHint}</p>
+                            <p className="mt-0.5 text-xs text-brand-ink/70">{deliveryHint}</p>
                           ) : null}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3.5">
@@ -434,7 +434,7 @@ export default function AccountSubscriptions({ items = [], status = 'idle', site
                             {formatCurrency(monthlyAmount)}
                           </p>
                           {subscription.discountApplied ? (
-                            <p className="mt-0.5 text-xs text-brand-teal">
+                            <p className="mt-0.5 text-xs text-brand-teal-ink">
                               {subscription.discountApplied}% OFF aplicado
                             </p>
                           ) : null}
@@ -445,7 +445,7 @@ export default function AccountSubscriptions({ items = [], status = 'idle', site
                               type="button"
                               onClick={() => setExpandedId(isOpen ? '' : id)}
                               aria-expanded={isOpen}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-brand-ink/10 bg-white px-3 py-1.5 text-xs font-extrabold text-brand-ink transition hover:border-brand-orange hover:text-brand-orange"
+                              className="inline-flex items-center gap-1.5 rounded-full border border-brand-ink/10 bg-white px-3 py-1.5 text-xs font-extrabold text-brand-ink transition hover:border-brand-orange hover:text-brand-orange-ink"
                             >
                               {isOpen ? 'Ocultar' : 'Ver detalle'}
                             </button>
@@ -454,7 +454,7 @@ export default function AccountSubscriptions({ items = [], status = 'idle', site
                                 href={whatsappUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 rounded-full bg-brand-mint px-3 py-1.5 text-xs font-extrabold text-brand-teal transition hover:bg-brand-mint/75"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-brand-mint px-3 py-1.5 text-xs font-extrabold text-brand-teal-ink transition hover:bg-brand-mint/75"
                               >
                                 <WhatsAppIcon />
                                 WhatsApp
@@ -462,7 +462,7 @@ export default function AccountSubscriptions({ items = [], status = 'idle', site
                             ) : (
                               <Link
                                 href="/contacto"
-                                className="inline-flex items-center gap-1.5 rounded-full bg-brand-mint px-3 py-1.5 text-xs font-extrabold text-brand-teal transition hover:bg-brand-mint/75"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-brand-mint px-3 py-1.5 text-xs font-extrabold text-brand-teal-ink transition hover:bg-brand-mint/75"
                               >
                                 Consultar
                               </Link>

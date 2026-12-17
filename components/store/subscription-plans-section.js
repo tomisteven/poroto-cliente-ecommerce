@@ -110,12 +110,12 @@ function SubscriptionPlanCard({ plan }) {
       }`}
     >
       {badge ? (
-        <span className="absolute -top-3 left-6 z-10 rounded-full bg-brand-orange px-3 py-1 text-[9px] font-extrabold uppercase tracking-wide text-white shadow-sm">
+        <span className="absolute -top-3 left-6 z-10 rounded-full bg-brand-orange-ink px-3 py-1 text-[9px] font-extrabold uppercase tracking-wide text-white shadow-sm">
           {badge}
         </span>
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
-        <p className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/40">
+        <p className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/70">
           <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
           {plan.category?.name || 'Suscripción'}
         </p>
@@ -123,17 +123,17 @@ function SubscriptionPlanCard({ plan }) {
       <h3 className="mt-3 min-h-[3.25rem] text-xl font-black leading-tight tracking-[-0.02em] text-brand-ink">
         {plan.name}
       </h3>
-      <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-ink/35">
+      <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-ink/70">
         {frequencyLabel(plan)}
       </p>
 
-      <p className="mt-3 min-h-[3rem] text-sm leading-6 text-brand-ink/60">{plan.description}</p>
+      <p className="mt-3 min-h-[3rem] text-sm leading-6 text-brand-ink/70">{plan.description}</p>
 
       <div className="mt-4">
         <p className="text-[2rem] font-black leading-none tracking-[-0.03em] text-brand-ink">
           {planPrice(plan)}
         </p>
-        <p className="mt-1.5 text-xs font-semibold text-brand-ink/45">
+        <p className="mt-1.5 text-xs font-semibold text-brand-ink/70">
           {hasPrice ? pricePeriodLabel(plan) : 'Te cotizamos según los productos'}
         </p>
       </div>
@@ -144,7 +144,7 @@ function SubscriptionPlanCard({ plan }) {
         <ul className="flex-1 space-y-2.5 text-[13px] leading-5 text-brand-ink/75">
           {items.map((item) => (
             <li key={item} className="flex gap-2.5">
-              <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-mint text-brand-teal">
+              <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-mint text-brand-teal-ink">
                 <CheckIcon className="h-2.5 w-2.5" />
               </span>
               <span>{item}</span>
@@ -155,8 +155,10 @@ function SubscriptionPlanCard({ plan }) {
 
       <Link
         href={`/suscripcion/plan/${encodeURIComponent(plan.slug)}`}
-        className={`group/btn mt-6 inline-flex w-full items-center justify-between gap-3 rounded-full px-5 py-3 text-sm font-extrabold text-white transition ${
-          featured ? 'bg-brand-orange hover:bg-brand-orange/90' : 'bg-brand-ink hover:bg-brand-orange'
+        className={`group/btn mt-6 inline-flex w-full items-center justify-between gap-3 rounded-full px-5 py-3 text-sm font-extrabold transition ${
+          featured
+            ? 'bg-brand-orange text-brand-ink hover:bg-brand-orange/90'
+            : 'bg-brand-ink text-white hover:bg-brand-orange-ink'
         }`}
       >
         <span>Quiero este plan</span>
@@ -180,7 +182,7 @@ export default function SubscriptionPlansSection({ section, plans = [], settings
   if (comingSoon) {
     return (
       <section className="container-page py-12 md:py-16">
-        <div className="relative overflow-hidden rounded-[2rem] bg-brand-orange p-6 text-white shadow-lift md:p-10">
+        <div className="relative overflow-hidden rounded-[2rem] bg-brand-orange p-6 text-brand-ink shadow-lift md:p-10">
           <div
             className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/20 blur-3xl"
             aria-hidden="true"
@@ -191,21 +193,21 @@ export default function SubscriptionPlansSection({ section, plans = [], settings
           />
           <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-extrabold uppercase tracking-[0.16em] text-brand-orange">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-extrabold uppercase tracking-[0.16em] text-brand-orange-ink">
                 <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" aria-hidden="true" />
                 {settings.comingSoonBadge || 'Próximamente'}
               </span>
-              <h2 className="mt-4 text-2xl font-black text-balance text-white md:text-4xl">
+              <h2 className="mt-4 text-2xl font-black text-balance text-brand-ink md:text-4xl">
                 {settings.comingSoonTitle || 'Estamos preparando la Suscripción al Club Poroto'}
               </h2>
-              <p className="mt-3 max-w-xl text-sm leading-7 text-white/85">
+              <p className="mt-3 max-w-xl text-sm leading-7 text-brand-ink/80">
                 {settings.comingSoonText ||
                   'Muy pronto vas a poder elegir tu plan y recibir tu pedido en casa.'}
               </p>
             </div>
             <Link
               href="/suscripcion"
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-extrabold text-brand-orange transition hover:-translate-y-0.5 hover:bg-brand-cream"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-extrabold text-brand-orange-ink transition hover:-translate-y-0.5 hover:bg-brand-cream"
             >
               Ver novedades
               <span aria-hidden="true">→</span>
@@ -222,14 +224,14 @@ export default function SubscriptionPlansSection({ section, plans = [], settings
     <section className="container-page py-12 md:py-16">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
-          <p className="inline-flex items-center gap-2 rounded-full border border-brand-orange/20 bg-white/70 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange">
+          <p className="inline-flex items-center gap-2 rounded-full border border-brand-orange/20 bg-white/70 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange-ink">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" aria-hidden="true" />
             BOX semanal · 4 entregas al mes
           </p>
           <h2 className="mt-4 text-3xl font-black tracking-[-0.03em] text-brand-ink md:text-4xl">
             {content.title || 'Suscripción al Club Poroto'}
           </h2>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-brand-ink/55 md:text-base">
+          <p className="mt-3 max-w-xl text-sm leading-6 text-brand-ink/70 md:text-base">
             {content.text || 'Un BOX por semana en tu puerta: 4 entregas al mes con precio mensual.'}
           </p>
         </div>
@@ -244,11 +246,11 @@ export default function SubscriptionPlansSection({ section, plans = [], settings
         </Link>
       </div>
 
-      <div className="mt-6 flex flex-col gap-2 rounded-[1.5rem] bg-brand-orange px-5 py-4 text-white shadow-soft sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div className="mt-6 flex flex-col gap-2 rounded-[1.5rem] bg-brand-orange px-5 py-4 text-brand-ink shadow-soft sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p className="text-sm font-extrabold sm:text-base">
           Suscripción mensual = 1 BOX por semana (4 entregas al mes)
         </p>
-        <p className="text-xs font-semibold leading-5 text-white/90 sm:max-w-md sm:text-right">
+        <p className="text-xs font-semibold leading-5 text-brand-ink/80 sm:max-w-md sm:text-right">
           El precio es mensual y las cantidades de cada plan son por semana. En el BOX a medida
           elegís la frecuencia: cada 1, 2, 4, 6 u 8 semanas.
         </p>
@@ -271,23 +273,23 @@ export default function SubscriptionPlansSection({ section, plans = [], settings
             </span>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-brand-orange/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-brand-orange">
+                <span className="rounded-full bg-brand-orange/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-brand-orange-ink">
                   {discount}% OFF
                 </span>
-                <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/40">
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-ink/70">
                   A tu medida
                 </span>
               </div>
               <h3 className="mt-2 text-lg font-black leading-tight text-brand-ink sm:text-xl">
                 ¿Tu gato tiene gustos propios? Armale su BOX a medida.
               </h3>
-              <p className="mt-1 text-sm leading-6 text-brand-ink/55">
+              <p className="mt-1 text-sm leading-6 text-brand-ink/70">
                 Elegí productos y cantidades, con {discount}% OFF en cada entrega. Vos elegís la
                 frecuencia: cada 1, 2, 4, 6 u 8 semanas.
               </p>
             </div>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-brand-ink px-5 py-2.5 text-xs font-extrabold text-white transition group-hover:bg-brand-orange sm:self-auto">
+          <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-brand-ink px-5 py-2.5 text-xs font-extrabold text-white transition group-hover:bg-brand-orange-ink sm:self-auto">
             Armar su BOX a medida
             <ArrowUpRightIcon className="h-4 w-4" />
           </span>

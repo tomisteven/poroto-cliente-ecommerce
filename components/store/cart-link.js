@@ -32,13 +32,13 @@ export default function CartLink() {
   return (
     <Link
       href="/carrito"
-      className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-brand-ink/10 bg-background text-brand-ink transition hover:border-brand-orange hover:text-brand-orange"
+      className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-brand-ink/10 bg-background text-brand-ink transition hover:border-brand-orange hover:text-brand-orange-ink"
       aria-label="Ir al carrito"
     >
       <BagIcon />
       <span className="sr-only">Ver carrito</span>
       {count > 0 ? (
-        <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-orange px-1 text-[10px] font-extrabold text-white">
+        <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-orange px-1 text-[10px] font-extrabold text-brand-ink">
           {count}
         </span>
       ) : null}
