@@ -10,7 +10,7 @@ export default function QuickAdd({ product, className = '' }) {
 
   if (product.type === 'bulk' || product.hasOptions) {
     return (
-      <Link href={`/producto/${product.slug}`} className={`btn-outline ${className}`}>
+      <Link href={`/producto/${product.slug}`} className={`btn-outline relative ${className}`}>
         {product.type === 'bulk' ? 'Elegir kilos' : 'Elegir presentación'}
         <span className="sr-only"> de {product.name}</span>
       </Link>

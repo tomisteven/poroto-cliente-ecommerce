@@ -67,7 +67,7 @@ export default function ProductCard({ product }) {
   if (SIZE_LABELS[product.breedSize]) chips.push(SIZE_LABELS[product.breedSize]);
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-brand-ink/5 bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-brand-ink/5 bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift">
       <div className="relative aspect-square overflow-hidden border-b border-brand-ink/5 bg-white">
         <ProductCardImage href={`/producto/${product.slug}`} images={images} name={product.name} />
 
@@ -179,7 +179,7 @@ export default function ProductCard({ product }) {
             <Link
               href={`/producto/${product.slug}`}
               aria-label={`Ver detalle de ${product.name}`}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-brand-ink/10 bg-white text-brand-ink transition hover:border-brand-teal-ink hover:bg-brand-teal-ink hover:text-white"
+              className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-brand-ink/10 bg-white text-brand-ink transition hover:border-brand-teal-ink hover:bg-brand-teal-ink hover:text-white"
             >
               <ArrowIcon />
               <span className="sr-only">Ver detalle de {product.name}</span>

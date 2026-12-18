@@ -23,7 +23,7 @@ export default function ProductCardImage({ href, images = [], name = 'Producto' 
 
   if (!items.length) {
     return (
-      <Link href={href} className="flex h-full items-center justify-center text-4xl text-muted" aria-label={name}>
+      <Link href={href} className="relative flex h-full items-center justify-center text-4xl text-muted" aria-label={name}>
         🐾
         <span className="sr-only">Ver producto: {name}</span>
       </Link>
