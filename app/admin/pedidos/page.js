@@ -67,6 +67,7 @@ export default function AdminOrdersPage() {
   const [selected, setSelected] = useState(null);
   const [form, setForm] = useState({ status: '', paymentStatus: '', note: '', internalNotes: '' });
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -122,6 +123,31 @@ export default function AdminOrdersPage() {
       setError(requestError.message);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const deleteOrder = async (order) => {
+    if (!order || deletingId) return;
+    const confirmed = window.confirm(
+      `¿Eliminar definitivamente el pedido ${order.orderNumber}? Esta acción no se puede deshacer.`
+    );
+    if (!confirmed) return;
+    setDeletingId(order._id);
+    setError('');
+    setNotice('');
+    try {
+      await apiFetch(`/api/admin/orders/${order._id}`, { method: 'DELETE' });
+      if (selected?._id === order._id) setSelected(null);
+      setNotice(`Pedido ${order.orderNumber} eliminado.`);
+      if (items.length === 1 && page > 1) {
+        setPage((current) => current - 1);
+      } else {
+        setReloadKey((value) => value + 1);
+      }
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setDeletingId('');
     }
   };
 
@@ -228,8 +254,20 @@ export default function AdminOrdersPage() {
                       <p className="mt-1 text-xs text-muted">{label(PAYMENT_METHODS, order.paymentMethod)}</p>
                     </td>
                     <td className="px-4 py-3 text-right font-bold">{formatCurrency(order.totals?.total)}</td>
-                    <td className="px-4 py-3 text-right">
-                      <button type="button" onClick={() => openOrder(order)} className="btn-outline px-3 py-2 text-xs">Ver</button>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button type="button" onClick={() => openOrder(order)} className="btn-outline px-3 py-2 text-xs">Ver</button>
+                        {order.status === 'cancelado' ? (
+                          <button
+                            type="button"
+                            onClick={() => deleteOrder(order)}
+                            disabled={deletingId === order._id}
+                            className="rounded-button border border-error/30 px-3 py-2 text-xs font-semibold text-error transition hover:border-error hover:bg-error/5 disabled:opacity-50"
+                          >
+                            {deletingId === order._id ? 'Eliminando...' : 'Eliminar'}
+                          </button>
+                        ) : null}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -258,8 +296,18 @@ export default function AdminOrdersPage() {
         }
         footer={(
           <>
+            {selected?.status === 'cancelado' ? (
+              <button
+                type="button"
+                onClick={() => deleteOrder(selected)}
+                disabled={deletingId === selected._id || saving}
+                className="mr-auto rounded-button border border-error/40 px-4 py-2 text-xs font-bold text-error transition hover:border-error hover:bg-error/5 disabled:opacity-50"
+              >
+                {deletingId === selected._id ? 'Eliminando...' : 'Eliminar pedido cancelado'}
+              </button>
+            ) : null}
             <button type="button" onClick={() => setSelected(null)} className="btn-outline">Cancelar</button>
-            <button type="button" onClick={saveOrder} disabled={saving} className="btn-primary">{saving ? 'Guardando...' : 'Guardar cambios'}</button>
+            <button type="button" onClick={saveOrder} disabled={saving || deletingId === selected?._id} className="btn-primary">{saving ? 'Guardando...' : 'Guardar cambios'}</button>
           </>
         )}
       >
