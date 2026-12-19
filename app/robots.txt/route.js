@@ -10,6 +10,7 @@ const DEFAULT_DISALLOW = [
   '/checkout',
   '/cuenta',
   '/pedido',
+  '/seguimiento/',
   '/buscar',
   '/*?*',
 ];

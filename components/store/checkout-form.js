@@ -8,6 +8,8 @@ import { apiFetch } from '@/lib/api';
 import { cartPayload, cartSubtotal, cartWeight, useCartStore } from '@/lib/cart-store';
 import { useAuthStore } from '@/lib/auth-store';
 import { formatCurrency, formatNumber } from '@/lib/format';
+import { saveOrderVerification, trackingPath } from '@/lib/order-tracking';
+import { SITE_URL } from '@/lib/seo';
 import LocationPicker from '@/components/store/location-picker';
 import Spinner from '@/components/ui/spinner';
 
@@ -147,6 +149,8 @@ function buildWhatsAppOrderMessage({ order, intro }) {
     lines.push('');
     lines.push(`Notas: ${order.notes}`);
   }
+  lines.push('');
+  lines.push(`Seguí tu pedido en tiempo real: ${SITE_URL}/seguimiento/${order.orderNumber}`);
   return lines.join('\n');
 }
 
@@ -356,14 +360,12 @@ export default function CheckoutForm({ settings }) {
           >
             Abrir WhatsApp
           </a>
-          {whatsappSent.email ? (
-            <Link
-              href={`/pedido/${whatsappSent.reference}?email=${encodeURIComponent(whatsappSent.email)}`}
-              className="btn-outline mt-2 block w-full text-center"
-            >
-              Ver estado del pedido
-            </Link>
-          ) : null}
+          <Link
+            href={trackingPath(whatsappSent.reference, whatsappSent.email)}
+            className="btn-outline mt-2 block w-full text-center"
+          >
+            Ver estado del pedido
+          </Link>
           <button
             type="button"
             onClick={() => {
@@ -383,7 +385,9 @@ export default function CheckoutForm({ settings }) {
   }
 
   if (pendingPayment) {
-    const orderQuery = `?email=${encodeURIComponent(pendingPayment.email || '')}`;
+    const trackingUrl = trackingPath(pendingPayment.orderNumber, pendingPayment.email);
+    const withPaymentResult = (result) =>
+      `${trackingUrl}${trackingUrl.includes('?') ? '&' : '?'}pago=${result}`;
     return (
       <div className="mx-auto max-w-2xl space-y-4">
         <div className="surface-card p-6 sm:p-7">
@@ -422,10 +426,10 @@ export default function CheckoutForm({ settings }) {
             email={pendingPayment.email}
             customer={pendingPayment.customer}
             onApproved={() => {
-              router.push(`/pedido/${pendingPayment.orderNumber}${orderQuery}&pago=exitoso`);
+              router.push(withPaymentResult('exitoso'));
             }}
             onPending={() => {
-              router.push(`/pedido/${pendingPayment.orderNumber}${orderQuery}&pago=pendiente`);
+              router.push(withPaymentResult('pendiente'));
             }}
           />
         </div>
@@ -551,6 +555,8 @@ export default function CheckoutForm({ settings }) {
         });
 
         const order = data.order;
+        const verification = order.customer?.email || customer.phone || customer.email || '';
+        saveOrderVerification(order.orderNumber, verification);
         const message = buildWhatsAppOrderMessage({
           order,
           intro: settings?.checkout?.whatsappMessage || '',
@@ -607,10 +613,12 @@ export default function CheckoutForm({ settings }) {
       }
 
       if (data.payment?.mode === 'brick' && data.payment?.publicKey) {
+        const orderVerification = data.order.customer?.email || customer.email;
+        saveOrderVerification(data.order.orderNumber, orderVerification);
         setPendingPayment({
           orderNumber: data.order.orderNumber,
           total: data.order.totals?.total,
-          email: data.order.customer?.email || customer.email,
+          email: orderVerification,
           publicKey: data.payment.publicKey,
           customer: {
             firstName: customer.firstName,
@@ -623,7 +631,7 @@ export default function CheckoutForm({ settings }) {
         return;
       }
 
-      router.push(`/pedido/${data.order.orderNumber}?email=${encodeURIComponent(customer.email)}`);
+      router.push(trackingPath(data.order.orderNumber, customer.email));
     } catch (err) {
       if (waWindow && !waWindow.closed) waWindow.close();
       setError(err.message);

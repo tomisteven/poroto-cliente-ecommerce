@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import HomeSections from '@/components/store/home-sections';
+import OrderTrackingCta from '@/components/store/order-tracking-cta';
 import { getPublicSettings } from '@/lib/settings';
 import { getStoreHome } from '@/lib/storefront';
 import { SITE_KEYWORDS, buildMetadata } from '@/lib/seo';
@@ -84,6 +85,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <OrderTrackingCta />
 
       <section className="container-page py-14">
         <div className="grid gap-4 md:grid-cols-3">

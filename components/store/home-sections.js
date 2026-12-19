@@ -1,10 +1,12 @@
 import Link from 'next/link';
+import { Fragment } from 'react';
 import { optimizedImageSrcSet, optimizedImageUrl } from '@/lib/images';
 import ProductCarousel from './product-carousel';
 import NewsletterForm from './newsletter-form';
 import BrandsSection from './brands-section';
 import CategoriesSection from './categories-section';
 import HeroCarousel from './hero-carousel';
+import OrderTrackingCta from './order-tracking-cta';
 import SubscriptionPlansSection from './subscription-plans-section';
 import SubscriptionSpotlight from './subscription-spotlight';
 import PromoGrid from './promo-grid';
@@ -763,89 +765,94 @@ function MarqueeSection({ section }) {
   );
 }
 
+function renderHomeSection(section, settings) {
+  switch (section.type) {
+    case 'hero':
+      return <HeroCarousel section={section} settings={settings} />;
+    case 'benefits':
+      return <Benefits section={section} />;
+    case 'howToBuy':
+      return <HowToBuy section={section} />;
+    case 'subscriptionSpotlight':
+      return <SubscriptionSpotlight section={section} />;
+    case 'featuredCategories':
+      return <CategoriesSection section={section} />;
+    case 'featuredProducts':
+      return (
+        <ProductCarousel
+          products={section.data?.products || []}
+          title={section.content?.title || 'Destacados'}
+          subtitle="Más elegidos por el público"
+          href="/productos"
+          linkLabel="Ver todos"
+          tone="orange"
+        />
+      );
+    case 'offers':
+      return (
+        <ProductCarousel
+          products={section.data?.products || []}
+          title={section.content?.title || 'Ofertas de la semana'}
+          subtitle="Ofertas"
+          href="/ofertas"
+          linkLabel="Ver ofertas"
+          tone="coral"
+          band
+        />
+      );
+    case 'newProducts':
+      return (
+        <ProductCarousel
+          products={section.data?.products || []}
+          title={section.content?.title || 'Novedades'}
+          subtitle="Recién llegados"
+          href="/productos"
+          linkLabel="Ver novedades"
+          tone="teal"
+        />
+      );
+    case 'subscriptionPlans':
+      return (
+        <SubscriptionPlansSection
+          section={section}
+          plans={section.data?.plans || []}
+          settings={section.data?.settings || {}}
+        />
+      );
+    case 'brands':
+      return <BrandsSection section={section} />;
+    case 'midBanner':
+      return <PromoGrid section={section} />;
+    case 'textImage':
+      return <TextImage section={section} />;
+    case 'kineticText':
+      return <KineticText section={section} />;
+    case 'marquee':
+      return <MarqueeSection section={section} />;
+    case 'testimonials':
+      return <Testimonials section={section} />;
+    case 'faqs':
+      return <Faqs section={section} />;
+    case 'map':
+      return <MapSection section={section} settings={settings} />;
+    case 'newsletter':
+      return <NewsletterSection section={section} />;
+    default:
+      return null;
+  }
+}
+
 export default function HomeSections({ sections = [], settings }) {
+  const heroIndex = sections.findIndex((section) => section.type === 'hero');
   return (
     <div className="home-canvas">
-      {sections.map((section) => {
-        switch (section.type) {
-          case 'hero':
-            return <HeroCarousel key={section.id} section={section} settings={settings} />;
-          case 'benefits':
-            return <Benefits key={section.id} section={section} />;
-          case 'howToBuy':
-            return <HowToBuy key={section.id} section={section} />;
-          case 'subscriptionSpotlight':
-            return <SubscriptionSpotlight key={section.id} section={section} />;
-          case 'featuredCategories':
-            return <CategoriesSection key={section.id} section={section} />;
-          case 'featuredProducts':
-            return (
-              <ProductCarousel
-                key={section.id}
-                products={section.data?.products || []}
-                title={section.content?.title || 'Destacados'}
-                subtitle="Más elegidos por el público"
-                href="/productos"
-                linkLabel="Ver todos"
-                tone="orange"
-              />
-            );
-          case 'offers':
-            return (
-              <ProductCarousel
-                key={section.id}
-                products={section.data?.products || []}
-                title={section.content?.title || 'Ofertas de la semana'}
-                subtitle="Ofertas"
-                href="/ofertas"
-                linkLabel="Ver ofertas"
-                tone="coral"
-                band
-              />
-            );
-          case 'newProducts':
-            return (
-              <ProductCarousel
-                key={section.id}
-                products={section.data?.products || []}
-                title={section.content?.title || 'Novedades'}
-                subtitle="Recién llegados"
-                href="/productos"
-                linkLabel="Ver novedades"
-                tone="teal"
-              />
-            );
-          case 'subscriptionPlans':
-            return (
-              <SubscriptionPlansSection
-                key={section.id}
-                section={section}
-                plans={section.data?.plans || []}
-                settings={section.data?.settings || {}}
-              />
-            );
-          case 'brands':
-            return <BrandsSection key={section.id} section={section} />;
-          case 'midBanner':
-            return <PromoGrid key={section.id} section={section} />;
-          case 'textImage':
-            return <TextImage key={section.id} section={section} />;
-          case 'kineticText':
-            return <KineticText key={section.id} section={section} />;
-          case 'marquee':
-            return <MarqueeSection key={section.id} section={section} />;
-          case 'testimonials':
-            return <Testimonials key={section.id} section={section} />;
-          case 'faqs':
-            return <Faqs key={section.id} section={section} />;
-          case 'map':
-            return <MapSection key={section.id} section={section} settings={settings} />;
-          case 'newsletter':
-            return <NewsletterSection key={section.id} section={section} />;
-          default:
-            return null;
-        }
-      })}
+      {heroIndex === -1 ? <OrderTrackingCta /> : null}
+      {sections.map((section, index) => (
+        <Fragment key={section.id || `${section.type}-${index}`}>
+          {renderHomeSection(section, settings)}
+          {index === heroIndex ? <OrderTrackingCta /> : null}
+        </Fragment>
+      ))}
     </div>
   );
 }

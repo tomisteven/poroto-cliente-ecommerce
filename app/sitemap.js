@@ -11,6 +11,7 @@ const STATIC_PAGES = [
   { path: '/blog', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/contacto', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/envios', changeFrequency: 'monthly', priority: 0.6 },
+  { path: '/seguimiento', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/preguntas-frecuentes', changeFrequency: 'monthly', priority: 0.6 },
 ];
 

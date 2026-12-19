@@ -218,6 +218,18 @@ export default function CategoryNav({ categories = [], extraItems = [], embedded
           </Link>
 
           <Link
+            href="/seguimiento"
+            className="hidden shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-extrabold text-brand-ink/75 transition hover:bg-brand-cream hover:text-brand-ink sm:inline-flex"
+            aria-current={pathname?.startsWith('/seguimiento') ? 'page' : undefined}
+          >
+            <span
+              className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-teal"
+              aria-hidden="true"
+            />
+            Seguí tu pedido
+          </Link>
+
+          <Link
             href="/suscripcion"
             aria-current={pathname?.startsWith('/suscripcion') ? 'page' : undefined}
             className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-brand-orange to-brand-coral px-2.5 py-1.5 text-[11px] font-black text-brand-ink shadow-[0_12px_25px_-14px_rgba(252,139,44,0.9)] transition hover:brightness-105 sm:gap-1.5 sm:px-4 sm:text-[13px]"

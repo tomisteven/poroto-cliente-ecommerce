@@ -8,6 +8,7 @@ import AccountSubscriptions from './account-subscriptions';
 import { apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import { formatCurrency, formatDate } from '@/lib/format';
+import { trackingPath } from '@/lib/order-tracking';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import Spinner from '@/components/ui/spinner';
 
@@ -497,9 +498,10 @@ function OrdersPanel({ orders = [], status, user, onRetry }) {
               </thead>
               <tbody className="divide-y divide-brand-ink/5">
                 {orders.map((order) => {
-                  const detailHref = `/pedido/${order.orderNumber}${
-                    user?.email ? `?email=${encodeURIComponent(user.email)}` : ''
-                  }`;
+                  const detailHref = trackingPath(
+                    order.orderNumber,
+                    order.customer?.email || user?.email || ''
+                  );
                   return (
                     <tr
                       key={order._id || order.orderNumber}

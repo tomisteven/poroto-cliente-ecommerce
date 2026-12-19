@@ -80,7 +80,12 @@ export default async function SiteFooter() {
           <p className="text-sm font-bold uppercase tracking-wide text-text">Institucional</p>
           <ul className="mt-4 space-y-2 text-sm">
             <li>
-              <Link href="/suscripcion" className="font-semibold text-primary-ink transition hover:underline">
+              <Link href="/seguimiento" className="font-semibold text-primary-ink transition hover:underline">
+                Seguí tu pedido
+              </Link>
+            </li>
+            <li>
+              <Link href="/suscripcion" className="text-muted transition hover:text-primary-ink">
                 Suscripción al Club Poroto
               </Link>
             </li>
