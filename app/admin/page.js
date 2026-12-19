@@ -19,6 +19,7 @@ const ORDER_STATUS_LABELS = {
 
 const QUICK_LINKS = [
   { href: '/admin/catalogo/productos/nuevo', label: 'Nuevo producto' },
+  { href: '/admin/precios-kg', label: 'Precios por kg' },
   { href: '/admin/pedidos', label: 'Ver pedidos' },
   { href: '/admin/contenido', label: 'Editar contenido' },
   { href: '/admin/configuracion', label: 'Configuración' },

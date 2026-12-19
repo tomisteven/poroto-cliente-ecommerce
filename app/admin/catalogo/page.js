@@ -722,6 +722,9 @@ export default function CatalogPage() {
         description="Gestioná productos por unidad y fraccionados, su stock, precios, imágenes y SEO."
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <Link href="/admin/precios-kg" className="btn-outline px-4 py-2 text-xs">
+              Precios por kg
+            </Link>
             <Link
               href="/admin/catalogo/ordenar"
               className="btn-outline px-4 py-2 text-xs"
