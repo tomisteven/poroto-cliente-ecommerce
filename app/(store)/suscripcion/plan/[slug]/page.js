@@ -63,7 +63,7 @@ export default async function SubscriptionPlanPage({ params }) {
     { name: 'Suscripciones', url: '/suscripcion' },
     { name: plan.name, url: `/suscripcion/plan/${plan.slug}` },
   ]);
-  const planJsonLd = buildSubscriptionPlanJsonLd(plan);
+  const planJsonLd = buildSubscriptionPlanJsonLd(plan, { site, subscriptionSettings });
 
   return (
     <div className="bg-brand-cream">

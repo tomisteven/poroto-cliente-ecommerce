@@ -97,7 +97,7 @@ export default async function ProductPage({ params }) {
   const site = settings?.site || {};
   const shipping = site.shipping || {};
   const payments = site.payments || {};
-  const productJsonLd = buildProductJsonLd(product);
+  const productJsonLd = buildProductJsonLd(product, settings);
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: 'Inicio', url: '/' },
     { name: 'Productos', url: '/productos' },
