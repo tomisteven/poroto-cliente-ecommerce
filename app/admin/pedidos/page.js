@@ -185,11 +185,15 @@ export default function AdminOrdersPage() {
             <label className="field-label" htmlFor="orders-search">Buscar</label>
             <input
               id="orders-search"
+              type="search"
               value={filters.search}
               onChange={(event) => updateFilter('search', event.target.value)}
-              placeholder="Nº pedido, nombre o email"
+              placeholder="N° de pedido, DNI, email o teléfono"
               className="field-input"
             />
+            <p className="mt-1 text-[11px] leading-4 text-muted">
+              Podés escribir el DNI con o sin puntos y el teléfono con o sin guiones.
+            </p>
           </div>
           <div>
             <label className="field-label" htmlFor="orders-status">Estado</label>
@@ -218,7 +222,14 @@ export default function AdminOrdersPage() {
       {loading ? <Spinner label="Cargando pedidos..." /> : null}
 
       {!loading && items.length === 0 ? (
-        <EmptyState title="No hay pedidos" description="Cuando ingrese un pedido aparecerá acá." />
+        <EmptyState
+          title="No hay pedidos"
+          description={
+            filters.search || filters.status || filters.paymentStatus || filters.paymentMethod
+              ? 'No encontramos pedidos con esos filtros. Probá con otro N° de pedido, DNI, email o teléfono.'
+              : 'Cuando ingrese un pedido aparecerá acá.'
+          }
+        />
       ) : null}
 
       {!loading && items.length ? (
@@ -245,7 +256,15 @@ export default function AdminOrdersPage() {
                     </td>
                     <td className="px-4 py-3">
                       <p className="font-semibold">{order.customer?.firstName} {order.customer?.lastName}</p>
-                      <p className="text-xs text-muted">{order.customer?.email || order.customer?.phone}</p>
+                      <p className="text-xs text-muted">{order.customer?.email || 'Sin email'}</p>
+                      <p className="text-xs text-muted">
+                        {[
+                          order.customer?.phone,
+                          order.customer?.dni ? `DNI ${order.customer.dni}` : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ') || 'Sin teléfono'}
+                      </p>
                     </td>
                     <td className="px-4 py-3 text-xs">{order.deliveryMethod === 'pickup' ? 'Retiro' : 'Envío'}</td>
                     <td className="px-4 py-3"><Badge tone={STATUS_TONES[order.status]}>{label(ORDER_STATUS, order.status)}</Badge></td>
