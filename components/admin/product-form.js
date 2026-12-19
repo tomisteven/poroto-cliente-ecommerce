@@ -889,7 +889,7 @@ export default function ProductForm({ productId }) {
                         checked={Boolean(form.saleByKg)}
                         onChange={(event) => setField('saleByKg', event.target.checked)}
                       />
-                      Vender también por kilo en suscripciones
+                      Vender también por kilo en la tienda y suscripciones
                     </label>
                     {form.saleByKg ? (
                       <>

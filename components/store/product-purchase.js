@@ -149,6 +149,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
   const [quantity, setQuantity] = useState(1);
   const [mode, setMode] = useState('kg');
   const [bulkView, setBulkView] = useState(hasOptions ? 'bags' : 'kg');
+  const [unitMode, setUnitMode] = useState('unit');
   const [kg, setKg] = useState(Number(product.bulkMinKg ?? bulkConfig.minKg ?? 0.5));
   const [amount, setAmount] = useState(Number(product.bulkMinAmount ?? bulkConfig.minAmount ?? 1000));
   const [added, setAdded] = useState(false);
@@ -159,6 +160,9 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
   const minKg = Number(product.bulkMinKg ?? bulkConfig.minKg ?? 0.5);
   const stepKg = Number(product.bulkStepKg ?? bulkConfig.stepKg ?? 0.5) || 0.5;
   const pricePerKg = Number(product.pricePerKg) || 0;
+  const sellUnitByKg = product.type !== 'bulk' && Boolean(product.saleByKg) && pricePerKg > 0;
+  const kgStock = Number(product.stockKg) || 0;
+  const kgInStock = kgStock > 0;
   const unitPrice = Number(product.effectivePrice) || 0;
   const unitCompareAt = !hasOptions && product.onOffer ? Number(product.price) || 0 : 0;
   const unitSavings = product.onOffer ? Math.max(unitCompareAt - unitPrice, 0) : 0;
@@ -461,156 +465,272 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
     );
   }
 
-  if (hasOptions) {
-    return (
-      <div className="overflow-hidden rounded-[1.6rem] border border-white/80 bg-white shadow-soft">
-        <div className="p-4 sm:p-5">
-          <PriceHeader
-            price={optionPrice}
-            inStock={optionInStock}
-            stock={optionStock}
-          />
+  const showUnitKgMode = sellUnitByKg && unitMode === 'kg';
 
-          <OptionSelector
-            options={options}
-            value={selectedOption?.id}
-            onChange={selectOption}
-            product={product}
-          />
+  const unitModeToggle = sellUnitByKg ? (
+    <div className="mt-4 flex rounded-full border border-brand-ink/5 bg-brand-cream p-1">
+      <button
+        type="button"
+        onClick={() => setUnitMode('unit')}
+        className={`flex-1 rounded-full px-3 py-2 text-xs font-extrabold transition ${
+          unitMode === 'unit' ? 'bg-white text-brand-orange-ink shadow-sm' : 'text-brand-ink/70'
+        }`}
+      >
+        {hasOptions ? 'En bolsa' : 'Por unidad'}
+      </button>
+      <button
+        type="button"
+        onClick={() => setUnitMode('kg')}
+        className={`flex-1 rounded-full px-3 py-2 text-xs font-extrabold transition ${
+          unitMode === 'kg' ? 'bg-white text-brand-orange-ink shadow-sm' : 'text-brand-ink/70'
+        }`}
+      >
+        Por kilos
+      </button>
+    </div>
+  ) : null;
 
-          {optionQuantityBox}
-          {optionTotalBox}
-
-          <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
-            <button
-              type="button"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={!selectedOption || !optionInStock}
-              onClick={() => {
-                addUnit(product, quantity, { ...selectedOption, stock: optionStock });
-                notifyAdded();
-              }}
-            >
-              {added ? 'Agregado al carrito' : optionInStock ? 'Agregar al carrito' : 'Sin stock'}
-              {!added && optionInStock ? <span aria-hidden="true">→</span> : null}
-            </button>
-            <Link
-              href="/carrito"
-              className="inline-flex items-center justify-center rounded-full border border-brand-ink/10 bg-white px-4 py-3 text-sm font-extrabold text-brand-ink transition hover:border-brand-teal hover:text-brand-teal-ink"
-            >
-              Ver carrito
-            </Link>
-          </div>
+  const unitKgBlock = (
+    <>
+      <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-brand-ink/5 bg-brand-cream/60 px-3 py-2.5">
+        <div>
+          <label className="block text-xs font-extrabold text-brand-ink" htmlFor="unit-bulk-kg">
+            Cantidad
+          </label>
+          <p className="mt-0.5 text-[11px] text-muted">
+            Mín. {formatNumber(minKg)} kg · pasos de {formatNumber(stepKg)} kg
+          </p>
         </div>
-
-        <div className="border-t border-brand-ink/5 bg-brand-cream/60 p-4 sm:p-5">
-          <ProductShippingPayments
-            product={product}
-            settings={settings}
-            subtotal={optionSubtotal}
-            weightKg={optionWeightKg * quantity}
-            embedded
+        <QuantityBox>
+          <StepButton
+            label="Restar kilos"
+            onClick={() => setKg((value) => Math.max(value - stepKg, minKg))}
+          >
+            −
+          </StepButton>
+          <input
+            id="unit-bulk-kg"
+            type="number"
+            min={minKg}
+            step={stepKg}
+            value={kg}
+            onChange={(event) => setKg(Number(event.target.value) || minKg)}
+            onFocus={(event) => event.target.select()}
+            className="h-10 w-14 border-x border-brand-ink/10 bg-white text-center text-sm font-black text-brand-ink outline-none focus:bg-brand-cream"
+            aria-label="Kilos"
           />
-        </div>
+          <StepButton
+            label="Sumar kilos"
+            onClick={() => setKg((value) => value + stepKg)}
+          >
+            +
+          </StepButton>
+        </QuantityBox>
       </div>
-    );
-  }
+
+      <div className="mt-3 flex items-end justify-between gap-3 rounded-2xl bg-brand-sun/40 p-3.5">
+        <div>
+          <p className="text-sm font-black text-brand-ink">Total estimado</p>
+          <p className="mt-0.5 text-[11px] text-brand-ink/70">
+            {formatNumber(calculatedKg)} kg · {formatCurrency(pricePerKg)}/kg
+          </p>
+        </div>
+        <p className="text-2xl font-black leading-none text-brand-ink">
+          {formatCurrency(bulkSubtotal)}
+        </p>
+      </div>
+
+      <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
+        <button
+          type="button"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={!kgInStock}
+          onClick={() => {
+            addBulk(product, calculatedKg);
+            notifyAdded();
+          }}
+        >
+          {added ? 'Agregado al carrito' : kgInStock ? 'Agregar al carrito' : 'Sin stock'}
+          {!added && kgInStock ? <span aria-hidden="true">→</span> : null}
+        </button>
+        <Link
+          href="/carrito"
+          className="inline-flex items-center justify-center rounded-full border border-brand-ink/10 bg-white px-4 py-3 text-sm font-extrabold text-brand-ink transition hover:border-brand-teal hover:text-brand-teal-ink"
+        >
+          Ver carrito
+        </Link>
+      </div>
+    </>
+  );
 
   return (
     <div className="overflow-hidden rounded-[1.6rem] border border-white/80 bg-white shadow-soft">
       <div className="p-4 sm:p-5">
-        <PriceHeader
-          price={unitPrice}
-          compareAt={unitCompareAt}
-          savings={unitSavings}
-          discountPercent={unitDiscountPercent}
-          inStock={product.inStock}
-          stock={product.stock}
-        />
+        {showUnitKgMode ? (
+          <PriceHeader
+            price={pricePerKg}
+            suffix="/kg"
+            inStock={kgInStock}
+            stock={kgStock}
+          />
+        ) : hasOptions ? (
+          <PriceHeader price={optionPrice} inStock={optionInStock} stock={optionStock} />
+        ) : (
+          <PriceHeader
+            price={unitPrice}
+            compareAt={unitCompareAt}
+            savings={unitSavings}
+            discountPercent={unitDiscountPercent}
+            inStock={product.inStock}
+            stock={product.stock}
+          />
+        )}
 
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-brand-ink/5 bg-brand-cream/60 px-3 py-2.5">
-          <div className="min-w-0">
-            <label className="block text-xs font-extrabold text-brand-ink" htmlFor="quantity">
-              Cantidad
-            </label>
-            <p className="mt-0.5 text-[11px] text-muted">Elegí cuántas unidades querés</p>
-          </div>
-          <QuantityBox>
-            <StepButton
-              label="Restar unidad"
-              onClick={() =>
-                changeQuantity(quantity - 1, Number(product.stock) > 0 ? Number(product.stock) : undefined)
-              }
-              disabled={quantity <= 1}
-            >
-              −
-            </StepButton>
-            <input
-              id="quantity"
-              type="number"
-              min="1"
-              max={Number(product.stock) > 0 ? Number(product.stock) : undefined}
-              value={quantity}
-              onChange={(event) =>
-                changeQuantity(
-                  event.target.value,
-                  Number(product.stock) > 0 ? Number(product.stock) : undefined
-                )
-              }
-              onFocus={(event) => event.target.select()}
-              className="h-10 w-12 border-x border-brand-ink/10 bg-white text-center text-sm font-black text-brand-ink outline-none focus:bg-brand-cream"
+        {unitModeToggle}
+
+        {showUnitKgMode ? unitKgBlock : null}
+
+        {!showUnitKgMode && hasOptions ? (
+          <>
+            <OptionSelector
+              options={options}
+              value={selectedOption?.id}
+              onChange={selectOption}
+              product={product}
             />
-            <StepButton
-              label="Sumar unidad"
-              onClick={() =>
-                changeQuantity(quantity + 1, Number(product.stock) > 0 ? Number(product.stock) : undefined)
-              }
-            >
-              +
-            </StepButton>
-          </QuantityBox>
-        </div>
 
-        <div className="mt-3 flex items-end justify-between gap-3 rounded-2xl bg-brand-sun/40 p-3.5">
-          <div>
-            <p className="text-sm font-black text-brand-ink">Total</p>
-            <p className="mt-0.5 text-[11px] text-brand-ink/70">
-              {quantity} {quantity === 1 ? 'unidad' : 'unidades'} · {formatCurrency(unitPrice)} c/u
-            </p>
-          </div>
-          <p className="text-2xl font-black leading-none text-brand-ink">
-            {formatCurrency(unitPrice * quantity)}
-          </p>
-        </div>
+            {optionQuantityBox}
+            {optionTotalBox}
 
-        <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
-          <button
-            type="button"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
-            disabled={!product.inStock}
-            onClick={() => {
-              addUnit(product, quantity);
-              notifyAdded();
-            }}
-          >
-            {added ? 'Agregado al carrito' : product.inStock ? 'Agregar al carrito' : 'Sin stock'}
-            {!added && product.inStock ? <span aria-hidden="true">→</span> : null}
-          </button>
-          <Link
-            href="/carrito"
-            className="inline-flex items-center justify-center rounded-full border border-brand-ink/10 bg-white px-4 py-3 text-sm font-extrabold text-brand-ink transition hover:border-brand-teal hover:text-brand-teal-ink"
-          >
-            Ver carrito
-          </Link>
-        </div>
+            <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
+              <button
+                type="button"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={!selectedOption || !optionInStock}
+                onClick={() => {
+                  addUnit(product, quantity, { ...selectedOption, stock: optionStock });
+                  notifyAdded();
+                }}
+              >
+                {added ? 'Agregado al carrito' : optionInStock ? 'Agregar al carrito' : 'Sin stock'}
+                {!added && optionInStock ? <span aria-hidden="true">→</span> : null}
+              </button>
+              <Link
+                href="/carrito"
+                className="inline-flex items-center justify-center rounded-full border border-brand-ink/10 bg-white px-4 py-3 text-sm font-extrabold text-brand-ink transition hover:border-brand-teal hover:text-brand-teal-ink"
+              >
+                Ver carrito
+              </Link>
+            </div>
+          </>
+        ) : null}
+
+        {!showUnitKgMode && !hasOptions ? (
+          <>
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-brand-ink/5 bg-brand-cream/60 px-3 py-2.5">
+              <div className="min-w-0">
+                <label className="block text-xs font-extrabold text-brand-ink" htmlFor="quantity">
+                  Cantidad
+                </label>
+                <p className="mt-0.5 text-[11px] text-muted">Elegí cuántas unidades querés</p>
+              </div>
+              <QuantityBox>
+                <StepButton
+                  label="Restar unidad"
+                  onClick={() =>
+                    changeQuantity(
+                      quantity - 1,
+                      Number(product.stock) > 0 ? Number(product.stock) : undefined
+                    )
+                  }
+                  disabled={quantity <= 1}
+                >
+                  −
+                </StepButton>
+                <input
+                  id="quantity"
+                  type="number"
+                  min="1"
+                  max={Number(product.stock) > 0 ? Number(product.stock) : undefined}
+                  value={quantity}
+                  onChange={(event) =>
+                    changeQuantity(
+                      event.target.value,
+                      Number(product.stock) > 0 ? Number(product.stock) : undefined
+                    )
+                  }
+                  onFocus={(event) => event.target.select()}
+                  className="h-10 w-12 border-x border-brand-ink/10 bg-white text-center text-sm font-black text-brand-ink outline-none focus:bg-brand-cream"
+                />
+                <StepButton
+                  label="Sumar unidad"
+                  onClick={() =>
+                    changeQuantity(
+                      quantity + 1,
+                      Number(product.stock) > 0 ? Number(product.stock) : undefined
+                    )
+                  }
+                >
+                  +
+                </StepButton>
+              </QuantityBox>
+            </div>
+
+            <div className="mt-3 flex items-end justify-between gap-3 rounded-2xl bg-brand-sun/40 p-3.5">
+              <div>
+                <p className="text-sm font-black text-brand-ink">Total</p>
+                <p className="mt-0.5 text-[11px] text-brand-ink/70">
+                  {quantity} {quantity === 1 ? 'unidad' : 'unidades'} ·{' '}
+                  {formatCurrency(unitPrice)} c/u
+                </p>
+              </div>
+              <p className="text-2xl font-black leading-none text-brand-ink">
+                {formatCurrency(unitPrice * quantity)}
+              </p>
+            </div>
+
+            <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
+              <button
+                type="button"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={!product.inStock}
+                onClick={() => {
+                  addUnit(product, quantity);
+                  notifyAdded();
+                }}
+              >
+                {added ? 'Agregado al carrito' : product.inStock ? 'Agregar al carrito' : 'Sin stock'}
+                {!added && product.inStock ? <span aria-hidden="true">→</span> : null}
+              </button>
+              <Link
+                href="/carrito"
+                className="inline-flex items-center justify-center rounded-full border border-brand-ink/10 bg-white px-4 py-3 text-sm font-extrabold text-brand-ink transition hover:border-brand-teal hover:text-brand-teal-ink"
+              >
+                Ver carrito
+              </Link>
+            </div>
+          </>
+        ) : null}
       </div>
 
       <div className="border-t border-brand-ink/5 bg-brand-cream/60 p-4 sm:p-5">
         <ProductShippingPayments
           product={product}
           settings={settings}
-          subtotal={unitPrice * quantity}
-          weightKg={(Number(product.weightKg) || 0) * quantity}
+          subtotal={
+            showUnitKgMode
+              ? bulkSubtotal
+              : hasOptions
+                ? optionSubtotal
+                : unitPrice * quantity
+          }
+          weightKg={
+            showUnitKgMode
+              ? calculatedKg
+              : hasOptions
+                ? optionWeightKg * quantity
+                : (Number(product.weightKg) || 0) * quantity
+          }
           embedded
         />
       </div>

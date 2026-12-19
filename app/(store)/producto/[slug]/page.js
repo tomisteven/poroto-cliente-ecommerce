@@ -120,6 +120,9 @@ export default async function ProductPage({ params }) {
   }
   if (product.breedSize) attributes.push(SIZE_LABELS[product.breedSize] || product.breedSize);
   if (product.type === 'bulk') attributes.push('Fraccionado');
+  if (product.type !== 'bulk' && product.saleByKg && Number(product.pricePerKg) > 0) {
+    attributes.push('Venta por kg');
+  }
   if (product.hasOptions && product.type !== 'bulk') {
     attributes.push(`${product.options.length} presentaciones`);
   } else if (Number(product.weightKg) > 0) {
