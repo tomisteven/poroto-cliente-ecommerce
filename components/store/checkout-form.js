@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -8,6 +9,18 @@ import { cartPayload, cartSubtotal, cartWeight, useCartStore } from '@/lib/cart-
 import { useAuthStore } from '@/lib/auth-store';
 import { formatCurrency, formatNumber } from '@/lib/format';
 import LocationPicker from '@/components/store/location-picker';
+
+const MercadoPagoPaymentBrick = dynamic(
+  () => import('@/components/store/mercadopago-payment-brick'),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex min-h-40 items-center justify-center rounded-base border border-dashed border-border bg-surface p-6 text-sm font-semibold text-muted">
+        Cargando formulario de pago seguro…
+      </div>
+    ),
+  }
+);
 
 const initialCustomer = {
   firstName: '',
@@ -142,10 +155,13 @@ export default function CheckoutForm({ settings }) {
   const [locationCoords, setLocationCoords] = useState({ lat: null, lng: null });
   const [mapSourced, setMapSourced] = useState(false);
   const [whatsappSent, setWhatsappSent] = useState(null);
+  const [pendingPayment, setPendingPayment] = useState(null);
 
   const checkoutMode = settings?.checkout?.mode === 'whatsapp' ? 'whatsapp' : 'online';
   const isWhatsapp = checkoutMode === 'whatsapp';
   const payments = useMemo(() => settings?.payments || {}, [settings]);
+  const mpBrickSelected =
+    !isWhatsapp && paymentMethod === 'mercadopago' && Boolean(payments.mercadopagoBricksAvailable);
   const subtotal = cartSubtotal(items);
   const weightKg = cartWeight(items);
   const shippingCost = deliveryMethod === 'pickup' ? 0 : Number(shipping?.cost) || 0;
@@ -323,6 +339,62 @@ export default function CheckoutForm({ settings }) {
     );
   }
 
+  if (pendingPayment) {
+    const orderQuery = `?email=${encodeURIComponent(pendingPayment.email || '')}`;
+    return (
+      <div className="mx-auto max-w-2xl space-y-4">
+        <div className="surface-card p-6 sm:p-7">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wide text-primary-ink">
+                Pedido {pendingPayment.orderNumber}
+              </p>
+              <h2 className="mt-1 text-2xl font-extrabold">Pagá con tarjeta</h2>
+            </div>
+            <span className="rounded-full bg-surface px-4 py-2 text-sm font-extrabold text-brand-ink">
+              {formatCurrency(pendingPayment.total)}
+            </span>
+          </div>
+          <p className="mt-2 text-sm leading-6 text-muted">
+            Ingresá los datos de tu tarjeta de crédito o débito. No necesitás cuenta de Mercado
+            Pago: el pago se procesa de forma segura a través de Mercado Pago.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-bold text-muted">
+            {['Crédito', 'Débito', 'Cuotas', 'Sin cuenta de Mercado Pago'].map((label) => (
+              <span
+                key={label}
+                className="rounded-full border border-brand-ink/10 bg-surface px-2.5 py-1"
+              >
+                {label}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="surface-card p-4 sm:p-6">
+          <MercadoPagoPaymentBrick
+            publicKey={pendingPayment.publicKey}
+            orderNumber={pendingPayment.orderNumber}
+            amount={pendingPayment.total}
+            email={pendingPayment.email}
+            customer={pendingPayment.customer}
+            onApproved={() => {
+              router.push(`/pedido/${pendingPayment.orderNumber}${orderQuery}&pago=exitoso`);
+            }}
+            onPending={() => {
+              router.push(`/pedido/${pendingPayment.orderNumber}${orderQuery}&pago=pendiente`);
+            }}
+          />
+        </div>
+
+        <p className="text-center text-xs leading-5 text-muted">
+          Tu pedido queda reservado por 1 hora. Si el pago no se completa, podés volver a
+          intentarlo desde esta pantalla.
+        </p>
+      </div>
+    );
+  }
+
   if (items.length === 0) {
     return (
       <div className="surface-card p-10 text-center">
@@ -483,6 +555,23 @@ export default function CheckoutForm({ settings }) {
 
       if (data.payment?.initPoint) {
         window.location.href = data.payment.initPoint;
+        return;
+      }
+
+      if (data.payment?.mode === 'brick' && data.payment?.publicKey) {
+        setPendingPayment({
+          orderNumber: data.order.orderNumber,
+          total: data.order.totals?.total,
+          email: data.order.customer?.email || customer.email,
+          publicKey: data.payment.publicKey,
+          customer: {
+            firstName: customer.firstName,
+            lastName: customer.lastName,
+            dni: customer.dni,
+          },
+        });
+        setLoading(false);
+        if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
 
@@ -745,9 +834,17 @@ export default function CheckoutForm({ settings }) {
                   onChange={() => setPaymentMethod('mercadopago')}
                 />
                 <span>
-                  <strong>Mercado Pago</strong>
+                  <strong>
+                    {payments.mercadopagoBricksAvailable
+                      ? 'Tarjeta de crédito o débito'
+                      : 'Mercado Pago'}
+                  </strong>
                   <br />
-                  <span className="text-xs text-muted">Tarjetas, dinero en cuenta y más.</span>
+                  <span className="text-xs text-muted">
+                    {payments.mercadopagoBricksAvailable
+                      ? 'Pagás en la tienda con Mercado Pago, sin iniciar sesión.'
+                      : 'Tarjetas, dinero en cuenta y más.'}
+                  </span>
                 </span>
               </label>
             ) : null}
@@ -876,12 +973,16 @@ export default function CheckoutForm({ settings }) {
               : 'Confirmando...'
             : isWhatsapp
               ? 'Enviar pedido por WhatsApp'
-              : 'Confirmar pedido'}
+              : mpBrickSelected
+                ? 'Continuar al pago'
+                : 'Confirmar pedido'}
         </button>
         <p className="mt-3 text-xs leading-5 text-muted">
           {isWhatsapp
             ? 'Al continuar se abre WhatsApp con el resumen. El pedido queda confirmado cuando lo respondemos.'
-            : 'Al confirmar aceptás nuestros términos y condiciones. Te enviaremos la confirmación por email.'}
+            : mpBrickSelected
+              ? 'Al continuar reservamos tu pedido y pasás a cargar los datos de tu tarjeta. No necesitás cuenta de Mercado Pago.'
+              : 'Al confirmar aceptás nuestros términos y condiciones. Te enviaremos la confirmación por email.'}
         </p>
       </aside>
     </form>

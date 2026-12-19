@@ -630,6 +630,16 @@ export default function ProductForm({ productId }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {productId && form.slug ? (
+            <a
+              href={`/producto/${form.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-outline px-4 py-2 text-xs"
+            >
+              Ver en la web ↗
+            </a>
+          ) : null}
           <Link href="/admin/catalogo" className="btn-outline px-4 py-2 text-xs">
             Cancelar
           </Link>

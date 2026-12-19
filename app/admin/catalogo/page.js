@@ -102,6 +102,25 @@ function isLowStock(product) {
   return Number(product.stock) <= Number(product.minStock);
 }
 
+function ExternalLinkIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M14 4h6v6" />
+      <path d="M20 4 11 13" />
+      <path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" />
+    </svg>
+  );
+}
+
 function CopyIcon({ className = 'h-4 w-4' }) {
   return (
     <svg
@@ -1154,6 +1173,18 @@ export default function CatalogPage() {
                         >
                           Editar
                         </Link>
+                        {product.slug ? (
+                          <a
+                            href={`/producto/${product.slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Abrir producto en la web"
+                            aria-label={`Abrir ${product.name} en la web`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-base border border-border text-muted transition hover:border-primary hover:text-primary"
+                          >
+                            <ExternalLinkIcon />
+                          </a>
+                        ) : null}
                         <button
                           type="button"
                           onClick={() => duplicateProduct(product)}
@@ -1234,6 +1265,17 @@ export default function CatalogPage() {
                   >
                     Editar
                   </Link>
+                  {product.slug ? (
+                    <a
+                      href={`/producto/${product.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-base border border-border px-3 py-2 text-center text-xs font-semibold transition hover:border-primary hover:text-primary"
+                    >
+                      Ver en la web
+                      <ExternalLinkIcon className="h-3.5 w-3.5" />
+                    </a>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => duplicateProduct(product)}
