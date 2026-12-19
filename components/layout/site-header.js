@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import AnnouncementCarousel from '@/components/layout/announcement-carousel';
 import CategoryNav from '@/components/layout/category-nav';
+import HeaderSearch from '@/components/layout/header-search';
 import CartLink from '@/components/store/cart-link';
 import { optimizedImageUrl } from '@/lib/images';
 import { getPublicNavigation, getPublicSettings } from '@/lib/settings';
@@ -181,11 +182,12 @@ export default async function SiteHeader() {
             )}
           </Link>
 
-          <div className="order-2 ml-auto flex items-center gap-1.5 sm:gap-2 xl:order-3 xl:ml-0 xl:flex-1 xl:justify-end">
+          <div className="order-2 ml-auto flex items-center gap-1.5 sm:gap-2 xl:order-3 xl:ml-0 xl:flex-1 xl:justify-end xl:gap-1.5">
+            <HeaderSearch />
             <Link
               href="/cuenta"
               aria-label="Mi cuenta"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-brand-ink/10 bg-background text-brand-ink transition hover:border-brand-orange hover:text-brand-orange-ink xl:h-9 xl:w-auto xl:gap-1.5 xl:border-0 xl:px-2.5 xl:text-[13px] xl:font-bold xl:text-brand-ink/70 xl:hover:text-brand-orange-ink"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-brand-ink/10 bg-background text-brand-ink transition hover:border-brand-orange hover:text-brand-orange-ink xl:h-9 xl:w-auto xl:gap-1.5 xl:border-0 xl:px-2 xl:text-[13px] xl:font-bold xl:text-brand-ink/70 xl:hover:text-brand-orange-ink"
             >
               <UserIcon className="h-4 w-4" />
               <span className="hidden xl:inline">Mi cuenta</span>
@@ -197,7 +199,7 @@ export default async function SiteHeader() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Contactanos por WhatsApp"
-                className="group inline-flex h-10 items-center gap-2 rounded-full bg-brand-ink pl-2 pr-1 text-[13px] font-bold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-brand-ink/90 sm:pl-4"
+                className="group inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-brand-ink pl-2 pr-1 text-[13px] font-bold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-brand-ink/90 sm:pl-4 xl:pl-3.5"
               >
                 <span className="hidden sm:inline lg:hidden xl:inline">Contactanos</span>
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand-ink transition group-hover:bg-brand-sun">

@@ -32,7 +32,7 @@ export default function CartLink() {
   return (
     <Link
       href="/carrito"
-      className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-brand-ink/10 bg-background text-brand-ink transition hover:border-brand-orange hover:text-brand-orange-ink"
+      className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-brand-ink/10 bg-background text-brand-ink transition hover:border-brand-orange hover:text-brand-orange-ink"
       aria-label="Ir al carrito"
     >
       <BagIcon />
