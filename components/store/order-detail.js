@@ -438,21 +438,28 @@ function OrderStepper({ steps, states }) {
           <li key={step.key} className="min-w-0">
             <div className="flex items-center gap-2">
               <span
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-black transition ${
+                className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-black transition ${
                   isReached
                     ? 'bg-brand-orange text-brand-ink shadow-glow'
                     : 'bg-brand-cream text-brand-ink/45'
-                }`}
+                } ${current ? 'stepper-current-pulse' : ''}`}
               >
                 {done ? <CheckIcon className="h-3.5 w-3.5" /> : index + 1}
               </span>
               {index < steps.length - 1 ? (
-                <span
-                  className={`hidden h-0.5 flex-1 rounded-full sm:block ${
-                    done ? 'bg-brand-orange' : 'bg-brand-ink/10'
-                  }`}
-                  aria-hidden="true"
-                />
+                current ? (
+                  <span
+                    className="stepper-loading-track relative hidden h-1 flex-1 overflow-hidden rounded-full sm:block"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <span
+                    className={`hidden h-1 flex-1 rounded-full sm:block ${
+                      done ? 'bg-brand-orange' : 'bg-brand-ink/10'
+                    }`}
+                    aria-hidden="true"
+                  />
+                )
               ) : null}
             </div>
             <p
