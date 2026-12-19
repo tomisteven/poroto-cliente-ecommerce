@@ -78,6 +78,20 @@ function QuantityBox({ children }) {
   );
 }
 
+const KG_PRESETS = [
+  { value: 0.5, label: '500 g' },
+  { value: 1, label: '1 kg' },
+  { value: 2, label: '2 kg' },
+];
+
+function normalizeKgSelection(value, minKg, stepKg) {
+  const numeric = Number(value);
+  let kg = Number.isFinite(numeric) ? Math.max(numeric, minKg) : minKg;
+  if (stepKg > 0) kg = Math.round(kg / stepKg) * stepKg;
+  if (kg < minKg) kg = minKg;
+  return Math.round(kg * 1000) / 1000;
+}
+
 function optionAvailableStock(option, product) {
   if (option.stock !== null && option.stock !== undefined) {
     return Number(option.stock) || 0;
@@ -150,7 +164,11 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
   const [mode, setMode] = useState('kg');
   const [bulkView, setBulkView] = useState(hasOptions ? 'bags' : 'kg');
   const [unitMode, setUnitMode] = useState('unit');
-  const [kg, setKg] = useState(Number(product.bulkMinKg ?? bulkConfig.minKg ?? 0.5));
+  const [kg, setKg] = useState(() => {
+    const baseMin = Number(product.bulkMinKg ?? bulkConfig.minKg ?? 0.5);
+    return product.type === 'unit' ? Math.max(baseMin, 1) : baseMin;
+  });
+  const [customKg, setCustomKg] = useState(false);
   const [amount, setAmount] = useState(Number(product.bulkMinAmount ?? bulkConfig.minAmount ?? 1000));
   const [added, setAdded] = useState(false);
 
@@ -257,6 +275,114 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
     </div>
   );
 
+  const kgPresets = KG_PRESETS.map((preset) => ({
+    ...preset,
+    valid:
+      Math.abs(normalizeKgSelection(preset.value, minKg, stepKg) - preset.value) < 0.001,
+  })).filter((preset) => preset.valid);
+  const activePreset = customKg
+    ? null
+    : kgPresets.find((preset) => Math.abs(Number(kg) - preset.value) < 0.001)?.value;
+  const showCustomKg = customKg || !activePreset;
+
+  const selectKgPreset = (value) => {
+    setCustomKg(false);
+    setKg(value);
+  };
+
+  const selectCustomKg = () => {
+    setCustomKg(true);
+    setKg((current) => {
+      const isPreset = KG_PRESETS.some(
+        (preset) => Math.abs(Number(current) - preset.value) < 0.001
+      );
+      if (!isPreset) return Number(current) || Math.round((2 + stepKg) * 1000) / 1000;
+      return Math.round((2 + stepKg) * 1000) / 1000;
+    });
+  };
+
+  const kgSelectorBlock = (
+    <div className="mt-3 rounded-2xl border border-brand-ink/5 bg-brand-cream/60 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <p className="text-xs font-extrabold text-brand-ink">Cantidad</p>
+          <p className="mt-0.5 text-[11px] text-muted">Elegí cuántos kilos querés</p>
+        </div>
+        <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-extrabold text-brand-orange-ink shadow-sm">
+          {formatNumber(calculatedKg)} kg
+        </span>
+      </div>
+
+      <div
+        className="mt-3 grid gap-2"
+        style={{ gridTemplateColumns: `repeat(${kgPresets.length + 1}, minmax(0, 1fr))` }}
+      >
+        {kgPresets.map((preset) => {
+          const active = activePreset === preset.value;
+          return (
+            <button
+              key={preset.value}
+              type="button"
+              onClick={() => selectKgPreset(preset.value)}
+              aria-pressed={active}
+              className={`rounded-xl border px-1.5 py-2.5 text-xs font-extrabold transition ${
+                active
+                  ? 'border-brand-orange bg-brand-orange/15 text-brand-orange-ink shadow-sm'
+                  : 'border-brand-ink/10 bg-white text-brand-ink hover:border-brand-orange/50'
+              }`}
+            >
+              {preset.label}
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={selectCustomKg}
+          aria-pressed={showCustomKg}
+          className={`rounded-xl border px-1.5 py-2.5 text-xs font-extrabold transition ${
+            showCustomKg
+              ? 'border-brand-orange bg-brand-orange/15 text-brand-orange-ink shadow-sm'
+              : 'border-brand-ink/10 bg-white text-brand-ink hover:border-brand-orange/50'
+          }`}
+        >
+          Otro
+        </button>
+      </div>
+
+      {showCustomKg ? (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-ink/5 bg-white px-3 py-2.5">
+          <p className="text-[11px] font-semibold text-muted">
+            Mín. {formatNumber(minKg)} kg · pasos de {formatNumber(stepKg)} kg
+          </p>
+          <QuantityBox>
+            <StepButton
+              label="Restar kilos"
+              onClick={() => setKg((value) => Math.max(value - stepKg, minKg))}
+            >
+              −
+            </StepButton>
+            <input
+              type="number"
+              min={minKg}
+              step={stepKg}
+              value={kg}
+              onChange={(event) => setKg(Number(event.target.value) || minKg)}
+              onFocus={(event) => event.target.select()}
+              className="h-10 w-16 border-x border-brand-ink/10 bg-white text-center text-sm font-black text-brand-ink outline-none focus:bg-brand-cream"
+              aria-label="Kilos a elección"
+            />
+            <StepButton
+              label="Sumar kilos"
+              onClick={() => setKg((value) => value + stepKg)}
+            >
+              +
+            </StepButton>
+          </QuantityBox>
+        </div>
+      ) : null}
+    </div>
+  );
+
   if (product.type === 'bulk') {
     const activeSubtotal = bulkView === 'bags' ? optionSubtotal : bulkSubtotal;
     const activeWeight = bulkView === 'bags' ? optionWeightKg * quantity : calculatedKg;
@@ -359,41 +485,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
               </div>
 
               {mode === 'kg' ? (
-                <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-brand-ink/5 bg-brand-cream/60 px-3 py-2.5">
-                  <div>
-                    <label className="block text-xs font-extrabold text-brand-ink" htmlFor="bulk-kg">
-                      Cantidad
-                    </label>
-                    <p className="mt-0.5 text-[11px] text-muted">
-                      Mín. {formatNumber(minKg)} kg · pasos de {formatNumber(stepKg)} kg
-                    </p>
-                  </div>
-                  <QuantityBox>
-                    <StepButton
-                      label="Restar kilos"
-                      onClick={() => setKg((value) => Math.max(value - stepKg, minKg))}
-                    >
-                      −
-                    </StepButton>
-                    <input
-                      id="bulk-kg"
-                      type="number"
-                      min={minKg}
-                      step={stepKg}
-                      value={kg}
-                      onChange={(event) => setKg(Number(event.target.value) || minKg)}
-                      onFocus={(event) => event.target.select()}
-                      className="h-10 w-14 border-x border-brand-ink/10 bg-white text-center text-sm font-black text-brand-ink outline-none focus:bg-brand-cream"
-                      aria-label="Kilos"
-                    />
-                    <StepButton
-                      label="Sumar kilos"
-                      onClick={() => setKg((value) => value + stepKg)}
-                    >
-                      +
-                    </StepButton>
-                  </QuantityBox>
-                </div>
+                kgSelectorBlock
               ) : (
                 <div className="mt-3 rounded-2xl border border-brand-ink/5 bg-brand-cream/60 p-3">
                   <label className="field-label" htmlFor="bulk-amount">
@@ -492,41 +584,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
 
   const unitKgBlock = (
     <>
-      <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-brand-ink/5 bg-brand-cream/60 px-3 py-2.5">
-        <div>
-          <label className="block text-xs font-extrabold text-brand-ink" htmlFor="unit-bulk-kg">
-            Cantidad
-          </label>
-          <p className="mt-0.5 text-[11px] text-muted">
-            Mín. {formatNumber(minKg)} kg · pasos de {formatNumber(stepKg)} kg
-          </p>
-        </div>
-        <QuantityBox>
-          <StepButton
-            label="Restar kilos"
-            onClick={() => setKg((value) => Math.max(value - stepKg, minKg))}
-          >
-            −
-          </StepButton>
-          <input
-            id="unit-bulk-kg"
-            type="number"
-            min={minKg}
-            step={stepKg}
-            value={kg}
-            onChange={(event) => setKg(Number(event.target.value) || minKg)}
-            onFocus={(event) => event.target.select()}
-            className="h-10 w-14 border-x border-brand-ink/10 bg-white text-center text-sm font-black text-brand-ink outline-none focus:bg-brand-cream"
-            aria-label="Kilos"
-          />
-          <StepButton
-            label="Sumar kilos"
-            onClick={() => setKg((value) => value + stepKg)}
-          >
-            +
-          </StepButton>
-        </QuantityBox>
-      </div>
+      {kgSelectorBlock}
 
       <div className="mt-3 flex items-end justify-between gap-3 rounded-2xl bg-brand-sun/40 p-3.5">
         <div>
