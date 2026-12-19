@@ -44,21 +44,31 @@ export default function BlogArticleContent({ html }) {
 
   useEffect(() => {
     if (!toc.length) return undefined;
-    const headings = toc
-      .map((item) => document.getElementById(item.id))
-      .filter(Boolean);
-    if (!headings.length || typeof IntersectionObserver === 'undefined') return undefined;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActiveId(visible[0].target.id);
-      },
-      { rootMargin: '-130px 0px -65% 0px', threshold: [0, 1] }
-    );
-    headings.forEach((heading) => observer.observe(heading));
-    return () => observer.disconnect();
+    const updateActive = () => {
+      const documentElement = document.documentElement;
+      const atBottom =
+        window.innerHeight + window.scrollY >= documentElement.scrollHeight - 4;
+      if (atBottom) {
+        const lastId = toc[toc.length - 1].id;
+        setActiveId((previous) => (previous === lastId ? previous : lastId));
+        return;
+      }
+      let current = toc[0].id;
+      for (const item of toc) {
+        const heading = document.getElementById(item.id);
+        if (!heading) continue;
+        if (heading.getBoundingClientRect().top <= 170) current = item.id;
+        else break;
+      }
+      setActiveId((previous) => (previous === current ? previous : current));
+    };
+    updateActive();
+    window.addEventListener('scroll', updateActive, { passive: true });
+    window.addEventListener('resize', updateActive);
+    return () => {
+      window.removeEventListener('scroll', updateActive);
+      window.removeEventListener('resize', updateActive);
+    };
   }, [toc]);
 
   return (
