@@ -3,10 +3,7 @@
 import { useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Spinner from '@/components/ui/spinner';
-import {
-  normalizeOrderNumber,
-  saveOrderVerification,
-} from '@/lib/order-tracking';
+import { normalizeOrderNumber } from '@/lib/order-tracking';
 
 function ArrowIcon({ className = 'h-4 w-4' }) {
   return (
@@ -34,7 +31,6 @@ export default function TrackingLookupForm({
   const router = useRouter();
   const id = useId();
   const [orderNumber, setOrderNumber] = useState(initialOrderNumber || '');
-  const [verification, setVerification] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const isHome = variant === 'home';
@@ -42,18 +38,12 @@ export default function TrackingLookupForm({
   const handleSubmit = (event) => {
     event.preventDefault();
     const number = normalizeOrderNumber(orderNumber);
-    const cleanVerification = verification.trim();
     if (!number) {
       setError('Ingresá tu número de pedido.');
       return;
     }
-    if (!cleanVerification) {
-      setError('Ingresá el email, teléfono o DNI con el que hiciste la compra.');
-      return;
-    }
     setError('');
     setSubmitting(true);
-    saveOrderVerification(number, cleanVerification);
     router.push(`/seguimiento/${encodeURIComponent(number)}`);
   };
 
@@ -79,29 +69,8 @@ export default function TrackingLookupForm({
           spellCheck={false}
           className={`field-input font-bold uppercase placeholder:font-normal placeholder:normal-case ${isHome ? 'border-brand-ink/15 bg-brand-cream/40' : ''}`}
         />
-      </div>
-
-      <div>
-        <label
-          htmlFor={`${id}-verification`}
-          className={isHome ? 'mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-brand-ink/70' : 'field-label'}
-        >
-          Email, teléfono o DNI
-        </label>
-        <input
-          id={`${id}-verification`}
-          value={verification}
-          onChange={(event) => {
-            setVerification(event.target.value);
-            if (error) setError('');
-          }}
-          placeholder="El que usaste al comprar"
-          autoComplete="off"
-          spellCheck={false}
-          className={`field-input ${isHome ? 'border-brand-ink/15 bg-brand-cream/40' : ''}`}
-        />
         <p className={`mt-1.5 leading-5 text-muted ${isHome ? 'text-[11px]' : 'text-xs'}`}>
-          Sin registro. Lo usamos solo para verificar que el pedido es tuyo.
+          Sin registro ni contraseñas: solo tu número de pedido.
         </p>
       </div>
 

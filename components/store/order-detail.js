@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiFetch } from '@/lib/api';
-import { useAuthStore } from '@/lib/auth-store';
 import { formatCurrency, formatDate, formatNumber } from '@/lib/format';
 import {
   clearOrderVerification,
@@ -494,14 +493,10 @@ export default function OrderDetail({
   paymentResult = '',
   settings = {},
 }) {
-  const user = useAuthStore((state) => state.user);
-  const authStatus = useAuthStore((state) => state.status);
-  const fetchMe = useAuthStore((state) => state.fetchMe);
-
   const normalizedOrderNumber = normalizeOrderNumber(orderNumber);
   const [order, setOrder] = useState(null);
   const [verification, setVerification] = useState('');
-  const [verificationInput, setVerificationInput] = useState('');
+  const [verified, setVerified] = useState(false);
   const [booted, setBooted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -526,11 +521,6 @@ export default function OrderDetail({
   const load = useCallback(
     async (verificationToUse = '') => {
       const trimmed = String(verificationToUse || '').trim();
-      const hasSession = useAuthStore.getState().status === 'authenticated';
-      if (!trimmed && !hasSession) {
-        setBooted(true);
-        return;
-      }
       setLoading(true);
       setError('');
       setErrorCode('');
@@ -540,6 +530,7 @@ export default function OrderDetail({
           `/api/storefront/orders/${encodeURIComponent(normalizedOrderNumber)}${query}`
         );
         const nextOrder = data.order;
+        const isVerified = Boolean(data.verified);
         const previous = orderRef.current;
         if (
           previous &&
@@ -549,21 +540,22 @@ export default function OrderDetail({
           setStatusChanged(true);
         }
         setOrder(nextOrder);
+        setVerified(isVerified);
         setLastUpdatedAt(new Date());
-        if (trimmed) {
+        if (trimmed && isVerified) {
           setVerification(trimmed);
-          setVerificationInput(trimmed);
           saveOrderVerification(normalizedOrderNumber, trimmed);
+        } else if (trimmed && !isVerified) {
+          setVerification('');
+          clearOrderVerification(normalizedOrderNumber);
         }
       } catch (requestError) {
         setOrder(null);
+        setVerified(false);
         setError(
           requestError?.message || 'No pudimos cargar el pedido. Intentá nuevamente en unos segundos.'
         );
         setErrorCode(requestError?.code || '');
-        if (requestError?.code === 'ORDER_FORBIDDEN') {
-          clearOrderVerification(normalizedOrderNumber);
-        }
       } finally {
         setLoading(false);
         setBooted(true);
@@ -574,40 +566,20 @@ export default function OrderDetail({
 
   useEffect(() => {
     if (bootRef.current) return;
+    bootRef.current = true;
     const saved = getOrderVerification(normalizedOrderNumber);
     const initial = String(initialVerification || saved || '').trim();
     if (initial) {
-      bootRef.current = true;
       setVerification(initial);
-      setVerificationInput(initial);
       load(initial);
       return;
     }
-    if (authStatus === 'idle') {
-      fetchMe();
-      return;
-    }
-    if (authStatus === 'loading') return;
-    bootRef.current = true;
-    if (authStatus === 'authenticated' && user) {
-      load('');
-      return;
-    }
-    setBooted(true);
-  }, [
-    authStatus,
-    user,
-    fetchMe,
-    initialVerification,
-    normalizedOrderNumber,
-    load,
-  ]);
+    load('');
+  }, [initialVerification, normalizedOrderNumber, load]);
 
   const refresh = useCallback(
     async ({ silent = false } = {}) => {
       const trimmed = String(verification || '').trim();
-      const hasSession = useAuthStore.getState().status === 'authenticated';
-      if (!trimmed && !hasSession) return;
       if (!silent) {
         setRefreshing(true);
         setActionError('');
@@ -627,6 +599,7 @@ export default function OrderDetail({
           setStatusChanged(true);
         }
         setOrder(nextOrder);
+        setVerified(Boolean(data.verified));
         setLastUpdatedAt(new Date());
       } catch (requestError) {
         if (!silent) {
@@ -663,17 +636,6 @@ export default function OrderDetail({
     const timeout = window.setTimeout(() => setStatusChanged(false), 10000);
     return () => window.clearTimeout(timeout);
   }, [statusChanged]);
-
-  const submitVerification = (event) => {
-    event.preventDefault();
-    const value = verificationInput.trim();
-    if (!value) {
-      setError('Ingresá el email, teléfono o DNI con el que hiciste la compra.');
-      setErrorCode('');
-      return;
-    }
-    load(value);
-  };
 
   const cancelOrder = async () => {
     if (
@@ -761,91 +723,49 @@ export default function OrderDetail({
               Ver pedido {normalizedOrderNumber}
             </h1>
             <p className="relative mt-2 max-w-md text-sm leading-6 text-white/75">
-              No necesitás crear una cuenta. Verificá el pedido con el email, teléfono o DNI
-              que usaste al comprar.
+              No necesitás crear una cuenta ni cargar otros datos: alcanza con el número de
+              pedido.
             </p>
           </div>
 
-          <div className="p-6 sm:p-8">
-            {notFound ? (
-              <div className="space-y-4">
-                <p className="rounded-2xl border border-error/25 bg-brand-rose/60 px-4 py-3 text-sm font-semibold text-brand-coral-ink">
-                  No encontramos el pedido {normalizedOrderNumber}. Revisá que el número esté
-                  completo (por ejemplo, PP-20261219-1234).
-                </p>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <Link href="/seguimiento" className="btn-primary flex-1 text-center">
-                    Probar con otro número
-                  </Link>
-                  <Link href="/productos" className="btn-outline flex-1 text-center">
-                    Volver a la tienda
-                  </Link>
-                </div>
-                {helpLink ? (
-                  <p className="text-center text-xs text-muted">
-                    ¿Tenés dudas?{' '}
-                    <a
-                      href={helpLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-bold text-primary-ink underline"
-                    >
-                      Escribinos por WhatsApp
-                    </a>
-                  </p>
-                ) : null}
-              </div>
-            ) : (
-              <form onSubmit={submitVerification} className="space-y-4" noValidate>
-                <div>
-                  <label className="field-label" htmlFor="tracking-verification">
-                    Email, teléfono o DNI con el que compraste
-                  </label>
-                  <input
-                    id="tracking-verification"
-                    value={verificationInput}
-                    onChange={(event) => {
-                      setVerificationInput(event.target.value);
-                      if (error) setError('');
-                    }}
-                    placeholder="Ej.: ana@email.com o 11 2345-6789"
-                    autoComplete="off"
-                    spellCheck={false}
-                    className="field-input"
-                  />
-                  <p className="mt-1.5 text-xs leading-5 text-muted">
-                    Lo pedimos solo para proteger tus datos. Si entrás desde el link del email,
-                    el campo ya viene completo.
-                  </p>
-                </div>
-                {error ? (
-                  <p
-                    role="alert"
-                    className="rounded-2xl border border-error/25 bg-error/5 px-4 py-3 text-sm font-semibold text-error"
-                  >
-                    {error}
-                  </p>
-                ) : null}
-                <button type="submit" disabled={loading} className="btn-primary w-full">
-                  {loading ? (
-                    <>
-                      <Spinner className="h-4 w-4" />
-                      Verificando...
-                    </>
-                  ) : (
-                    'Ver mi pedido'
-                  )}
+          <div className="space-y-4 p-6 sm:p-8">
+            <p className="rounded-2xl border border-error/25 bg-brand-rose/60 px-4 py-3 text-sm font-semibold text-brand-coral-ink">
+              {notFound
+                ? `No encontramos el pedido ${normalizedOrderNumber}. Revisá que el número esté completo (por ejemplo, PP-20261219-1234).`
+                : error || 'No pudimos cargar el pedido. Intentá nuevamente en unos segundos.'}
+            </p>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Link href="/seguimiento" className="btn-primary flex-1 text-center">
+                Probar con otro número
+              </Link>
+              {notFound ? (
+                <Link href="/productos" className="btn-outline flex-1 text-center">
+                  Volver a la tienda
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => load(verification)}
+                  disabled={loading}
+                  className="btn-outline flex-1"
+                >
+                  {loading ? 'Reintentando...' : 'Reintentar'}
                 </button>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
-                  <Link href="/seguimiento" className="text-primary-ink hover:underline">
-                    Probar con otro número de pedido
-                  </Link>
-                  <Link href="/productos" className="text-muted hover:text-brand-ink">
-                    Volver a la tienda
-                  </Link>
-                </div>
-              </form>
-            )}
+              )}
+            </div>
+            {helpLink ? (
+              <p className="text-center text-xs text-muted">
+                ¿Tenés dudas?{' '}
+                <a
+                  href={helpLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-primary-ink underline"
+                >
+                  Escribinos por WhatsApp
+                </a>
+              </p>
+            ) : null}
           </div>
         </div>
       </div>
@@ -1103,65 +1023,81 @@ export default function OrderDetail({
               ) : null}
 
               <div className="mt-5 rounded-2xl border border-brand-ink/10 bg-brand-cream/50 p-4">
-                {order.payment?.receiptUrl ? (
-                  <div className="rounded-2xl border border-brand-teal/25 bg-brand-mint/60 p-3">
-                    <p className="text-sm font-extrabold text-brand-teal-ink">
-                      Comprobante recibido
-                    </p>
-                    <a
-                      href={order.payment.receiptUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-1 inline-block text-xs font-bold text-primary-ink underline"
-                    >
-                      Ver comprobante
-                    </a>
-                    <p className="mt-1 text-xs text-muted">
-                      Podés reemplazarlo subiendo uno nuevo.
-                    </p>
-                  </div>
-                ) : (
+                {!verified ? (
                   <p className="text-sm leading-6 text-brand-ink/70">
-                    Subí el comprobante acá o enviálo por WhatsApp indicando el número de pedido.
-                  </p>
-                )}
-
-                {order.status === 'cancelado' ? (
-                  <p className="mt-3 text-xs text-muted">
-                    El pedido está cancelado, no es posible subir un nuevo comprobante.
+                    Para subir el comprobante o cancelar el pedido, entrá desde el link del email
+                    de tu pedido o{' '}
+                    <Link href="/cuenta" className="font-bold text-primary-ink underline">
+                      iniciá sesión en Mi cuenta
+                    </Link>
+                    .
                   </p>
                 ) : (
-                  <form
-                    onSubmit={uploadReceipt}
-                    className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end"
-                  >
-                    <div className="min-w-0 flex-1 sm:min-w-[220px]">
-                      <label className="field-label" htmlFor="order-receipt">
-                        Comprobante de transferencia
-                      </label>
-                      <input
-                        id="order-receipt"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp,image/avif"
-                        onChange={(event) => setReceiptFile(event.target.files?.[0] || null)}
-                        className="field-input file:mr-3 file:rounded-base file:border-0 file:bg-surface file:px-3 file:py-1 file:text-xs file:font-semibold"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      disabled={!receiptFile || uploadingReceipt}
-                      className="btn-primary w-full sm:w-auto"
-                    >
-                      {uploadingReceipt ? (
-                        <>
-                          <Spinner className="h-4 w-4" />
-                          Subiendo...
-                        </>
-                      ) : (
-                        'Subir comprobante'
-                      )}
-                    </button>
-                  </form>
+                  <>
+                    {order.payment?.receiptUrl ? (
+                      <div className="rounded-2xl border border-brand-teal/25 bg-brand-mint/60 p-3">
+                        <p className="text-sm font-extrabold text-brand-teal-ink">
+                          Comprobante recibido
+                        </p>
+                        <a
+                          href={order.payment.receiptUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 inline-block text-xs font-bold text-primary-ink underline"
+                        >
+                          Ver comprobante
+                        </a>
+                        <p className="mt-1 text-xs text-muted">
+                          Podés reemplazarlo subiendo uno nuevo.
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="text-sm leading-6 text-brand-ink/70">
+                        Subí el comprobante acá o enviálo por WhatsApp indicando el número de
+                        pedido.
+                      </p>
+                    )}
+
+                    {order.status === 'cancelado' ? (
+                      <p className="mt-3 text-xs text-muted">
+                        El pedido está cancelado, no es posible subir un nuevo comprobante.
+                      </p>
+                    ) : (
+                      <form
+                        onSubmit={uploadReceipt}
+                        className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end"
+                      >
+                        <div className="min-w-0 flex-1 sm:min-w-[220px]">
+                          <label className="field-label" htmlFor="order-receipt">
+                            Comprobante de transferencia
+                          </label>
+                          <input
+                            id="order-receipt"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,image/avif"
+                            onChange={(event) =>
+                              setReceiptFile(event.target.files?.[0] || null)
+                            }
+                            className="field-input file:mr-3 file:rounded-base file:border-0 file:bg-surface file:px-3 file:py-1 file:text-xs file:font-semibold"
+                          />
+                        </div>
+                        <button
+                          type="submit"
+                          disabled={!receiptFile || uploadingReceipt}
+                          className="btn-primary w-full sm:w-auto"
+                        >
+                          {uploadingReceipt ? (
+                            <>
+                              <Spinner className="h-4 w-4" />
+                              Subiendo...
+                            </>
+                          ) : (
+                            'Subir comprobante'
+                          )}
+                        </button>
+                      </form>
+                    )}
+                  </>
                 )}
               </div>
             </>
@@ -1488,6 +1424,12 @@ export default function OrderDetail({
                     </p>
                   ) : null}
                   <p className="text-xs text-muted">Costo de envío: {shippingText}</p>
+                  {!verified ? (
+                    <p className="text-xs text-muted">
+                      La dirección completa se muestra desde el link del email del pedido o
+                      iniciando sesión en Mi cuenta.
+                    </p>
+                  ) : null}
                 </>
               )}
               {order.notes ? (
@@ -1534,7 +1476,7 @@ export default function OrderDetail({
             </div>
           </section>
 
-          {canCancel ? (
+          {canCancel && verified ? (
             <section className="rounded-[1.75rem] border border-brand-ink/5 bg-white p-5 shadow-soft">
               <p className="text-xs leading-5 text-muted">
                 ¿Ya no querés este pedido? Podés cancelarlo mientras siga pendiente de pago. Se
@@ -1555,6 +1497,18 @@ export default function OrderDetail({
                   'Cancelar pedido'
                 )}
               </button>
+            </section>
+          ) : null}
+
+          {canCancel && !verified ? (
+            <section className="rounded-[1.75rem] border border-brand-ink/5 bg-white p-5 shadow-soft">
+              <p className="text-xs leading-5 text-muted">
+                Para cancelar este pedido, entrá desde el link del email de tu pedido o{' '}
+                <Link href="/cuenta" className="font-bold text-primary-ink underline">
+                  iniciá sesión en Mi cuenta
+                </Link>
+                .
+              </p>
             </section>
           ) : null}
         </aside>

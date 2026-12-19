@@ -7,7 +7,7 @@ export async function generateMetadata() {
   return buildMetadata({
     title: 'Seguí tu pedido en tiempo real | Poroto Petshop',
     description:
-      'Seguí el estado de tu pedido de Poroto Petshop sin crear cuenta. Ingresá tu número de pedido y el email, teléfono o DNI con el que compraste para ver el pago, la preparación y la entrega.',
+      'Seguí el estado de tu pedido de Poroto Petshop sin crear cuenta. Solo ingresá tu número de pedido para ver el pago, la preparación y la entrega.',
     path: '/seguimiento',
     absoluteTitle: true,
   });
@@ -31,7 +31,7 @@ const FEATURES = [
   },
   {
     title: 'Sin registro',
-    text: 'No hace falta crear una cuenta ni recordar contraseñas: verificás con el dato de tu compra.',
+    text: 'Solo necesitás tu número de pedido. Sin cuenta, sin contraseña y sin cargar datos personales.',
     tone: 'bg-brand-rose text-brand-coral-ink',
   },
 ];
@@ -83,8 +83,8 @@ export default async function TrackingPage({ searchParams }) {
               <span className="text-brand-orange-ink">sin crear una cuenta</span>
             </h1>
             <p className="mt-4 max-w-xl text-sm leading-7 text-brand-ink/70 sm:text-base">
-              Ingresá tu número de pedido y el email, teléfono o DNI con el que compraste. Vas a
-              ver el estado actualizado al instante, el historial, el pago y la entrega.
+              Ingresá tu número de pedido y listo. Vas a ver el estado actualizado al instante, el
+              historial, el pago y la entrega, sin crear una cuenta ni cargar otros datos.
             </p>
           </div>
 
@@ -94,8 +94,8 @@ export default async function TrackingPage({ searchParams }) {
             </p>
             <h2 className="mt-1 text-2xl font-black text-brand-ink">¿Cómo va tu compra?</h2>
             <p className="mt-2 text-sm leading-6 text-muted">
-              Completá estos dos datos. Si venís desde el email o el checkout de Poroto, el link
-              ya te deja adentro.
+              Escribí tu número de pedido. Si venís desde el link del email o del checkout de
+              Poroto, se abre directo.
             </p>
             <TrackingLookupForm
               variant="page"
