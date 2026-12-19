@@ -33,6 +33,8 @@ export default function KgPricesPage() {
   const [summary, setSummary] = useState(null);
   const [values, setValues] = useState({});
   const [originalValues, setOriginalValues] = useState({});
+  const [kgEnabled, setKgEnabled] = useState({});
+  const [originalKgEnabled, setOriginalKgEnabled] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -45,13 +47,17 @@ export default function KgPricesPage() {
   const applyItems = useCallback((nextItems = [], nextSummary = null) => {
     const safeItems = Array.isArray(nextItems) ? nextItems : [];
     const nextValues = {};
+    const nextKgEnabled = {};
     safeItems.forEach((item) => {
       nextValues[item.id] = formatInputValue(item.pricePerKg);
+      nextKgEnabled[item.id] = item.type === 'bulk' || Boolean(item.saleByKg);
     });
     setItems(safeItems);
     setSummary(nextSummary || null);
     setValues(nextValues);
     setOriginalValues(nextValues);
+    setKgEnabled(nextKgEnabled);
+    setOriginalKgEnabled(nextKgEnabled);
     setInvalidIds([]);
   }, []);
 
@@ -75,7 +81,7 @@ export default function KgPricesPage() {
     load();
   }, [load]);
 
-  const isChanged = useCallback(
+  const isPriceChanged = useCallback(
     (item) => {
       const current = normalizeDraft(values[item.id]);
       const original = normalizeDraft(originalValues[item.id]);
@@ -96,9 +102,27 @@ export default function KgPricesPage() {
     [originalValues, values]
   );
 
+  const rowChangeInfo = useCallback(
+    (item) => {
+      const isBulk = item.type === 'bulk';
+      const enabled = isBulk || Boolean(kgEnabled[item.id]);
+      const wasEnabled = isBulk || Boolean(item.saleByKg);
+      const toggleChanged = !isBulk && enabled !== wasEnabled;
+      const priceChanged = enabled && isPriceChanged(item);
+      return {
+        isBulk,
+        enabled,
+        toggleChanged,
+        priceChanged,
+        changed: toggleChanged || priceChanged,
+      };
+    },
+    [isPriceChanged, kgEnabled]
+  );
+
   const changedItems = useMemo(
-    () => items.filter((item) => isChanged(item)),
-    [isChanged, items]
+    () => items.filter((item) => rowChangeInfo(item).changed),
+    [items, rowChangeInfo]
   );
   const changedCount = changedItems.length;
 
@@ -135,8 +159,22 @@ export default function KgPricesPage() {
     if (notice) setNotice('');
   };
 
+  const toggleKg = (item, nextEnabled) => {
+    if (saving || item.type === 'bulk') return;
+    setKgEnabled((current) => ({ ...current, [item.id]: nextEnabled }));
+    if (!nextEnabled) {
+      setValues((current) => ({
+        ...current,
+        [item.id]: originalValues[item.id] ?? '',
+      }));
+      setInvalidIds((current) => current.filter((id) => id !== item.id));
+    }
+    if (notice) setNotice('');
+  };
+
   const discardChanges = () => {
     setValues(originalValues);
+    setKgEnabled(originalKgEnabled);
     setInvalidIds([]);
     setError('');
     setNotice('');
@@ -150,14 +188,32 @@ export default function KgPricesPage() {
 
     const updates = [];
     const invalid = [];
+    let priceCount = 0;
+    let disableCount = 0;
+    let enableCount = 0;
+
     changedItems.forEach((item) => {
-      const raw = normalizeDraft(values[item.id]);
-      const number = Number(raw);
-      if (raw === '' || !Number.isFinite(number) || number < 0) {
-        invalid.push(item.id);
-        return;
+      const info = rowChangeInfo(item);
+      const update = { id: item.id };
+
+      if (info.priceChanged) {
+        const raw = normalizeDraft(values[item.id]);
+        const number = Number(raw);
+        if (raw === '' || !Number.isFinite(number) || number < 0) {
+          invalid.push(item.id);
+          return;
+        }
+        update.pricePerKg = Math.round(number * 100) / 100;
+        priceCount += 1;
       }
-      updates.push({ id: item.id, pricePerKg: Math.round(number * 100) / 100 });
+
+      if (info.toggleChanged) {
+        update.saleByKg = info.enabled;
+        if (info.enabled) enableCount += 1;
+        else disableCount += 1;
+      }
+
+      if (Object.keys(update).length > 1) updates.push(update);
     });
 
     if (invalid.length) {
@@ -177,9 +233,23 @@ export default function KgPricesPage() {
         body: { updates },
       });
       applyItems(data.items, data.summary);
-      setNotice(
-        `Se ${data.modified === 1 ? 'actualizó 1 precio' : `actualizaron ${data.modified} precios`} por kg.`
-      );
+      const parts = [];
+      if (priceCount) {
+        parts.push(
+          `${priceCount} ${priceCount === 1 ? 'precio por kg actualizado' : 'precios por kg actualizados'}`
+        );
+      }
+      if (disableCount) {
+        parts.push(
+          `${disableCount} ${disableCount === 1 ? 'venta por kg desactivada' : 'ventas por kg desactivadas'}`
+        );
+      }
+      if (enableCount) {
+        parts.push(
+          `${enableCount} ${enableCount === 1 ? 'venta por kg activada' : 'ventas por kg activadas'}`
+        );
+      }
+      setNotice(parts.length ? `Se guardaron los cambios: ${parts.join(' · ')}.` : 'Cambios guardados.');
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -189,14 +259,14 @@ export default function KgPricesPage() {
 
   const stats = [
     {
-      label: 'Productos habilitados',
-      value: summary?.total ?? items.length,
-      hint: 'Fraccionados o con venta por kg',
+      label: 'Con venta por kg',
+      value: summary?.enabledKg ?? '—',
+      hint: 'Productos habilitados hoy',
     },
     {
       label: 'Activos',
       value: summary?.active ?? '—',
-      hint: 'Se muestran en la tienda',
+      hint: 'En la lista de productos',
     },
     {
       label: 'Calculados por peso',
@@ -216,7 +286,7 @@ export default function KgPricesPage() {
       <PageHeader
         eyebrow="Catálogo"
         title="Precios por kg"
-        description="Editá en un solo lugar el precio por kilo de los productos fraccionados y de las bolsas que tienen habilitada la venta por kg."
+        description="Editá el precio por kilo y activá o desactivá la venta por kg de cada producto."
         actions={
           <Link href="/admin/catalogo" className="btn-outline px-4 py-2 text-xs">
             Volver al catálogo
@@ -297,18 +367,20 @@ export default function KgPricesPage() {
 
         {!loading && filteredItems.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-left text-sm">
+            <table className="w-full min-w-[980px] text-left text-sm">
               <thead>
                 <tr className="bg-surface text-[11px] uppercase tracking-wide text-muted">
                   <th className="px-4 py-3 font-bold">Producto</th>
                   <th className="px-4 py-3 font-bold">Tipo</th>
+                  <th className="px-4 py-3 font-bold">Venta por kg</th>
                   <th className="px-4 py-3 font-bold">Precio actual</th>
                   <th className="px-4 py-3 font-bold">Nuevo precio por kg</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {filteredItems.map((item) => {
-                  const changed = isChanged(item);
+                  const info = rowChangeInfo(item);
+                  const { enabled, changed } = info;
                   const invalid = invalidIds.includes(item.id);
                   const suggestion = suggestedPricePerKg(item);
                   const unitReference =
@@ -323,10 +395,12 @@ export default function KgPricesPage() {
                           ? 'bg-error/5'
                           : changed
                             ? 'bg-primary/5'
-                            : 'transition hover:bg-surface/60'
+                            : !enabled
+                              ? 'bg-surface/50 transition hover:bg-surface'
+                              : 'transition hover:bg-surface/60'
                       }
                     >
-                      <td className="max-w-[360px] px-4 py-3">
+                      <td className="max-w-[350px] px-4 py-3">
                         <p className="font-semibold text-text">{item.name}</p>
                         <p className="mt-0.5 text-xs text-muted">
                           {[item.sku, item.brand, item.category].filter(Boolean).join(' · ') ||
@@ -339,7 +413,7 @@ export default function KgPricesPage() {
                       <td className="whitespace-nowrap px-4 py-3">
                         <div className="flex flex-wrap gap-1.5">
                           <Badge tone={item.type === 'bulk' ? 'info' : 'neutral'}>
-                            {item.type === 'bulk' ? 'Fraccionado' : 'Venta por kg'}
+                            {item.type === 'bulk' ? 'Fraccionado' : 'Por unidad'}
                           </Badge>
                           <Badge tone={STATUS_TONES[item.status] || 'neutral'}>
                             {labelFromOptions(PRODUCT_STATUS_OPTIONS, item.status)}
@@ -347,7 +421,48 @@ export default function KgPricesPage() {
                         </div>
                       </td>
                       <td className="whitespace-nowrap px-4 py-3">
-                        {Number(item.pricePerKg) > 0 ? (
+                        {item.type === 'bulk' ? (
+                          <>
+                            <Badge tone="success">Siempre activa</Badge>
+                            <p className="mt-1 text-[11px] text-muted">
+                              Se vende solo por kg
+                            </p>
+                          </>
+                        ) : (
+                          <>
+                            <label className="inline-flex cursor-pointer items-center gap-2">
+                              <input
+                                type="checkbox"
+                                className="peer sr-only"
+                                checked={enabled}
+                                disabled={saving}
+                                onChange={(event) => toggleKg(item, event.target.checked)}
+                                aria-label={`Venta por kg de ${item.name}`}
+                              />
+                              <span
+                                className="relative h-6 w-11 shrink-0 rounded-full bg-brand-ink/15 transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition peer-checked:bg-primary peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40 peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-60"
+                                aria-hidden="true"
+                              />
+                              <span
+                                className={`text-xs font-bold ${
+                                  enabled ? 'text-text' : 'text-muted'
+                                }`}
+                              >
+                                {enabled ? 'Activa' : 'Desactivada'}
+                              </span>
+                            </label>
+                            <p className="mt-1 text-[11px] text-muted">
+                              {enabled
+                                ? 'Aparece como opción por kg'
+                                : 'Se vende solo por unidad'}
+                            </p>
+                          </>
+                        )}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3">
+                        {!enabled ? (
+                          <p className="text-xs font-semibold text-muted">Sin venta por kg</p>
+                        ) : Number(item.pricePerKg) > 0 ? (
                           <>
                             <p className="font-bold text-text">
                               {formatCurrency(item.pricePerKg)}
@@ -378,11 +493,12 @@ export default function KgPricesPage() {
                             value={values[item.id] ?? ''}
                             onChange={(event) => updateValue(item, event.target.value)}
                             placeholder={suggestion ? String(suggestion) : '0'}
+                            disabled={!enabled || saving}
                             aria-label={`Precio por kilo de ${item.name}`}
-                            className={`field-input w-[150px] py-2 text-right font-bold tabular-nums ${
+                            className={`field-input w-[150px] py-2 text-right font-bold tabular-nums disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted ${
                               invalid
                                 ? 'border-error focus:border-error focus:ring-error/20'
-                                : changed
+                                : changed && info.priceChanged
                                   ? 'border-primary bg-primary/5'
                                   : ''
                             }`}
@@ -406,7 +522,7 @@ export default function KgPricesPage() {
         {changedCount > 0 ? (
           <div className="sticky bottom-3 z-20 mx-3 mb-3 flex flex-col gap-3 rounded-2xl border border-border bg-background/95 px-4 py-3 shadow-lift backdrop-blur sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm font-bold text-text">
-              Tenés {changedCount} {changedCount === 1 ? 'precio modificado' : 'precios modificados'} sin guardar.
+              Tenés {changedCount} {changedCount === 1 ? 'cambio sin guardar' : 'cambios sin guardar'}.
             </p>
             <div className="flex flex-wrap gap-2">
               <button
@@ -426,10 +542,12 @@ export default function KgPricesPage() {
       </form>
 
       <p className="text-xs leading-5 text-muted">
-        Al guardar, se actualiza el precio por kilo del producto en la tienda, en las suscripciones
-        y en las páginas de su categoría y marca. Los productos que no tienen precio propio usan el
-        cálculo bolsa ÷ peso; si cargás un valor acá, se usa ese precio. Para cambiar el precio de
-        la bolsa cerrada, entrá al producto.
+        Al guardar, se actualiza el precio por kilo y la venta por kg en la tienda, las
+        suscripciones y las páginas de su categoría y marca. Si desactivás la venta por kg de un
+        producto por unidad, sigue vendiéndose normalmente por unidad y queda en esta lista para
+        poder reactivarlo cuando quieras. Los productos que no tienen precio propio usan el cálculo
+        bolsa ÷ peso; si cargás un valor acá, se usa ese precio. Los productos fraccionados se
+        venden solo por kg: para dejar de ofrecerlos, archivalos desde el catálogo.
       </p>
     </div>
   );
