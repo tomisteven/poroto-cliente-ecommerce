@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { apiFetch } from '@/lib/api';
+import Spinner from '@/components/ui/spinner';
 
 export default function NewsletterForm({ buttonText = 'Suscribirme' }) {
   const [email, setEmail] = useState('');
@@ -46,6 +47,7 @@ export default function NewsletterForm({ buttonText = 'Suscribirme' }) {
           disabled={loading}
           className="btn shrink-0 bg-white text-primary-ink hover:brightness-95"
         >
+          {loading ? <Spinner className="h-4 w-4" /> : null}
           {loading ? 'Enviando...' : buttonText}
         </button>
       </div>

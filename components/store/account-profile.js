@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
+import Spinner from '@/components/ui/spinner';
 
 const emptyPassword = {
   currentPassword: '',
@@ -150,6 +151,7 @@ export default function AccountProfile({ user }) {
           {profileMessage ? <p className="text-sm text-primary-ink">{profileMessage}</p> : null}
 
           <button type="submit" disabled={savingProfile} className="btn-primary">
+            {savingProfile ? <Spinner className="h-4 w-4" /> : null}
             {savingProfile ? 'Guardando...' : 'Guardar datos'}
           </button>
         </form>
@@ -207,6 +209,7 @@ export default function AccountProfile({ user }) {
           {passwordMessage ? <p className="text-sm text-primary-ink">{passwordMessage}</p> : null}
 
           <button type="submit" disabled={savingPassword} className="btn-primary">
+            {savingPassword ? <Spinner className="h-4 w-4" /> : null}
             {savingPassword ? 'Actualizando...' : 'Cambiar contraseña'}
           </button>
         </form>

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { apiFetch } from '@/lib/api';
+import Spinner from '@/components/ui/spinner';
 
 export default function ResetPasswordForm({ token = '' }) {
   const [form, setForm] = useState({ password: '', confirm: '' });
@@ -86,6 +87,7 @@ export default function ResetPasswordForm({ token = '' }) {
           </div>
           {error ? <p className="text-sm text-error">{error}</p> : null}
           <button type="submit" disabled={loading} className="btn-primary w-full">
+            {loading ? <Spinner className="h-4 w-4" /> : null}
             {loading ? 'Guardando...' : 'Guardar contraseña'}
           </button>
         </form>

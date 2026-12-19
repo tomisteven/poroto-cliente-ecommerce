@@ -1,6 +1,7 @@
 import FloatingSocial from '@/components/layout/floating-social';
 import SiteFooter from '@/components/layout/site-footer';
 import SiteHeader from '@/components/layout/site-header';
+import CartToast from '@/components/store/cart-toast';
 import StoreChatWidget from '@/components/store/store-chat-widget';
 import { getPublicSettings } from '@/lib/settings';
 
@@ -72,6 +73,7 @@ export default async function StoreLayout({ children }) {
         tiktokUrl={site?.business?.socials?.tiktok}
       />
       <StoreChatWidget whatsappUrl={whatsappUrl} />
+      <CartToast />
     </div>
   );
 }

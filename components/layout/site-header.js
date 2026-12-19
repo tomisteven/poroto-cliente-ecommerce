@@ -199,11 +199,11 @@ export default async function SiteHeader() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Contactanos por WhatsApp"
-                className="group inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-brand-ink pl-2 pr-1 text-[13px] font-bold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-brand-ink/90 sm:pl-4 xl:pl-3.5"
+                className="group inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-brand-ink/10 bg-background text-brand-ink transition hover:border-brand-orange hover:text-brand-orange-ink sm:w-auto sm:justify-start sm:gap-2 sm:border-0 sm:bg-brand-ink sm:pl-4 sm:pr-1 sm:text-[13px] sm:font-bold sm:text-white sm:shadow-soft sm:hover:-translate-y-0.5 sm:hover:bg-brand-ink/90 xl:pl-3.5"
               >
-                <span className="hidden sm:inline lg:hidden xl:inline">Contactanos</span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand-ink transition group-hover:bg-brand-sun">
-                  <ArrowUpRightIcon className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Contactanos</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full sm:bg-white sm:text-brand-ink sm:transition sm:group-hover:bg-brand-sun">
+                  <ArrowUpRightIcon className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                 </span>
               </a>
             ) : null}

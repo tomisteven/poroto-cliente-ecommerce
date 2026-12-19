@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { apiFetch } from '@/lib/api';
+import Spinner from '@/components/ui/spinner';
 
 export default function ContactForm() {
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });
@@ -48,6 +49,7 @@ export default function ContactForm() {
         <p className={`text-sm ${status.type === 'success' ? 'text-primary-ink' : 'text-error'}`}>{status.text}</p>
       ) : null}
       <button type="submit" disabled={loading} className="btn-primary">
+        {loading ? <Spinner className="h-4 w-4" /> : null}
         {loading ? 'Enviando...' : 'Enviar consulta'}
       </button>
     </form>

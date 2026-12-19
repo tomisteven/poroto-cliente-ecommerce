@@ -9,13 +9,15 @@ import { cartPayload, cartSubtotal, cartWeight, useCartStore } from '@/lib/cart-
 import { useAuthStore } from '@/lib/auth-store';
 import { formatCurrency, formatNumber } from '@/lib/format';
 import LocationPicker from '@/components/store/location-picker';
+import Spinner from '@/components/ui/spinner';
 
 const MercadoPagoPaymentBrick = dynamic(
   () => import('@/components/store/mercadopago-payment-brick'),
   {
     ssr: false,
     loading: () => (
-      <div className="flex min-h-40 items-center justify-center rounded-base border border-dashed border-border bg-surface p-6 text-sm font-semibold text-muted">
+      <div className="flex min-h-40 items-center justify-center gap-2.5 rounded-base border border-dashed border-border bg-surface p-6 text-sm font-semibold text-muted">
+        <Spinner className="h-4 w-4" />
         Cargando formulario de pago seguro…
       </div>
     ),
@@ -39,6 +41,24 @@ const initialAddress = {
   postalCode: '',
   references: '',
 };
+
+function ShieldCheckIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 9.7 4.1-1.3 7-5.3 7-9.7V6l-7-3Z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+  );
+}
 
 function Alert({ children, tone = 'error' }) {
   if (!children) return null;
@@ -152,6 +172,7 @@ export default function CheckoutForm({ settings }) {
   const [info, setInfo] = useState('');
   const [loading, setLoading] = useState(false);
   const [quoting, setQuoting] = useState(false);
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
   const [locationCoords, setLocationCoords] = useState({ lat: null, lng: null });
   const [mapSourced, setMapSourced] = useState(false);
   const [whatsappSent, setWhatsappSent] = useState(null);
@@ -160,8 +181,30 @@ export default function CheckoutForm({ settings }) {
   const checkoutMode = settings?.checkout?.mode === 'whatsapp' ? 'whatsapp' : 'online';
   const isWhatsapp = checkoutMode === 'whatsapp';
   const payments = useMemo(() => settings?.payments || {}, [settings]);
-  const mpBrickSelected =
-    !isWhatsapp && paymentMethod === 'mercadopago' && Boolean(payments.mercadopagoBricksAvailable);
+  const mpBricksAvailable = Boolean(payments.mercadopagoBricksAvailable);
+  const isMercadoPagoCard = paymentMethod === 'mercadopago_card';
+  const isMercadoPagoRedirect = paymentMethod === 'mercadopago';
+  const mpBrickSelected = !isWhatsapp && isMercadoPagoCard && mpBricksAvailable;
+  const primaryActionLabel = loading
+    ? isWhatsapp
+      ? 'Preparando pedido...'
+      : mpBrickSelected
+        ? 'Reservando pedido...'
+        : 'Procesando...'
+    : isWhatsapp
+      ? 'Enviar pedido por WhatsApp'
+      : mpBrickSelected
+        ? 'Continuar al pago'
+        : isMercadoPagoRedirect
+          ? 'Ir a pagar con Mercado Pago'
+          : 'Completar compra';
+  const actionHelperText = isWhatsapp
+    ? 'Al continuar se abre WhatsApp con el resumen. El pedido queda confirmado cuando lo respondemos.'
+    : mpBrickSelected
+      ? 'Al continuar reservamos tu pedido y pasás a cargar los datos de tu tarjeta. No necesitás cuenta de Mercado Pago.'
+      : isMercadoPagoRedirect
+        ? 'Al continuar reservamos tu pedido y te llevamos al sitio seguro de Mercado Pago para completar el pago.'
+        : 'Al confirmar aceptás nuestros términos y condiciones. Te enviaremos la confirmación por email.';
   const subtotal = cartSubtotal(items);
   const weightKg = cartWeight(items);
   const shippingCost = deliveryMethod === 'pickup' ? 0 : Number(shipping?.cost) || 0;
@@ -435,6 +478,8 @@ export default function CheckoutForm({ settings }) {
   };
 
   const applyCoupon = async () => {
+    if (applyingCoupon) return;
+    setApplyingCoupon(true);
     setError('');
     setInfo('');
     try {
@@ -456,6 +501,8 @@ export default function CheckoutForm({ settings }) {
     } catch (err) {
       setCoupon(null);
       setError(err.message);
+    } finally {
+      setApplyingCoupon(false);
     }
   };
 
@@ -545,7 +592,8 @@ export default function CheckoutForm({ settings }) {
           items: cartPayload(items),
           deliveryMethod,
           shipping: deliveryMethod === 'delivery' ? address : {},
-          paymentMethod,
+          paymentMethod: isMercadoPagoCard ? 'mercadopago' : paymentMethod,
+          mpFlow: isMercadoPagoCard ? 'card' : isMercadoPagoRedirect ? 'checkout' : undefined,
           couponCode: coupon?.code || '',
           notes,
         },
@@ -791,6 +839,7 @@ export default function CheckoutForm({ settings }) {
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <button type="button" onClick={quote} disabled={quoting} className="btn-outline">
+                  {quoting ? <Spinner className="h-4 w-4" /> : null}
                   {quoting ? 'Calculando...' : 'Calcular envío'}
                 </button>
                 {shipping ? (
@@ -819,81 +868,135 @@ export default function CheckoutForm({ settings }) {
               </p>
             </div>
           ) : (
-          <div className="mt-4 space-y-2">
-            {payments.mercadopagoAvailable ? (
-              <label
-                className={`flex cursor-pointer items-center gap-3 rounded-base border p-4 text-sm ${
-                  paymentMethod === 'mercadopago' ? 'border-primary bg-primary/5' : 'border-border'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="payment"
-                  value="mercadopago"
-                  checked={paymentMethod === 'mercadopago'}
-                  onChange={() => setPaymentMethod('mercadopago')}
-                />
-                <span>
-                  <strong>
-                    {payments.mercadopagoBricksAvailable
-                      ? 'Tarjeta de crédito o débito'
-                      : 'Mercado Pago'}
-                  </strong>
-                  <br />
-                  <span className="text-xs text-muted">
-                    {payments.mercadopagoBricksAvailable
-                      ? 'Pagás en la tienda con Mercado Pago, sin iniciar sesión.'
-                      : 'Tarjetas, dinero en cuenta y más.'}
+            <>
+              <div className="mt-4 space-y-2">
+                {payments.mercadopagoAvailable && mpBricksAvailable ? (
+                  <>
+                    <label
+                      className={`flex cursor-pointer items-start gap-3 rounded-base border p-4 text-sm ${
+                        isMercadoPagoCard ? 'border-primary bg-primary/5' : 'border-border'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="payment"
+                        value="mercadopago_card"
+                        checked={isMercadoPagoCard}
+                        onChange={() => setPaymentMethod('mercadopago_card')}
+                        className="mt-1"
+                      />
+                      <span className="min-w-0">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <strong>Tarjeta de crédito o débito</strong>
+                          <span className="rounded-full bg-brand-mint px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-brand-teal-ink">
+                            Sin cuenta MP
+                          </span>
+                        </span>
+                        <span className="mt-0.5 block text-xs leading-5 text-muted">
+                          Pagás en la tienda con Mercado Pago, sin iniciar sesión.
+                        </span>
+                      </span>
+                    </label>
+                    <label
+                      className={`flex cursor-pointer items-start gap-3 rounded-base border p-4 text-sm ${
+                        isMercadoPagoRedirect ? 'border-primary bg-primary/5' : 'border-border'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="payment"
+                        value="mercadopago"
+                        checked={isMercadoPagoRedirect}
+                        onChange={() => setPaymentMethod('mercadopago')}
+                        className="mt-1"
+                      />
+                      <span className="min-w-0">
+                        <strong>Pagar con Mercado Pago</strong>
+                        <span className="mt-0.5 block text-xs leading-5 text-muted">
+                          Te llevamos al sitio seguro de Mercado Pago para pagar con tu cuenta,
+                          saldo o tarjetas guardadas.
+                        </span>
+                      </span>
+                    </label>
+                  </>
+                ) : payments.mercadopagoAvailable ? (
+                  <label
+                    className={`flex cursor-pointer items-start gap-3 rounded-base border p-4 text-sm ${
+                      isMercadoPagoRedirect ? 'border-primary bg-primary/5' : 'border-border'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="payment"
+                      value="mercadopago"
+                      checked={isMercadoPagoRedirect}
+                      onChange={() => setPaymentMethod('mercadopago')}
+                      className="mt-1"
+                    />
+                    <span className="min-w-0">
+                      <strong>Mercado Pago</strong>
+                      <span className="mt-0.5 block text-xs leading-5 text-muted">
+                        Tarjetas, dinero en cuenta y más.
+                      </span>
+                    </span>
+                  </label>
+                ) : null}
+                {payments.transferEnabled !== false ? (
+                  <label
+                    className={`flex cursor-pointer items-center gap-3 rounded-base border p-4 text-sm ${
+                      paymentMethod === 'transferencia' ? 'border-primary bg-primary/5' : 'border-border'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="payment"
+                      value="transferencia"
+                      checked={paymentMethod === 'transferencia'}
+                      onChange={() => setPaymentMethod('transferencia')}
+                    />
+                    <span>
+                      <strong>Transferencia bancaria</strong>
+                      <br />
+                      <span className="text-xs text-muted">
+                        {payments.transferDiscountPercent || 0}% OFF. Enviás el comprobante.
+                      </span>
+                    </span>
+                  </label>
+                ) : null}
+                {payments.cashEnabled !== false ? (
+                  <label
+                    className={`flex cursor-pointer items-center gap-3 rounded-base border p-4 text-sm ${
+                      paymentMethod === 'efectivo' ? 'border-primary bg-primary/5' : 'border-border'
+                    } ${deliveryMethod !== 'pickup' ? 'opacity-60' : ''}`}
+                  >
+                    <input
+                      type="radio"
+                      name="payment"
+                      value="efectivo"
+                      checked={paymentMethod === 'efectivo'}
+                      disabled={deliveryMethod !== 'pickup'}
+                      onChange={() => setPaymentMethod('efectivo')}
+                    />
+                    <span>
+                      <strong>Efectivo al retirar</strong>
+                      <br />
+                      <span className="text-xs text-muted">
+                        Sólo para retiro en el local. Reservamos tu pedido.
+                      </span>
+                    </span>
+                  </label>
+                ) : null}
+              </div>
+              {payments.mercadopagoAvailable ? (
+                <p className="mt-3 flex items-start gap-2 rounded-base border border-brand-teal/20 bg-brand-mint/50 px-3 py-2.5 text-[11px] font-semibold leading-5 text-brand-teal-ink">
+                  <ShieldCheckIcon className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>
+                    Pagos protegidos por Mercado Pago. Los datos de tu tarjeta se ingresan en un
+                    entorno seguro y no se guardan en Poroto Petshop.
                   </span>
-                </span>
-              </label>
-            ) : null}
-            {payments.transferEnabled !== false ? (
-              <label
-                className={`flex cursor-pointer items-center gap-3 rounded-base border p-4 text-sm ${
-                  paymentMethod === 'transferencia' ? 'border-primary bg-primary/5' : 'border-border'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="payment"
-                  value="transferencia"
-                  checked={paymentMethod === 'transferencia'}
-                  onChange={() => setPaymentMethod('transferencia')}
-                />
-                <span>
-                  <strong>Transferencia bancaria</strong>
-                  <br />
-                  <span className="text-xs text-muted">
-                    {payments.transferDiscountPercent || 0}% OFF. Enviás el comprobante.
-                  </span>
-                </span>
-              </label>
-            ) : null}
-            {payments.cashEnabled !== false ? (
-              <label
-                className={`flex cursor-pointer items-center gap-3 rounded-base border p-4 text-sm ${
-                  paymentMethod === 'efectivo' ? 'border-primary bg-primary/5' : 'border-border'
-                } ${deliveryMethod !== 'pickup' ? 'opacity-60' : ''}`}
-              >
-                <input
-                  type="radio"
-                  name="payment"
-                  value="efectivo"
-                  checked={paymentMethod === 'efectivo'}
-                  disabled={deliveryMethod !== 'pickup'}
-                  onChange={() => setPaymentMethod('efectivo')}
-                />
-                <span>
-                  <strong>Efectivo al retirar</strong>
-                  <br />
-                  <span className="text-xs text-muted">
-                    Sólo para retiro en el local. Reservamos tu pedido.
-                  </span>
-                </span>
-              </label>
-            ) : null}
-          </div>
+                </p>
+              ) : null}
+            </>
           )}
           <div className="mt-4">
             <label className="field-label" htmlFor="notes">Notas del pedido (opcional)</label>
@@ -906,6 +1009,19 @@ export default function CheckoutForm({ settings }) {
             />
           </div>
         </section>
+
+        <div className="hidden lg:block">
+          {error ? (
+            <div className="mb-4">
+              <Alert>{error}</Alert>
+            </div>
+          ) : null}
+          <button type="submit" disabled={loading} className="btn-primary w-full py-3.5 text-sm">
+            {loading ? <Spinner className="h-4 w-4" /> : null}
+            {primaryActionLabel}
+          </button>
+          <p className="mt-3 text-center text-xs leading-5 text-muted">{actionHelperText}</p>
+        </div>
       </div>
 
       <aside className="surface-card h-fit p-5">
@@ -958,7 +1074,15 @@ export default function CheckoutForm({ settings }) {
             className="field-input"
             aria-label="Cupón"
           />
-          <button type="button" onClick={applyCoupon} className="btn-outline shrink-0">Aplicar</button>
+          <button
+            type="button"
+            onClick={applyCoupon}
+            disabled={applyingCoupon || !couponCode.trim()}
+            className="btn-outline shrink-0"
+          >
+            {applyingCoupon ? <Spinner className="h-4 w-4" /> : null}
+            {applyingCoupon ? 'Aplicando...' : 'Aplicar'}
+          </button>
         </div>
 
         <div className="mt-4 space-y-3">
@@ -967,23 +1091,10 @@ export default function CheckoutForm({ settings }) {
         </div>
 
         <button type="submit" disabled={loading} className="btn-primary mt-4 w-full">
-          {loading
-            ? isWhatsapp
-              ? 'Preparando pedido...'
-              : 'Confirmando...'
-            : isWhatsapp
-              ? 'Enviar pedido por WhatsApp'
-              : mpBrickSelected
-                ? 'Continuar al pago'
-                : 'Confirmar pedido'}
+          {loading ? <Spinner className="h-4 w-4" /> : null}
+          {primaryActionLabel}
         </button>
-        <p className="mt-3 text-xs leading-5 text-muted">
-          {isWhatsapp
-            ? 'Al continuar se abre WhatsApp con el resumen. El pedido queda confirmado cuando lo respondemos.'
-            : mpBrickSelected
-              ? 'Al continuar reservamos tu pedido y pasás a cargar los datos de tu tarjeta. No necesitás cuenta de Mercado Pago.'
-              : 'Al confirmar aceptás nuestros términos y condiciones. Te enviaremos la confirmación por email.'}
-        </p>
+        <p className="mt-3 text-xs leading-5 text-muted">{actionHelperText}</p>
       </aside>
     </form>
   );

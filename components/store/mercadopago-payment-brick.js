@@ -3,6 +3,7 @@
 import { Payment, initMercadoPago } from '@mercadopago/sdk-react';
 import { useEffect, useMemo, useState } from 'react';
 import { apiFetch } from '@/lib/api';
+import Spinner from '@/components/ui/spinner';
 
 const BRICK_ID = 'poroto-mercadopago-card-brick';
 let initializedKey = '';
@@ -133,7 +134,8 @@ export default function MercadoPagoPaymentBrick({
 
   if (!sdkReady) {
     return (
-      <div className="flex min-h-40 items-center justify-center rounded-base border border-dashed border-border bg-surface p-6 text-sm font-semibold text-muted">
+      <div className="flex min-h-40 items-center justify-center gap-2.5 rounded-base border border-dashed border-border bg-surface p-6 text-sm font-semibold text-muted">
+        <Spinner className="h-4 w-4" />
         {error || 'Cargando formulario de pago seguro…'}
       </div>
     );
@@ -142,7 +144,8 @@ export default function MercadoPagoPaymentBrick({
   return (
     <div>
       {!ready ? (
-        <p className="mb-3 text-xs font-semibold text-muted" role="status">
+        <p className="mb-3 flex items-center gap-2 text-xs font-semibold text-muted" role="status">
+          <Spinner className="h-3.5 w-3.5" />
           Cargando formulario de pago seguro…
         </p>
       ) : null}

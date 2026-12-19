@@ -9,6 +9,7 @@ import { apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
+import Spinner from '@/components/ui/spinner';
 
 const ORDER_STATUS_LABELS = {
   pendiente_pago: 'Pendiente de pago',
@@ -364,6 +365,7 @@ function AuthForms({ site = {}, onSuccess }) {
             disabled={loading}
             className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-black text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral disabled:cursor-not-allowed disabled:opacity-60"
           >
+            {loading ? <Spinner className="h-4 w-4" /> : null}
             {submitLabel}
           </button>
         </form>
@@ -612,7 +614,12 @@ export default function AccountView({ site = {} }) {
   };
 
   if (status === 'idle' || status === 'loading') {
-    return <div className="surface-card mx-auto h-56 max-w-md animate-pulse" />;
+    return (
+      <div className="surface-card mx-auto flex min-h-56 max-w-md flex-col items-center justify-center gap-3 p-6" role="status">
+        <Spinner className="h-7 w-7 text-brand-orange-ink" />
+        <p className="text-sm font-bold text-brand-ink/65">Cargando tu cuenta…</p>
+      </div>
+    );
   }
 
   if (status !== 'authenticated' || !user) {
