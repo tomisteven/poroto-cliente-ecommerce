@@ -97,6 +97,7 @@ export default function CartToast() {
         className="pointer-events-auto flex w-full max-w-md animate-fade-up items-center gap-3 rounded-[1.35rem] border border-brand-ink/10 bg-white p-3 shadow-lift ring-1 ring-black/5 sm:w-[392px]"
       >
         <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-brand-ink/5 bg-brand-cream text-brand-orange-ink">
+          <BagIcon />
           {toast.image ? (
             <Image
               src={optimizedImageUrl(toast.image, 120)}
@@ -104,11 +105,12 @@ export default function CartToast() {
               width={56}
               height={56}
               unoptimized
-              className="h-full w-full object-cover"
+              onError={(event) => {
+                event.currentTarget.style.display = 'none';
+              }}
+              className="absolute inset-0 h-full w-full object-cover"
             />
-          ) : (
-            <BagIcon />
-          )}
+          ) : null}
           <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand-teal text-white shadow-sm ring-2 ring-white">
             <CheckIcon />
           </span>
