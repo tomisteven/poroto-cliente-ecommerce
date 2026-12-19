@@ -331,7 +331,7 @@ function HowToBuy({ section }) {
       <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
         <Link
           href="/productos"
-          className="group inline-flex items-center gap-2.5 rounded-full bg-brand-orange px-5 py-3 text-sm font-black text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral"
+          className="group inline-flex items-center gap-2.5 rounded-full bg-brand-orange px-5 py-3 text-sm font-black text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral"
         >
           Empezar mi pedido
           <BenefitArrow className="h-4 w-4 transition group-hover:translate-x-0.5" />
@@ -373,7 +373,7 @@ function TextImage({ section }) {
           {content.buttonText && content.link ? (
             <Link
               href={content.link}
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-3 text-sm font-extrabold text-brand-ink shadow-glow transition hover:-translate-y-0.5"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-3 text-sm font-extrabold text-white shadow-glow transition hover:-translate-y-0.5"
             >
               {content.buttonText}
               <BenefitArrow className="h-4 w-4" />
@@ -499,7 +499,7 @@ function Faqs({ section }) {
             <div className="mt-4 flex flex-wrap gap-2">
               <Link
                 href="/contacto"
-                className="inline-flex items-center gap-1.5 rounded-full bg-brand-orange px-4 py-2 text-xs font-extrabold text-brand-ink transition hover:bg-brand-orange/90"
+                className="inline-flex items-center gap-1.5 rounded-full bg-brand-orange px-4 py-2 text-xs font-extrabold text-white transition hover:bg-brand-orange/90"
               >
                 Contactanos
                 <BenefitArrow className="h-3.5 w-3.5" />
@@ -617,7 +617,7 @@ function MapSection({ section, settings }) {
               href={mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-4 py-2.5 text-xs font-extrabold text-brand-ink shadow-glow transition hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-4 py-2.5 text-xs font-extrabold text-white shadow-glow transition hover:-translate-y-0.5"
             >
               Cómo llegar
               <BenefitArrow className="h-3.5 w-3.5" />

@@ -722,7 +722,7 @@ export default function CustomSubscriptionWizard({
                 onClick={() => setFrequencyWeeks(frequency)}
                 className={`rounded-button border px-4 py-2 text-sm font-bold transition ${
                   Number(frequencyWeeks) === Number(frequency)
-                    ? 'border-primary bg-primary text-primary-contrast'
+                    ? 'border-primary bg-primary text-white'
                     : 'border-border bg-background text-text hover:border-primary'
                 }`}
               >

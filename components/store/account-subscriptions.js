@@ -326,7 +326,7 @@ export default function AccountSubscriptions({ items = [], status = 'idle', site
             <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
               <Link
                 href="/suscripcion"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3 text-sm font-black text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3 text-sm font-black text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral"
               >
                 Ver planes del Club
                 <ArrowIcon />

@@ -63,7 +63,7 @@ function NavList({ pathname, onNavigate, role }) {
             onClick={onNavigate}
             className={`flex items-center rounded-base px-3 py-2 text-sm font-semibold transition ${
               isActive
-                ? 'bg-primary text-primary-contrast'
+                ? 'bg-primary text-white'
                 : 'text-text hover:bg-surface hover:text-primary'
             }`}
           >

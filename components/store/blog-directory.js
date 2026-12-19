@@ -114,7 +114,7 @@ function FeaturedPost({ post }) {
             </div>
             <Link
               href={`/blog/${post.slug}`}
-              className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-2.5 text-sm font-extrabold text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-sun"
+              className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-2.5 text-sm font-extrabold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral"
             >
               Leer la nota
               <ArrowIcon className="h-4 w-4" />
@@ -303,12 +303,12 @@ export default function BlogDirectory({
                 aria-pressed={active}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-extrabold transition ${
                   active
-                    ? 'border-brand-orange bg-brand-orange text-brand-ink shadow-sm'
+                    ? 'border-brand-orange bg-brand-orange text-white shadow-sm'
                     : 'border-brand-ink/10 bg-white text-brand-ink/70 hover:border-brand-orange hover:text-brand-orange-ink'
                 }`}
               >
                 {item.name}
-                <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${active ? 'bg-white/40 text-brand-ink' : 'bg-brand-cream text-brand-ink/60'}`}>
+                <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${active ? 'bg-white/25 text-white' : 'bg-brand-cream text-brand-ink/60'}`}>
                   {item.count}
                 </span>
               </button>

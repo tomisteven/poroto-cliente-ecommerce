@@ -157,7 +157,7 @@ function SubscriptionPlanCard({ plan }) {
         href={`/suscripcion/plan/${encodeURIComponent(plan.slug)}`}
         className={`group/btn mt-6 inline-flex w-full items-center justify-between gap-3 rounded-full px-5 py-3 text-sm font-extrabold transition ${
           featured
-            ? 'bg-brand-orange text-brand-ink hover:bg-brand-orange/90'
+            ? 'bg-brand-orange text-white hover:bg-brand-orange/90'
             : 'bg-brand-ink text-white hover:bg-brand-orange-ink'
         }`}
       >

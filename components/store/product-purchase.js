@@ -439,7 +439,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
               <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
                 <button
                   type="button"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
                   disabled={!selectedOption || !optionInStock}
                   onClick={() => {
                     addUnit(product, quantity, { ...selectedOption, stock: optionStock });
@@ -523,7 +523,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
               <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
                 <button
                   type="button"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
                   disabled={!product.inStock}
                   onClick={() => {
                     addBulk(product, calculatedKg);
@@ -601,7 +601,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
       <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
         <button
           type="button"
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
           disabled={!kgInStock}
           onClick={() => {
             addBulk(product, calculatedKg);
@@ -663,7 +663,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
             <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
               <button
                 type="button"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
                 disabled={!selectedOption || !optionInStock}
                 onClick={() => {
                   addUnit(product, quantity, { ...selectedOption, stock: optionStock });
@@ -750,7 +750,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
             <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
               <button
                 type="button"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-extrabold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
                 disabled={!product.inStock}
                 onClick={() => {
                   addUnit(product, quantity);

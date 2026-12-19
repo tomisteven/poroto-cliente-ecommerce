@@ -317,7 +317,7 @@ export default function ProductOrderingPage() {
               onClick={() => selectList(option.key)}
               className={`rounded-full border px-4 py-2 text-xs font-extrabold transition ${
                 active
-                  ? 'border-primary bg-primary text-primary-contrast shadow-sm'
+                  ? 'border-primary bg-primary text-white shadow-sm'
                   : 'border-border bg-background text-muted hover:border-primary hover:text-primary'
               }`}
             >

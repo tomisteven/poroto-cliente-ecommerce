@@ -286,7 +286,7 @@ function OndaTemplate({ data }) {
           <div className="mt-7 flex flex-wrap items-center gap-4">
             <Link
               href={data.link}
-              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange py-2 pl-7 pr-2.5 text-base font-black uppercase tracking-[0.04em] text-brand-ink shadow-[0_20px_45px_-16px_rgba(252,139,44,0.95)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-coral"
+              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange py-2 pl-7 pr-2.5 text-base font-black uppercase tracking-[0.04em] text-white shadow-[0_20px_45px_-16px_rgba(252,139,44,0.95)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-coral"
             >
               {data.buttonText || 'Ver productos'}
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-orange-ink shadow-sm transition group-hover:scale-105">
@@ -400,7 +400,7 @@ function BloquesTemplate({ data }) {
           <div className="mt-6">
             <Link
               href={data.link}
-              className="group inline-flex items-center gap-2.5 rounded-2xl bg-brand-orange px-6 py-3.5 text-sm font-black uppercase tracking-[0.05em] text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral sm:text-base"
+              className="group inline-flex items-center gap-2.5 rounded-2xl bg-brand-orange px-6 py-3.5 text-sm font-black uppercase tracking-[0.05em] text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral sm:text-base"
             >
               {data.buttonText || 'Ver productos'}
               <ArrowUpRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -518,7 +518,7 @@ function EditorialTemplate({ data }) {
           <div className="mt-6">
             <Link
               href={data.link}
-              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange px-6 py-3.5 text-base font-black text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral"
+              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange px-6 py-3.5 text-base font-black text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral"
             >
               {data.buttonText || 'Ver productos'}
               <ArrowUpRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -604,7 +604,7 @@ function ImpactoTemplate({ data }) {
               className="group inline-flex items-center gap-3 rounded-full bg-white py-2 pl-6 pr-2 text-base font-black uppercase tracking-[0.04em] text-brand-orange-ink shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-cream"
             >
               {data.buttonText || 'Ver productos'}
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-orange text-brand-ink transition group-hover:scale-105">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-orange text-white transition group-hover:scale-105">
                 <ArrowUpRightIcon className="h-5 w-5" />
               </span>
             </Link>
@@ -689,7 +689,7 @@ function AnimalOndaTemplate({ data }) {
           <div className="mt-7 flex flex-wrap items-center gap-4">
             <Link
               href={data.link}
-              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange py-2 pl-7 pr-2.5 text-base font-black uppercase tracking-[0.04em] text-brand-ink shadow-[0_20px_45px_-16px_rgba(252,139,44,0.95)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-coral"
+              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange py-2 pl-7 pr-2.5 text-base font-black uppercase tracking-[0.04em] text-white shadow-[0_20px_45px_-16px_rgba(252,139,44,0.95)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-coral"
             >
               {data.buttonText || 'Ver productos'}
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-orange-ink shadow-sm transition group-hover:scale-105">
@@ -830,7 +830,7 @@ function AnimalCirculoTemplate({ data }) {
           <div className="mt-3 sm:mt-7">
             <Link
               href={data.link}
-              className="group inline-flex items-center gap-2 rounded-full bg-brand-orange px-3.5 py-2 text-[12px] font-black text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral sm:gap-3 sm:px-6 sm:py-3.5 sm:text-base"
+              className="group inline-flex items-center gap-2 rounded-full bg-brand-orange px-3.5 py-2 text-[12px] font-black text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral sm:gap-3 sm:px-6 sm:py-3.5 sm:text-base"
             >
               {data.buttonText || 'Ver productos'}
               <ArrowUpRightIcon className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:h-4 sm:w-4" />
@@ -986,7 +986,7 @@ function AnimalEscenarioTemplate({ data }) {
           <div className="mt-7">
             <Link
               href={data.link}
-              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange py-2 pl-7 pr-2.5 text-base font-black uppercase tracking-[0.04em] text-brand-ink shadow-[0_20px_45px_-16px_rgba(252,139,44,0.95)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-coral"
+              className="group inline-flex items-center gap-3 rounded-full bg-brand-orange py-2 pl-7 pr-2.5 text-base font-black uppercase tracking-[0.04em] text-white shadow-[0_20px_45px_-16px_rgba(252,139,44,0.95)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-coral"
             >
               {data.buttonText || 'Ver productos'}
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-orange-ink shadow-sm transition group-hover:scale-105">

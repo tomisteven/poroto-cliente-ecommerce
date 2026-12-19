@@ -1468,7 +1468,7 @@ export default function OrderDetail({
                   href={helpLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-4 py-2.5 text-xs font-extrabold text-brand-ink transition hover:bg-brand-orange/90"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-orange/90"
                 >
                   <ChatIcon />
                   Consultar por WhatsApp

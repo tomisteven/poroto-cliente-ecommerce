@@ -239,7 +239,7 @@ export default function MediaPage() {
               type="file"
               multiple
               accept="image/jpeg,image/png,image/webp,image/avif"
-              className="field-input file:mr-3 file:rounded-base file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-primary-contrast"
+              className="field-input file:mr-3 file:rounded-base file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white"
               required
             />
           </Field>

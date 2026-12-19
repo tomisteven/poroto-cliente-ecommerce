@@ -59,7 +59,7 @@ body {
   }
 
   .btn-primary {
-    @apply btn bg-primary text-primary-contrast hover:brightness-95;
+    @apply btn bg-primary text-white hover:brightness-95;
   }
 
   .btn-outline {

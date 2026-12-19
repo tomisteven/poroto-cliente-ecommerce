@@ -232,7 +232,7 @@ export default function CategoryNav({ categories = [], extraItems = [], embedded
           <Link
             href="/suscripcion"
             aria-current={pathname?.startsWith('/suscripcion') ? 'page' : undefined}
-            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-brand-orange to-brand-coral px-2.5 py-1.5 text-[11px] font-black text-brand-ink shadow-[0_12px_25px_-14px_rgba(252,139,44,0.9)] transition hover:brightness-105 sm:gap-1.5 sm:px-4 sm:text-[13px]"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-brand-orange to-brand-coral px-2.5 py-1.5 text-[11px] font-black text-white shadow-[0_12px_25px_-14px_rgba(252,139,44,0.9)] transition hover:brightness-105 sm:gap-1.5 sm:px-4 sm:text-[13px]"
           >
             <PawIcon className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
             <span className="sm:hidden">Suscripción</span>
@@ -304,9 +304,9 @@ export default function CategoryNav({ categories = [], extraItems = [], embedded
                     key={category.id || category.slug}
                     href={`/${category.slug}`}
                     onClick={() => setOpen(false)}
-                    className="group flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-brand-ink/5 bg-brand-cream/60 px-3 py-2 transition duration-200 hover:-translate-y-0.5 hover:border-brand-orange hover:bg-brand-orange hover:shadow-glow"
+                    className="group flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-brand-ink/5 bg-brand-cream/60 px-3 py-2 transition duration-200 hover:-translate-y-0.5 hover:border-brand-orange hover:bg-brand-orange hover:text-white hover:shadow-glow"
                   >
-                    <span className="min-w-0 text-[10px] font-black uppercase leading-tight tracking-[0.04em] text-brand-ink sm:text-[11px]">
+                    <span className="min-w-0 text-[10px] font-black uppercase leading-tight tracking-[0.04em] text-brand-ink transition group-hover:text-white sm:text-[11px]">
                       {category.name}
                     </span>
                     <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-white px-1.5 text-[10px] font-extrabold text-brand-orange-ink shadow-sm">

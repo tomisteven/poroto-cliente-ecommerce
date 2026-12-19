@@ -85,7 +85,7 @@ export default function CategoriesSection({ section }) {
                   </span>
                 </span>
               </span>
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-cream text-brand-ink transition group-hover:bg-brand-orange">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-cream text-brand-ink transition group-hover:bg-brand-orange group-hover:text-white">
                 <ArrowUpRightIcon className="h-3 w-3" />
               </span>
             </Link>

@@ -364,7 +364,7 @@ function AuthForms({ site = {}, onSuccess }) {
           <button
             type="submit"
             disabled={loading}
-            className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-black text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-black text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? <Spinner className="h-4 w-4" /> : null}
             {submitLabel}
@@ -471,7 +471,7 @@ function OrdersPanel({ orders = [], status, user, onRetry }) {
             </p>
             <Link
               href="/productos"
-              className="mt-5 inline-flex items-center justify-center rounded-full bg-brand-orange px-5 py-3 text-sm font-black text-brand-ink shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral"
+              className="mt-5 inline-flex items-center justify-center rounded-full bg-brand-orange px-5 py-3 text-sm font-black text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-brand-coral"
             >
               Ver productos
             </Link>

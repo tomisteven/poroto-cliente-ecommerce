@@ -398,7 +398,7 @@ function PlanCard({ plan, comingSoon, site }) {
             href={`/suscripcion/plan/${encodeURIComponent(plan.slug)}`}
             className={`group inline-flex w-full items-center justify-between gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold transition ${
               featured
-                ? 'bg-brand-orange text-brand-ink hover:bg-brand-orange/90'
+                ? 'bg-brand-orange text-white hover:bg-brand-orange/90'
                 : 'bg-brand-ink text-white hover:bg-brand-orange-ink'
             }`}
           >

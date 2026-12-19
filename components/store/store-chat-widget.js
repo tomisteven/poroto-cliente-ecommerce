@@ -265,7 +265,7 @@ export default function StoreChatWidget({ whatsappUrl = null }) {
           type="button"
           onClick={() => setOpen(true)}
           aria-haspopup="dialog"
-          className="porotito-launcher-float group relative inline-flex h-14 items-center gap-2.5 rounded-full border-2 border-white/80 bg-brand-orange pl-1.5 pr-4 text-brand-ink shadow-lift transition-colors duration-200 hover:bg-brand-orange/95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50 focus-visible:ring-offset-2"
+          className="porotito-launcher-float group relative inline-flex h-14 items-center gap-2.5 rounded-full border-2 border-white/80 bg-brand-orange pl-1.5 pr-4 text-white shadow-lift transition-colors duration-200 hover:bg-brand-orange/95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50 focus-visible:ring-offset-2"
         >
           <span className="sr-only">Abrir chat: </span>
           <span aria-hidden="true">
@@ -273,7 +273,7 @@ export default function StoreChatWidget({ whatsappUrl = null }) {
           </span>
           <span className="text-left leading-tight">
             <span className="block text-sm font-black tracking-[-0.01em]">Porotito</span>
-            <span className="block text-[9px] font-extrabold uppercase tracking-[0.12em] text-brand-ink/80">
+            <span className="block text-[9px] font-extrabold uppercase tracking-[0.12em] text-white/85">
               Asistente
             </span>
           </span>
@@ -399,7 +399,7 @@ export default function StoreChatWidget({ whatsappUrl = null }) {
             type="submit"
             disabled={loading || !input.trim()}
             aria-label="Enviar mensaje a Porotito"
-            className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-brand-orange text-brand-ink transition hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-brand-orange text-white transition hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <SendIcon />
           </button>

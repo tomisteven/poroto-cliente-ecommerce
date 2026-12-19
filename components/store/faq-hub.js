@@ -470,7 +470,7 @@ export default function FaqHub({ groups = [], whatsappUrl = null }) {
                     type="submit"
                     disabled={loading || !input.trim()}
                     aria-label="Enviar pregunta a Porotito"
-                    className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-brand-orange text-brand-ink transition hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-brand-orange text-white transition hover:bg-brand-orange/90 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <SendIcon />
                   </button>
@@ -517,7 +517,7 @@ export default function FaqHub({ groups = [], whatsappUrl = null }) {
                 onClick={() => setActiveCategory('Todos')}
                 className={`rounded-full px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wide transition ${
                   activeCategory === 'Todos'
-                    ? 'bg-brand-orange text-brand-ink shadow-sm'
+                    ? 'bg-brand-orange text-white shadow-sm'
                     : 'border border-brand-ink/10 bg-white text-brand-ink/70 hover:border-brand-orange/40 hover:text-brand-orange-ink'
                 }`}
               >
@@ -530,7 +530,7 @@ export default function FaqHub({ groups = [], whatsappUrl = null }) {
                   onClick={() => setActiveCategory(group.category)}
                   className={`rounded-full px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wide transition ${
                     activeCategory === group.category
-                      ? 'bg-brand-orange text-brand-ink shadow-sm'
+                      ? 'bg-brand-orange text-white shadow-sm'
                       : 'border border-brand-ink/10 bg-white text-brand-ink/70 hover:border-brand-orange/40 hover:text-brand-orange-ink'
                   }`}
                 >
