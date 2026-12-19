@@ -1246,6 +1246,9 @@ export default function AdminContentPage() {
                 <p className="mt-1 text-xs leading-5 text-muted">
                   Usa el título actual, tus instrucciones y la imagen de portada como referencia.
                   Al generar, se reemplazan el resumen, el contenido y los datos SEO.
+                  {tab === 'posts'
+                    ? ' En el blog, la IA arma una nota web con secciones modernas, gráficos, estadísticas, tablas, pasos y preguntas frecuentes.'
+                    : ''}
                 </p>
               </div>
               <button
@@ -1261,7 +1264,7 @@ export default function AdminContentPage() {
               label="Instrucciones para la IA"
               hint={
                 tab === 'posts'
-                  ? 'Ej: artículo sobre cómo elegir alimento para un cachorro, tono cercano, 5 minutos de lectura.'
+                  ? 'Ej: nota sobre cómo cuidar a tu perro del calor, con gráficos de riesgo por temperatura, estadísticas, pasos, mitos y preguntas frecuentes. No hace falta que escribas el contenido: la IA lo arma como una nota web moderna.'
                   : 'Ej: página sobre quiénes somos, destacar asesoramiento y variedad de productos.'
               }
             >
@@ -1270,7 +1273,11 @@ export default function AdminContentPage() {
                 value={aiPrompt}
                 onChange={(event) => setAiPrompt(event.target.value)}
                 className="field-input"
-                placeholder="Contale a la IA qué querés comunicar, el tono y el público."
+                placeholder={
+                  tab === 'posts'
+                    ? 'Ej: quiero una nota divertida y práctica sobre señales de que tu gato está sano, con gráficos, checklist, mitos y preguntas frecuentes.'
+                    : 'Contale a la IA qué querés comunicar, el tono y el público.'
+                }
               />
             </Field>
             {aiError ? <Alert tone="error">{aiError}</Alert> : null}
