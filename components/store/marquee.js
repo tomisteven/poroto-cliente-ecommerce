@@ -1,6 +1,6 @@
 const THEMES = {
   dark: 'bg-text text-white',
-  primary: 'bg-primary text-primary-contrast',
+  primary: 'bg-primary text-white',
   light: 'border-y border-border bg-surface text-text',
 };
 
