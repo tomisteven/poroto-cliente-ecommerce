@@ -63,7 +63,7 @@ export default function TrackingLookupForm({
             setOrderNumber(event.target.value);
             if (error) setError('');
           }}
-          placeholder="PP-20261219-1234"
+          placeholder="PP-20261219-123456"
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}

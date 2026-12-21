@@ -738,7 +738,7 @@ export default function OrderDetail({
           <div className="space-y-4 p-6 sm:p-8">
             <p className="rounded-2xl border border-error/25 bg-brand-rose/60 px-4 py-3 text-sm font-semibold text-brand-coral-ink">
               {notFound
-                ? `No encontramos el pedido ${normalizedOrderNumber}. Revisá que el número esté completo (por ejemplo, PP-20261219-1234).`
+                ? `No encontramos el pedido ${normalizedOrderNumber}. Revisá que el número esté completo (por ejemplo, PP-20261219-123456).`
                 : error || 'No pudimos cargar el pedido. Intentá nuevamente en unos segundos.'}
             </p>
             <div className="flex flex-col gap-2 sm:flex-row">

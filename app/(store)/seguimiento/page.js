@@ -106,7 +106,7 @@ export default async function TrackingPage({ searchParams }) {
               <p className="font-extrabold text-brand-ink">¿Dónde encuentro mi número de pedido?</p>
               <p className="mt-1">
                 Está en el email de confirmación y en el mensaje de WhatsApp, con el formato{' '}
-                <strong className="text-brand-ink">PP-20261219-1234</strong>.
+                <strong className="text-brand-ink">PP-20261219-123456</strong>.
               </p>
             </div>
           </div>

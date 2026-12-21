@@ -17,8 +17,17 @@ export async function proxy(request) {
       const payload = await response.json();
       const redirect = (payload?.data?.items || []).find((item) => item.from === pathname);
 
-      if (redirect) {
-        return NextResponse.redirect(new URL(`${redirect.to}${search}`, request.url), redirect.statusCode);
+      // Sólo rutas internas relativas: evita redirecciones abiertas si un
+      // destino empieza con // o contiene barras invertidas.
+      const target = String(redirect?.to || '');
+      const isSafeRelative =
+        target.startsWith('/') && !target.startsWith('//') && !target.includes('\\');
+
+      if (redirect && isSafeRelative) {
+        return NextResponse.redirect(
+          new URL(`${target}${search}`, request.url),
+          redirect.statusCode
+        );
       }
     }
   } catch (error) {

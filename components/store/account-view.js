@@ -286,7 +286,8 @@ function AuthForms({ site = {}, onSuccess }) {
               </div>
               <p className="-mt-1 text-[11px] leading-4 text-brand-ink/70">
                 Ingresá al menos tu DNI o tu teléfono. Si ya te suscribiste o compraste como
-                invitado con esos datos, vinculamos tus compras automáticamente.
+                invitado con los mismos datos (por ejemplo, si coinciden tu email y tu teléfono),
+                vinculamos tus compras automáticamente.
               </p>
               <div>
                 <label className={labelClass} htmlFor="account-email">
