@@ -9,6 +9,7 @@ const STAFF_ROLES = ['admin', 'editor', 'operador'];
 
 const NAV_ITEMS = [
   { href: '/admin', label: 'Dashboard', ready: true },
+  { href: '/admin/estadisticas', label: 'Estadísticas', ready: true, roles: ['admin'] },
   { href: '/admin/catalogo', label: 'Catálogo', ready: true },
   { href: '/admin/precios-kg', label: 'Precios por kg', ready: true, roles: ['admin', 'editor'] },
   { href: '/admin/medios', label: 'Medios', ready: true },

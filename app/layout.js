@@ -1,6 +1,7 @@
 import './globals.css';
 import { Nunito } from 'next/font/google';
 import Analytics from '@/components/analytics';
+import VisitTracker from '@/components/visit-tracker';
 import JsonLd from '@/components/seo/json-ld';
 import { getPublicSettings } from '@/lib/settings';
 import {
@@ -138,6 +139,7 @@ export default async function RootLayout({ children }) {
         <JsonLd data={organizationJsonLd} />
         <JsonLd data={websiteJsonLd} />
         <Analytics ga4Id={seo.ga4Id} metaPixelId={seo.metaPixelId} />
+        <VisitTracker />
         {children}
       </body>
     </html>
