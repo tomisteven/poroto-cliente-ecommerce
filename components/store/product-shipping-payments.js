@@ -343,13 +343,21 @@ export default function ProductShippingPayments({
 
       <div className="mt-4 flex items-start gap-2.5 rounded-base border border-primary/20 bg-primary/5 px-3 py-2.5">
         <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary-ink" />
-        <p className="text-[11px] leading-5 text-muted">
-          <strong className="text-text">Compra protegida.</strong>{' '}
-          {transferDiscount > 0
-            ? `${transferDiscount}% OFF pagando por transferencia. Elegís el medio de pago en el checkout.`
-            : 'Elegís el medio de pago y completás el pago en el checkout.'}
-          {product?.inStock === false ? ' Este producto está sin stock.' : ''}
-        </p>
+        <div className="text-[11px] leading-5 text-muted">
+          <p>
+            <strong className="text-text">Compra protegida.</strong>{' '}
+            {transferDiscount > 0
+              ? `${transferDiscount}% OFF pagando por transferencia. Elegís el medio de pago en el checkout.`
+              : 'Elegís el medio de pago y completás el pago en el checkout.'}
+            {product?.inStock === false ? ' Este producto está sin stock.' : ''}
+          </p>
+          <Link
+            href="/politica-de-devoluciones"
+            className="mt-1 inline-block font-bold text-primary-ink underline-offset-4 hover:underline"
+          >
+            Ver política de devoluciones
+          </Link>
+        </div>
       </div>
     </section>
   );
