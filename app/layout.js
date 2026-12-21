@@ -45,6 +45,18 @@ export async function generateMetadata() {
   const latitude = Number(business.lat);
   const longitude = Number(business.lng);
   const hasCoordinates = Number.isFinite(latitude) && Number.isFinite(longitude);
+  const customFavicon = theme.favicon?.url ? absoluteUrl(theme.favicon.url) : '';
+  const standardIcons = [
+    { url: '/icon-48.png', sizes: '48x48', type: 'image/png' },
+    { url: '/icon-96.png', sizes: '96x96', type: 'image/png' },
+    { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+    { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+  ];
+  const iconLinks = [
+    { url: '/favicon.ico', sizes: 'any', type: 'image/x-icon' },
+    ...standardIcons,
+  ];
+  if (customFavicon) iconLinks.unshift({ url: customFavicon });
   const geoOther = hasCoordinates
     ? {
         'geo.region': 'AR-C',
@@ -84,10 +96,11 @@ export async function generateMetadata() {
       : undefined,
     ...(geoOther ? { other: geoOther } : {}),
     icons: {
-      icon: theme.favicon?.url ? absoluteUrl(theme.favicon.url) : '/icon.png',
-      shortcut: theme.favicon?.url ? absoluteUrl(theme.favicon.url) : '/icon.png',
-      apple: '/apple-touch-icon.png',
+      icon: iconLinks,
+      shortcut: '/favicon.ico',
+      apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
     },
+    manifest: '/site.webmanifest',
     openGraph: {
       type: 'website',
       locale: SITE_LOCALE,

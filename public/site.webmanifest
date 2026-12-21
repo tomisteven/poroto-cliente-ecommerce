@@ -1,0 +1,23 @@
+{
+  "name": "Poroto Petshop",
+  "short_name": "Poroto Petshop",
+  "description": "Alimento, accesorios y suscripciones para perros y gatos en Caballito, CABA.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fffaf2",
+  "theme_color": "#fcaf31",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
