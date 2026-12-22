@@ -15,6 +15,95 @@ import {
 } from '@/components/admin/ui';
 import { apiFetch } from '@/lib/api';
 import { formatCurrency, formatDate } from '@/lib/format';
+import { getPopupTemplate, normalizePopupTemplate, POPUP_TEMPLATES } from '@/lib/popup-templates';
+
+function PopupTemplateThumb({ template }) {
+  if (template === 'club') {
+    return (
+      <div className="flex h-16 w-full overflow-hidden rounded-lg border border-border bg-[#fbf5e8]">
+        <div className="flex w-1/2 flex-col justify-between bg-[#0d3b2b] p-1.5">
+          <div className="space-y-0.5">
+            <div className="h-1 w-5 rounded bg-white/70" />
+            <div className="h-2.5 w-10 rounded-sm bg-[#f5b942]" />
+            <div className="h-1 w-8 rounded bg-white/45" />
+          </div>
+          <div className="space-y-0.5">
+            <div className="h-0.5 w-7 rounded bg-[#f5b942]" />
+            <div className="h-0.5 w-6 rounded bg-white/50" />
+          </div>
+        </div>
+        <div className="flex w-1/2 flex-col justify-center gap-1 p-1.5">
+          <div className="h-1.5 w-10 rounded-full bg-[#b4532a]" />
+          <div className="h-2 w-14 rounded-sm bg-[#143c2d]" />
+          <div className="h-2 w-10 rounded-sm bg-[#a84a25]/70" />
+          <div className="mt-1 h-2.5 w-full rounded bg-[#f5b942]" />
+        </div>
+      </div>
+    );
+  }
+  if (template === 'split') {
+    return (
+      <div className="flex h-16 w-full overflow-hidden rounded-lg border border-border bg-white">
+        <div className="flex w-[58%] flex-col justify-center gap-1 p-1.5">
+          <div className="h-1.5 w-8 rounded-full bg-brand-orange/25" />
+          <div className="h-2 w-full rounded-sm bg-brand-ink/80" />
+          <div className="h-1 w-10 rounded bg-muted/40" />
+          <div className="mt-1 flex gap-1">
+            <div className="h-2.5 flex-1 rounded-full border border-brand-ink/15" />
+            <div className="h-2.5 w-8 rounded-full bg-brand-orange" />
+          </div>
+        </div>
+        <div className="flex w-[42%] items-center justify-center bg-[#ffd09a]">
+          <div className="h-8 w-8 rounded-full bg-white/60" />
+        </div>
+      </div>
+    );
+  }
+  if (template === 'postal') {
+    return (
+      <div className="flex h-16 w-full flex-col overflow-hidden rounded-lg border border-border bg-white">
+        <div className="flex h-7 items-center justify-center bg-brand-teal">
+          <div className="h-4 w-4 rounded-full bg-white/50" />
+        </div>
+        <div className="flex flex-1 flex-col items-center justify-center gap-0.5 bg-white px-2">
+          <div className="h-1.5 w-16 rounded-sm bg-brand-ink/80" />
+          <div className="h-1 w-12 rounded bg-muted/40" />
+          <div className="mt-0.5 h-2 w-20 rounded bg-brand-teal" />
+        </div>
+      </div>
+    );
+  }
+  if (template === 'flyer') {
+    return (
+      <div className="flex h-16 w-full flex-col overflow-hidden rounded-lg border border-border bg-white">
+        <div className="relative flex flex-1 items-center justify-center bg-[#ffe6c7]">
+          <div className="h-6 w-10 rotate-[-4deg] rounded bg-brand-orange/80" />
+        </div>
+        <div className="flex items-center gap-1 border-t border-border bg-white p-1.5">
+          <div className="h-2.5 flex-1 rounded border border-brand-ink/15" />
+          <div className="h-2.5 w-8 rounded bg-brand-orange" />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="flex h-16 w-full overflow-hidden rounded-lg border border-border bg-[#fffdf8]">
+      <div className="flex w-[64%] flex-col justify-center gap-1 p-1.5">
+        <div className="h-1.5 w-8 rounded-full bg-brand-orange/25" />
+        <div className="h-2 w-full rounded-sm bg-brand-ink/80" />
+        <div className="h-1 w-9 rounded bg-muted/40" />
+        <div className="mt-1 flex gap-1">
+          <div className="h-2.5 flex-1 rounded border border-brand-ink/15" />
+          <div className="h-2.5 w-8 rounded bg-brand-ink" />
+        </div>
+      </div>
+      <div className="flex w-[36%] flex-col items-center justify-center gap-1 border-l-2 border-dashed border-brand-ink/15 bg-[#ffd23f]">
+        <div className="h-6 w-6 rounded-full border-2 border-white bg-white/60" />
+        <div className="h-1.5 w-6 rounded bg-brand-ink/70" />
+      </div>
+    </div>
+  );
+}
 
 const TABS = [
   {
@@ -370,7 +459,7 @@ function emptyForm(tab) {
     case 'faqs':
       return { question: '', answer: '', category: 'General', order: 0, isActive: true };
     case 'banners':
-      return { name: '', position: 'hero', template: 'onda', title: '', titleHighlight: '', subtitle: '', text: '', badgeText: '', highlights: normalizeHeroHighlights([]), link: '', buttonText: '', order: 0, rotationSeconds: 5, darkOverlay: true, isActive: true, imageDesktop: null, imageMobile: null, videoDesktop: null, videoMobile: null, titleEffect: 'none', maskBackdrop: 'video', maskBackdropOpacity: 100, maskBackdropBlur: 24, maskBackdropFit: 'cover', maskBackdropColor: '#111111', maskGradientFrom: '#1f2937', maskGradientTo: '#000000', maskGradientAngle: 180, maskOverlayOpacity: 25, maskMediaOpacity: 100, maskOutlineEnabled: true, maskOutlineColor: '#ffffff', maskOutlineWidth: 8, popupFrequencyDays: 7, isDismissible: true };
+      return { name: '', position: 'hero', template: 'onda', title: '', titleHighlight: '', popupTemplate: 'club', popupOffer: '', popupOfferNote: '', subtitle: '', text: '', badgeText: '', highlights: normalizeHeroHighlights([]), link: '', buttonText: '', order: 0, rotationSeconds: 5, darkOverlay: true, isActive: true, imageDesktop: null, imageMobile: null, videoDesktop: null, videoMobile: null, titleEffect: 'none', maskBackdrop: 'video', maskBackdropOpacity: 100, maskBackdropBlur: 24, maskBackdropFit: 'cover', maskBackdropColor: '#111111', maskGradientFrom: '#1f2937', maskGradientTo: '#000000', maskGradientAngle: 180, maskOverlayOpacity: 25, maskMediaOpacity: 100, maskOutlineEnabled: true, maskOutlineColor: '#ffffff', maskOutlineWidth: 8, popupFrequencyDays: 7, isDismissible: true };
     case 'coupons':
       return { code: '', description: '', type: 'percent', value: 10, minPurchase: 0, maxUses: 0, perUserLimit: 0, appliesTo: 'all', isActive: true };
     case 'menus':
@@ -406,6 +495,9 @@ function toForm(tab, item) {
         titleHighlight: item.titleHighlight || '',
         badgeText: item.badgeText || '',
         highlights: normalizeHeroHighlights(item.highlights),
+        popupTemplate: normalizePopupTemplate(item.popupTemplate),
+        popupOffer: item.popupOffer || '',
+        popupOfferNote: item.popupOfferNote || '',
         popupFrequencyDays: item.popupFrequencyDays ?? 7,
         isDismissible: item.isDismissible !== false,
       };
@@ -473,6 +565,9 @@ function toPayload(tab, form) {
         subtitle: form.subtitle || '',
         text: form.text || '',
         badgeText: form.badgeText || '',
+        popupTemplate: normalizePopupTemplate(form.popupTemplate),
+        popupOffer: String(form.popupOffer || '').trim(),
+        popupOfferNote: String(form.popupOfferNote || '').trim(),
         highlights: normalizeHeroHighlights(form.highlights).map((item) => ({
           title: item.title || '',
           text: item.text || '',
@@ -1344,6 +1439,48 @@ export default function AdminContentPage() {
               </select>
             </Field>
           </div>
+          {form.position === 'popup' ? (
+            <div className="space-y-4 rounded-base border border-primary/20 bg-primary/5 p-4">
+              <div>
+                <p className="text-sm font-extrabold">Plantilla del popup</p>
+                <p className="mt-1 text-xs leading-5 text-muted">
+                  Elegí uno de los 5 modelos. Todos incluyen el formulario de email, el aviso de
+                  consentimiento y se adaptan a celular. La imagen que subas más abajo se ubica
+                  automáticamente en el lugar de la plantilla elegida.
+                </p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {POPUP_TEMPLATES.map((template) => {
+                  const selected = normalizePopupTemplate(form.popupTemplate) === template.value;
+                  return (
+                    <button
+                      key={template.value}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setField('popupTemplate', template.value)}
+                      className={`flex items-start gap-3 rounded-base border p-3 text-left transition ${
+                        selected
+                          ? 'border-primary bg-primary/10 shadow-sm'
+                          : 'border-border bg-background hover:border-primary/50'
+                      }`}
+                    >
+                      <div className="w-24 shrink-0">
+                        <PopupTemplateThumb template={template.value} />
+                      </div>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-extrabold text-text">
+                          {template.label}
+                        </span>
+                        <span className="mt-0.5 block text-xs leading-5 text-muted">
+                          {template.description}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
           {form.position === 'hero' ? (
             <Alert tone="info" title="Banners de portada">
               Cargá una <strong>imagen de fondo</strong> o un <strong>video</strong>. Si hay más de un
@@ -1361,11 +1498,12 @@ export default function AdminContentPage() {
           {form.position === 'popup' ? (
             <Alert tone="info" title="Popup de ofertas y descuentos">
               Se muestra como ventana emergente en la tienda (no aparece en carrito, checkout,
-              cuenta, pedidos ni suscripción) con un formulario para que dejen su email y reciban
-              ofertas. Si activás un popup, los demás se desactivan automáticamente. Usá el
-              título, subtítulo, texto y la imagen para armar el banner: el formulario de email
-              se agrega solo. El botón y el link son opcionales y se muestran debajo del
-              formulario.
+              cuenta, pedidos, seguimiento, baja ni suscripción) con un formulario para que dejen
+              su email y reciban ofertas. Si activás un popup, los demás se desactivan
+              automáticamente. El botón principal de suscripción se agrega solo; el texto de
+              botón y el link de más abajo son un enlace extra opcional. En la plantilla Oferta
+              Club, el título y su parte destacada van en el panel crema, y la oferta gigante con
+              su texto van en el panel verde.
             </Alert>
           ) : null}
           {form.position === 'announcement' || form.position === 'hero' ? (
@@ -1397,35 +1535,70 @@ export default function AdminContentPage() {
               </Field>
             ) : null}
           </div>
-          {form.position === 'popup' ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field
-                label="Parte destacada del título (opcional)"
-                htmlFor="banner-title-highlight"
-                hint="Se muestra en naranja a continuación del título."
-              >
-                <input id="banner-title-highlight" value={form.titleHighlight || ''} onChange={(event) => setField('titleHighlight', event.target.value)} className="field-input" />
-              </Field>
-              <Field label="Etiqueta superior (opcional)" htmlFor="banner-badge">
-                <input id="banner-badge" value={form.badgeText || ''} onChange={(event) => setField('badgeText', event.target.value)} className="field-input" placeholder="Ej.: Ofertas y promociones" />
-              </Field>
-            </div>
-          ) : null}
+          {form.position === 'popup' ? (() => {
+            const popupMeta = getPopupTemplate(form.popupTemplate);
+            return (
+              <div className="space-y-4 rounded-base border border-border bg-surface p-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field
+                    label={
+                      popupMeta.value === 'club'
+                        ? 'Parte destacada del título (ej.: a tu email.)'
+                        : 'Parte destacada del título (opcional)'
+                    }
+                    htmlFor="banner-title-highlight"
+                    hint={
+                      popupMeta.value === 'club'
+                        ? 'Se muestra debajo del título, en letra manuscrita color terracota.'
+                        : 'Se muestra en color a continuación del título.'
+                    }
+                  >
+                    <input id="banner-title-highlight" value={form.titleHighlight || ''} onChange={(event) => setField('titleHighlight', event.target.value)} className="field-input" maxLength={180} />
+                  </Field>
+                  <Field label="Etiqueta superior (opcional)" htmlFor="banner-badge">
+                    <input id="banner-badge" value={form.badgeText || ''} onChange={(event) => setField('badgeText', event.target.value)} className="field-input" maxLength={80} placeholder="Ej.: Ofertas y descuentos" />
+                  </Field>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label={popupMeta.offerLabel} htmlFor="banner-popup-offer" hint={popupMeta.offerHint}>
+                    <input id="banner-popup-offer" value={form.popupOffer || ''} onChange={(event) => setField('popupOffer', event.target.value)} className="field-input" maxLength={80} placeholder="Ej.: 25% OFF" />
+                  </Field>
+                  {popupMeta.showOfferNote ? (
+                    <Field
+                      label="Texto debajo de la oferta"
+                      htmlFor="banner-popup-offer-note"
+                      hint="La primera línea va en letra manuscrita; las siguientes, como texto de apoyo."
+                    >
+                      <textarea
+                        id="banner-popup-offer-note"
+                        rows={3}
+                        value={form.popupOfferNote || ''}
+                        onChange={(event) => setField('popupOfferNote', event.target.value)}
+                        className="field-input"
+                        maxLength={240}
+                        placeholder={'todos los meses.\nEn la caja a medida.\nSolo suscripción personalizada.'}
+                      />
+                    </Field>
+                  ) : null}
+                </div>
+              </div>
+            );
+          })() : null}
           <Field label="Texto" htmlFor="banner-text">
             <textarea id="banner-text" rows="3" value={form.text || ''} onChange={(event) => setField('text', event.target.value)} className="field-input" />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Texto del botón" htmlFor="banner-button">
+            <Field label={form.position === 'popup' ? 'Texto del enlace extra (opcional)' : 'Texto del botón'} htmlFor="banner-button">
               <input id="banner-button" value={form.buttonText || ''} onChange={(event) => setField('buttonText', event.target.value)} className="field-input" />
             </Field>
-            <Field label="Link" htmlFor="banner-link">
+            <Field label={form.position === 'popup' ? 'Link del enlace extra (opcional)' : 'Link'} htmlFor="banner-link">
               <input id="banner-link" value={form.link || ''} onChange={(event) => setField('link', event.target.value)} className="field-input" />
             </Field>
           </div>
           {form.position === 'popup' ? (
             <p className="text-xs leading-5 text-muted">
-              Opcional: si completás el texto del botón y el link, se muestra como enlace debajo
-              del formulario de email. Por ejemplo: “Ver ofertas” → /ofertas.
+              Opcional: si completás el texto del enlace extra y el link, se muestra como enlace
+              debajo del formulario de email. Por ejemplo: “Ver ofertas” → /ofertas.
             </p>
           ) : null}
           {form.position !== 'announcement' ? (
@@ -1444,15 +1617,16 @@ export default function AdminContentPage() {
               ].map(({ field, label, hint }) => {
                 const image = form[field];
                 const isPopup = form.position === 'popup';
+                const popupMeta = isPopup ? getPopupTemplate(form.popupTemplate) : null;
                 const fieldLabel = isPopup
                   ? field === 'imageDesktop'
-                    ? 'Flyer o imagen del popup (desktop)'
-                    : 'Flyer o imagen del popup (mobile, opcional)'
+                    ? 'Imagen principal (donde va la imagen)'
+                    : 'Imagen para celular (opcional)'
                   : label;
                 const fieldHint = isPopup
                   ? field === 'imageDesktop'
-                    ? 'Se muestra dentro del popup junto al formulario. Recomendado: 1200 x 900 px (PNG sin fondo o el flyer completo).'
-                    : 'Si no la cargás, se usa la imagen de desktop.'
+                    ? popupMeta.imageHint
+                    : 'Si no la cargás, en celular se usa la misma imagen principal.'
                   : hint;
 
                 return (
@@ -1464,7 +1638,9 @@ export default function AdminContentPage() {
                         <img
                           src={image.url}
                           alt=""
-                          className="h-16 w-28 rounded-base border border-border object-cover"
+                          className={`h-16 w-28 rounded-base border border-border ${
+                            isPopup ? 'bg-white object-contain' : 'object-cover'
+                          }`}
                         />
                       ) : (
                         <span className="flex h-16 w-28 items-center justify-center rounded-base border border-dashed border-border bg-background text-[10px] font-semibold text-muted">

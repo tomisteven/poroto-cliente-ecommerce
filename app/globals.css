@@ -1150,3 +1150,13 @@ body {
     animation: none;
   }
 }
+
+.font-popup-display {
+  font-family: var(--font-popup-display), 'Arial Narrow', Impact, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.font-popup-script {
+  font-family: var(--font-popup-script), Georgia, 'Times New Roman', serif;
+  font-style: italic;
+}

@@ -1,5 +1,5 @@
 import './globals.css';
-import { Nunito } from 'next/font/google';
+import { Anton, Nunito, Playfair_Display } from 'next/font/google';
 import Analytics from '@/components/analytics';
 import VisitTracker from '@/components/visit-tracker';
 import JsonLd from '@/components/seo/json-ld';
@@ -19,6 +19,21 @@ import { buildThemeStyle } from '@/lib/theme';
 const nunito = Nunito({
   subsets: ['latin'],
   variable: '--font-nunito',
+  display: 'swap',
+});
+
+const popupDisplay = Anton({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-popup-display',
+  display: 'swap',
+});
+
+const popupScript = Playfair_Display({
+  subsets: ['latin'],
+  style: ['italic'],
+  weight: ['500', '600', '700'],
+  variable: '--font-popup-script',
   display: 'swap',
 });
 
@@ -134,7 +149,11 @@ export default async function RootLayout({ children }) {
   const websiteJsonLd = buildWebsiteJsonLd(settings);
 
   return (
-    <html lang="es-AR" className={nunito.variable} data-scroll-behavior="smooth">
+    <html
+      lang="es-AR"
+      className={`${nunito.variable} ${popupDisplay.variable} ${popupScript.variable}`}
+      data-scroll-behavior="smooth"
+    >
       <body className="min-h-screen bg-background text-text antialiased" style={themeStyle}>
         <JsonLd data={organizationJsonLd} />
         <JsonLd data={websiteJsonLd} />
