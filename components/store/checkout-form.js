@@ -495,6 +495,12 @@ export default function CheckoutForm({ settings }) {
           items: items.map((item) => ({
             productId: item.productId,
             categoryId: item.categoryId,
+            categoryIds:
+              Array.isArray(item.categoryIds) && item.categoryIds.length
+                ? item.categoryIds
+                : item.categoryId
+                  ? [item.categoryId]
+                  : [],
             subtotal:
               item.type === 'bulk' ? item.pricePerKg * item.kg : item.unitPrice * item.quantity,
           })),

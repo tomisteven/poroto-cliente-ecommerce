@@ -12,6 +12,7 @@ import {
   STAGE_OPTIONS,
 } from '@/lib/catalog';
 import { formatCurrency, toDateTimeLocal } from '@/lib/format';
+import CategoryMultiSelect from './category-multi-select';
 import MediaPicker from './media-picker';
 import { Alert, Badge, Field, Modal, Spinner } from './ui';
 
@@ -21,7 +22,7 @@ function emptyProduct() {
     slug: '',
     shortDescription: '',
     description: '',
-    category: '',
+    categories: [],
     brand: '',
     tags: [],
     species: 'otros',
@@ -70,7 +71,11 @@ function mapProduct(product) {
     slug: product.slug || '',
     shortDescription: product.shortDescription || '',
     description: product.description || '',
-    category: product.category?.id || '',
+    categories: product.categories?.length
+      ? product.categories.map((category) => category.id).filter(Boolean)
+      : product.category?.id
+        ? [product.category.id]
+        : [],
     brand: product.brand?.id || '',
     tags: (product.tags || []).map((tag) => tag.id).filter(Boolean),
     species: product.species || 'otros',
@@ -258,7 +263,7 @@ export default function ProductForm({ productId }) {
 
     try {
       const category = options.categories.find(
-        (item) => String(item.id) === String(form.category)
+        (item) => String(item.id) === String(form.categories?.[0] || '')
       );
       const brand = options.brands.find((item) => String(item.id) === String(form.brand));
       const tags = options.tags
@@ -498,10 +503,12 @@ export default function ProductForm({ productId }) {
     setSaving(true);
     setError('');
     setFieldErrors({});
+    const categoryIds = (form.categories || []).map(String).filter(Boolean);
 
     const payload = {
       ...form,
-      category: form.category || null,
+      categories: categoryIds,
+      category: categoryIds[0] || null,
       brand: form.brand || null,
       slug: form.slug.trim() || undefined,
       sku: form.sku.trim(),
@@ -1543,21 +1550,13 @@ export default function ProductForm({ productId }) {
 
             <Section title="Clasificación">
               <div className="grid gap-4">
-                <Field label="Categoría" htmlFor="category" error={fieldError('category')}>
-                  <select
-                    id="category"
-                    className="field-input"
-                    value={form.category}
-                    onChange={(event) => setField('category', event.target.value)}
-                  >
-                    <option value="">Sin categoría</option>
-                    {options.categories.map((category) => (
-                      <option key={category.id} value={category.id}>
-                        {category.parent?.name ? `${category.parent.name} / ` : ''}
-                        {category.name}
-                      </option>
-                    ))}
-                  </select>
+                <Field label="Categorías" htmlFor="product-categories" error={fieldError('categories')}>
+                  <CategoryMultiSelect
+                    id="product-categories"
+                    value={form.categories || []}
+                    categories={options.categories}
+                    onChange={(next) => setField('categories', next)}
+                  />
                 </Field>
 
                 <Field label="Marca" htmlFor="brand" error={fieldError('brand')}>
