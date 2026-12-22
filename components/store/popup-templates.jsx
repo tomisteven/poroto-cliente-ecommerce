@@ -406,6 +406,7 @@ export function PopupClubTemplate({ content, formProps, dismissible, onClose }) 
                         {content.title}
                       </span>
                     ) : null}
+                    {content.title && content.titleHighlight ? ' ' : null}
                     {content.titleHighlight ? (
                       <span className="font-popup-script mt-1 block text-[1.9rem] leading-tight text-[#f5b942]">
                         {content.titleHighlight}
@@ -460,6 +461,7 @@ export function PopupClubTemplate({ content, formProps, dismissible, onClose }) 
                   {content.title}
                 </span>
               ) : null}
+              {hasOffer && content.title && content.titleHighlight ? ' ' : null}
               {hasOffer && content.titleHighlight ? (
                 <span className="font-popup-script mt-1 block text-[2rem] font-semibold normal-case italic leading-[0.95] text-[#a84a25] sm:text-[2.3rem]">
                   {content.titleHighlight}
@@ -724,6 +726,7 @@ export function PopupPostalTemplate({ content, formProps, dismissible, onClose }
           }
         >
           {content.title ? <span className="block">{content.title}</span> : null}
+          {content.title && content.titleHighlight ? ' ' : null}
           {content.titleHighlight ? (
             <span className="mt-0.5 block text-brand-teal-ink">{content.titleHighlight}</span>
           ) : null}
