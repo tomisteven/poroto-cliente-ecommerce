@@ -43,7 +43,7 @@ export default function OrderTrackingCta() {
         href="/seguimiento"
         className="group inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-brand-ink px-4 py-2.5 text-xs font-extrabold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-brand-ink/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 sm:px-5 sm:text-sm"
       >
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-orange text-brand-ink transition group-hover:bg-brand-sun">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-orange text-white transition group-hover:bg-brand-orange-ink">
           <OrderIcon />
         </span>
         Seguí tu pedido

@@ -440,7 +440,7 @@ function OrderStepper({ steps, states }) {
               <span
                 className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-black transition ${
                   isReached
-                    ? 'bg-brand-orange text-brand-ink shadow-glow'
+                    ? 'bg-brand-orange text-white shadow-glow'
                     : 'bg-brand-cream text-brand-ink/45'
                 } ${current ? 'stepper-current-pulse' : ''}`}
               >

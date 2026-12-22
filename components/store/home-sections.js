@@ -704,17 +704,17 @@ function NewsletterSection({ section }) {
 }
 
 const KINETIC_ITEMS = [
-  { label: 'Alimento', className: 'border border-brand-ink/20 bg-white/25 text-brand-ink' },
-  { label: 'Arena', className: 'border border-brand-ink/20 bg-white/25 text-brand-ink' },
-  { label: 'Snacks', className: 'border border-brand-ink/20 bg-white/25 text-brand-ink' },
-  { label: 'Accesorios', className: 'border border-brand-ink/20 bg-white/25 text-brand-ink' },
+  { label: 'Alimento', className: 'border border-white/30 bg-white/20 text-white' },
+  { label: 'Arena', className: 'border border-white/30 bg-white/20 text-white' },
+  { label: 'Snacks', className: 'border border-white/30 bg-white/20 text-white' },
+  { label: 'Accesorios', className: 'border border-white/30 bg-white/20 text-white' },
 ];
 
 function KineticText({ section }) {
   const content = section.content || {};
   return (
     <section className="container-page py-12 md:py-16">
-      <div className="relative grid gap-8 overflow-hidden rounded-[2rem] bg-brand-orange p-6 text-brand-ink shadow-lift md:grid-cols-[1.15fr_0.85fr] md:items-center md:p-12">
+      <div className="relative grid gap-8 overflow-hidden rounded-[2rem] bg-brand-orange p-6 text-white shadow-lift md:grid-cols-[1.15fr_0.85fr] md:items-center md:p-12">
         <div
           className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/20 blur-3xl"
           aria-hidden="true"
@@ -728,11 +728,11 @@ function KineticText({ section }) {
             <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" />
             {content.eyebrow || 'Poroto Petshop'}
           </p>
-          <h2 className="mt-4 text-3xl font-black leading-[1.05] text-balance text-brand-ink md:text-5xl">
+          <h2 className="mt-4 text-3xl font-black leading-[1.05] text-balance text-white md:text-5xl">
             {content.title || section.name}
           </h2>
           {content.text ? (
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-brand-ink/80 md:text-base">
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-white/90 md:text-base">
               {content.text}
             </p>
           ) : null}

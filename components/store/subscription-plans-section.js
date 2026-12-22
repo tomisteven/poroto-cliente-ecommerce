@@ -182,7 +182,7 @@ export default function SubscriptionPlansSection({ section, plans = [], settings
   if (comingSoon) {
     return (
       <section className="container-page py-12 md:py-16">
-        <div className="relative overflow-hidden rounded-[2rem] bg-brand-orange p-6 text-brand-ink shadow-lift md:p-10">
+        <div className="relative overflow-hidden rounded-[2rem] bg-brand-orange p-6 text-white shadow-lift md:p-10">
           <div
             className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/20 blur-3xl"
             aria-hidden="true"
@@ -197,10 +197,10 @@ export default function SubscriptionPlansSection({ section, plans = [], settings
                 <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" aria-hidden="true" />
                 {settings.comingSoonBadge || 'Próximamente'}
               </span>
-              <h2 className="mt-4 text-2xl font-black text-balance text-brand-ink md:text-4xl">
+              <h2 className="mt-4 text-2xl font-black text-balance text-white md:text-4xl">
                 {settings.comingSoonTitle || 'Estamos preparando la Suscripción al Club Poroto'}
               </h2>
-              <p className="mt-3 max-w-xl text-sm leading-7 text-brand-ink/80">
+              <p className="mt-3 max-w-xl text-sm leading-7 text-white/90">
                 {settings.comingSoonText ||
                   'Muy pronto vas a poder elegir tu plan y recibir tu pedido en casa.'}
               </p>
@@ -246,11 +246,11 @@ export default function SubscriptionPlansSection({ section, plans = [], settings
         </Link>
       </div>
 
-      <div className="mt-6 flex flex-col gap-2 rounded-[1.5rem] bg-brand-orange px-5 py-4 text-brand-ink shadow-soft sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div className="mt-6 flex flex-col gap-2 rounded-[1.5rem] bg-brand-orange px-5 py-4 text-white shadow-soft sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p className="text-sm font-extrabold sm:text-base">
           Suscripción mensual = 1 BOX por semana (4 entregas al mes)
         </p>
-        <p className="text-xs font-semibold leading-5 text-brand-ink/80 sm:max-w-md sm:text-right">
+        <p className="text-xs font-semibold leading-5 text-white/90 sm:max-w-md sm:text-right">
           El precio es mensual y las cantidades de cada plan son por semana. En el BOX a medida
           elegís la frecuencia: cada 1, 2, 4, 6 u 8 semanas.
         </p>

@@ -435,11 +435,11 @@ export default function PlanSubscriptionBuilder({
             <p className="mt-3 max-w-xl text-sm leading-6 text-brand-ink/70 sm:text-base">
               {plan.description}
             </p>
-            <div className="mt-4 rounded-2xl bg-brand-orange px-4 py-3 text-brand-ink">
+            <div className="mt-4 rounded-2xl bg-brand-orange px-4 py-3 text-white">
               <p className="text-sm font-extrabold">
                 Suscripción mensual = 1 BOX por semana (4 entregas al mes)
               </p>
-              <p className="mt-1 text-xs leading-5 text-brand-ink/80">
+              <p className="mt-1 text-xs leading-5 text-white/90">
                 El precio es mensual. Las cantidades de este plan están indicadas por semana y se
                 entregan en cada BOX semanal.
               </p>

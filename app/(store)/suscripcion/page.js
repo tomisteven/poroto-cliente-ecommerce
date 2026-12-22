@@ -423,7 +423,7 @@ function CustomPlanStrip({ plan }) {
         </span>
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-brand-orange px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-brand-ink">
+            <span className="rounded-full bg-brand-orange px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-white">
               {discount}% OFF
             </span>
             <p className="text-sm font-black text-brand-ink">BOX a medida</p>
@@ -549,7 +549,7 @@ export default async function SubscriptionsPage() {
               </p>
 
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-brand-orange px-3 py-1.5 text-[11px] font-extrabold leading-4 text-brand-ink">
+                <span className="rounded-full bg-brand-orange px-3 py-1.5 text-[11px] font-extrabold leading-4 text-white">
                   Suscripción mensual = 1 BOX por semana
                 </span>
                 <span className="rounded-full border border-brand-ink/10 bg-white/75 px-3 py-1.5 text-[11px] font-bold leading-4 text-brand-ink/75">
