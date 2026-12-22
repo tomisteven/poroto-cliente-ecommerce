@@ -9,6 +9,7 @@ const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').rep
 );
 
 const IGNORED_PREFIXES = ['/api', '/_next'];
+const OPT_OUT_KEY = 'poroto-analytics-optout';
 
 // Evita contar dos veces la misma vista en navegaciones muy seguidas
 // (por ejemplo, por doble efecto de React en desarrollo).
@@ -43,6 +44,15 @@ export default function VisitTracker() {
     if (!shouldTrack(path)) {
       previousPath.current = '';
       return;
+    }
+
+    try {
+      if (window.localStorage.getItem(OPT_OUT_KEY) === '1') {
+        previousPath.current = path;
+        return;
+      }
+    } catch (error) {
+      // Si el navegador bloquea localStorage, seguimos con el conteo normal.
     }
 
     if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return;

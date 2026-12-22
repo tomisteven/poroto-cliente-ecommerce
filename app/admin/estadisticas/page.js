@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Alert, EmptyState, PageHeader, Spinner } from '@/components/admin/ui';
+import { Alert, Badge, EmptyState, PageHeader, Spinner } from '@/components/admin/ui';
 import { apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import { formatNumber } from '@/lib/format';
 
 const DAY_OPTIONS = [7, 30, 90];
+const OPT_OUT_KEY = 'poroto-analytics-optout';
 const DEVICE_LABELS = {
   mobile: 'Celulares',
   tablet: 'Tablets',
@@ -124,6 +125,46 @@ export default function AdminAnalyticsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [reloadToken, setReloadToken] = useState(0);
+  const [browserOptOut, setBrowserOptOut] = useState(false);
+  const [exclusions, setExclusions] = useState(null);
+  const [exclusionInput, setExclusionInput] = useState('');
+  const [exclusionBusy, setExclusionBusy] = useState(false);
+  const [exclusionError, setExclusionError] = useState('');
+  const [exclusionNotice, setExclusionNotice] = useState('');
+
+  useEffect(() => {
+    if (!isAdmin || typeof window === 'undefined') return;
+    try {
+      const stored = window.localStorage.getItem(OPT_OUT_KEY);
+      if (stored === null) {
+        window.localStorage.setItem(OPT_OUT_KEY, '1');
+        setBrowserOptOut(true);
+      } else {
+        setBrowserOptOut(stored === '1');
+      }
+    } catch (storageError) {
+      setBrowserOptOut(false);
+    }
+  }, [isAdmin]);
+
+  useEffect(() => {
+    if (!isAdmin) return undefined;
+    let active = true;
+    apiFetch('/api/admin/analytics/settings')
+      .then((payload) => {
+        if (active) setExclusions(payload);
+      })
+      .catch((requestError) => {
+        if (active) {
+          setExclusionError(
+            requestError.message || 'No pudimos cargar las exclusiones de visitas.'
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isAdmin]);
 
   useEffect(() => {
     if (!isAdmin) {
@@ -152,6 +193,42 @@ export default function AdminAnalyticsPage() {
       active = false;
     };
   }, [days, isAdmin, reloadToken]);
+
+  const toggleBrowserOptOut = (checked) => {
+    setBrowserOptOut(checked);
+    try {
+      window.localStorage.setItem(OPT_OUT_KEY, checked ? '1' : '0');
+    } catch (storageError) {
+      // Si el navegador bloquea localStorage, la preferencia no se puede persistir.
+    }
+  };
+
+  const updateExclusion = async (method, ip) => {
+    const value = String(ip || '').trim();
+    if (!value || exclusionBusy) return;
+    setExclusionBusy(true);
+    setExclusionError('');
+    setExclusionNotice('');
+    try {
+      const payload = await apiFetch('/api/admin/analytics/exclusions', {
+        method,
+        body: { ip: value },
+      });
+      setExclusions(payload);
+      setExclusionInput('');
+      setExclusionNotice(
+        method === 'POST'
+          ? `Se excluyó ${payload.added} del conteo de visitas.`
+          : `Se quitó ${payload.removed} de la lista de exclusiones.`
+      );
+    } catch (requestError) {
+      setExclusionError(
+        requestError.message || 'No pudimos actualizar las exclusiones.'
+      );
+    } finally {
+      setExclusionBusy(false);
+    }
+  };
 
   if (!isAdmin) {
     return (
@@ -225,6 +302,137 @@ export default function AdminAnalyticsPage() {
           </div>
         }
       />
+
+      <section className="surface-card p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold">No contar mis visitas</h2>
+            <p className="mt-1 max-w-2xl text-xs leading-5 text-muted">
+              Excluí este navegador o la IP de tu conexión para que tus propias visitas no
+              sumen en las estadísticas. La preferencia del navegador se guarda solo en esta
+              computadora.
+            </p>
+          </div>
+          {browserOptOut ? (
+            <Badge tone="success">Este navegador no suma</Badge>
+          ) : (
+            <Badge tone="neutral">Este navegador suma</Badge>
+          )}
+        </div>
+
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="rounded-base border border-border p-4">
+            <label className="flex cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                checked={browserOptOut}
+                onChange={(event) => toggleBrowserOptOut(event.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-primary"
+              />
+              <span>
+                <span className="block text-sm font-semibold text-text">
+                  No contar las visitas de este navegador
+                </span>
+                <span className="mt-1 block text-xs leading-5 text-muted">
+                  Mientras esté activo, este navegador no envía visitas al contador. El panel
+                  lo activa por defecto en los navegadores del equipo; podés desactivarlo
+                  cuando quieras.
+                </span>
+              </span>
+            </label>
+          </div>
+
+          <div className="rounded-base border border-border p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-semibold text-text">Excluir por IP</p>
+              {exclusions?.currentIp ? (
+                <span className="text-xs text-muted">
+                  Tu IP actual:{' '}
+                  <code className="rounded bg-surface px-1.5 py-0.5 font-bold text-text">
+                    {exclusions.currentIp}
+                  </code>
+                </span>
+              ) : null}
+            </div>
+
+            {exclusions ? (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {!exclusions.currentIpExcluded && exclusions.currentIp ? (
+                  <button
+                    type="button"
+                    onClick={() => updateExclusion('POST', exclusions.currentIp)}
+                    disabled={exclusionBusy}
+                    className="btn-primary px-3 py-1.5 text-xs"
+                  >
+                    Excluir mi IP actual
+                  </button>
+                ) : null}
+                {exclusions.currentIpExcluded ? (
+                  <Badge tone="success">Tu IP actual está excluida</Badge>
+                ) : null}
+              </div>
+            ) : null}
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              <input
+                type="text"
+                value={exclusionInput}
+                onChange={(event) => setExclusionInput(event.target.value)}
+                placeholder="Otra IP o rango IPv4 (ej. 200.1.2.0/24)"
+                aria-label="IP o rango a excluir"
+                className="field-input min-w-[180px] flex-1 py-2 text-xs"
+              />
+              <button
+                type="button"
+                onClick={() => updateExclusion('POST', exclusionInput)}
+                disabled={exclusionBusy || !exclusionInput.trim()}
+                className="btn-outline px-3 py-1.5 text-xs"
+              >
+                Agregar
+              </button>
+            </div>
+
+            {exclusions?.excludedIps?.length ? (
+              <ul className="mt-3 divide-y divide-border overflow-hidden rounded-base border border-border">
+                {exclusions.excludedIps.map((item) => (
+                  <li
+                    key={`${item.source}-${item.ip}`}
+                    className="flex items-center justify-between gap-2 px-3 py-2 text-xs"
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <code className="break-all font-bold text-text">{item.ip}</code>
+                      {item.source === 'env' ? (
+                        <span className="shrink-0 rounded-full bg-surface px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted">
+                          Entorno
+                        </span>
+                      ) : null}
+                    </span>
+                    {item.source === 'list' ? (
+                      <button
+                        type="button"
+                        onClick={() => updateExclusion('DELETE', item.ip)}
+                        disabled={exclusionBusy}
+                        className="shrink-0 font-bold text-error hover:underline"
+                      >
+                        Quitar
+                      </button>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-xs text-muted">No hay IPs excluidas.</p>
+            )}
+
+            {exclusionError ? (
+              <p className="mt-2 text-xs font-semibold text-error">{exclusionError}</p>
+            ) : null}
+            {exclusionNotice ? (
+              <p className="mt-2 text-xs font-semibold text-success">{exclusionNotice}</p>
+            ) : null}
+          </div>
+        </div>
+      </section>
 
       {error ? <Alert tone="error">{error}</Alert> : null}
 
@@ -405,11 +613,12 @@ export default function AdminAnalyticsPage() {
             Se cuentan todas las páginas del sitio, incluido el panel, carrito, checkout,
             cuenta, pedidos y seguimiento. No se registran bots, llamadas a la API ni archivos
             estáticos. Las métricas son propias y sin cookies: la IP se convierte en un hash
-            anónimo para contar visitantes únicos y no se guarda. Los números de pedido, IDs
-            internos y parámetros de la URL (como tokens o búsquedas) no se almacenan: se
-            reemplazan por marcadores como /pedido/:pedido. El historial se conserva hasta 12
-            meses y empieza a registrar desde la publicación de esta sección. Para informes
-            más avanzados también podés configurar Google Analytics 4 en Configuración → SEO.
+            anónimo para contar visitantes únicos y no se guarda, salvo las IPs o rangos que
+            excluyas manualmente en esta sección. Los números de pedido, IDs internos y
+            parámetros de la URL (como tokens o búsquedas) no se almacenan: se reemplazan por
+            marcadores como /pedido/:pedido. El historial se conserva hasta 12 meses y empieza
+            a registrar desde la publicación de esta sección. Para informes más avanzados
+            también podés configurar Google Analytics 4 en Configuración → SEO.
           </p>
         </>
       ) : null}

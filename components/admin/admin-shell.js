@@ -98,6 +98,19 @@ export default function AdminShell({ children }) {
     }
   }, [isLoginPage, router, status]);
 
+  // Los navegadores del equipo que usan el panel quedan excluidos del conteo
+  // por defecto (se puede desactivar desde Estadísticas).
+  useEffect(() => {
+    if (!user || !STAFF_ROLES.includes(user.role) || typeof window === 'undefined') return;
+    try {
+      if (window.localStorage.getItem('poroto-analytics-optout') === null) {
+        window.localStorage.setItem('poroto-analytics-optout', '1');
+      }
+    } catch (error) {
+      // Si el navegador bloquea localStorage, no afecta el funcionamiento del panel.
+    }
+  }, [user]);
+
   if (isLoginPage) {
     return children;
   }
