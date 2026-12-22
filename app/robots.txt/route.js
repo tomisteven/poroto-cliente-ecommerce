@@ -6,6 +6,7 @@ export const revalidate = 300;
 const DEFAULT_DISALLOW = [
   '/admin',
   '/api',
+  '/baja',
   '/carrito',
   '/checkout',
   '/cuenta',
