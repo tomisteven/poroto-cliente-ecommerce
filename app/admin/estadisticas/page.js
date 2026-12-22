@@ -197,7 +197,7 @@ export default function AdminAnalyticsPage() {
       <PageHeader
         eyebrow="Tráfico web"
         title="Estadísticas de visitas"
-        description="Visitas a las páginas públicas de la tienda, visitantes únicos, páginas más vistas, orígenes del tráfico, dispositivos y ubicaciones."
+        description="Visitas a todas las páginas del sitio (tienda, carrito, checkout, cuenta, pedidos, seguimiento y panel), visitantes únicos, páginas más vistas, orígenes del tráfico, dispositivos y ubicaciones."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {DAY_OPTIONS.map((option) => (
@@ -245,8 +245,8 @@ export default function AdminAnalyticsPage() {
         <>
           {Number(totals.pageViews) === 0 ? (
             <Alert tone="info" title="Todavía no hay visitas registradas">
-              El contador empieza a funcionar ahora: se registran las visitas a las páginas
-              públicas de la tienda. No incluye visitas anteriores a la publicación de esta
+              El contador empieza a funcionar ahora: se registran las visitas a todas las
+              páginas del sitio. No incluye visitas anteriores a la publicación de esta
               sección.
             </Alert>
           ) : null}
@@ -402,12 +402,14 @@ export default function AdminAnalyticsPage() {
           </section>
 
           <p className="text-xs leading-5 text-muted">
-            Las métricas son propias y sin cookies: la IP se convierte en un hash anónimo para
-            contar visitantes únicos y no se guarda. Se excluyen bots conocidos y no se cuentan
-            el panel, carrito, checkout, cuenta, pedidos ni seguimiento. El historial se conserva
-            hasta 12 meses y empieza a registrar desde la publicación de esta sección. Para
-            informes más avanzados también podés configurar Google Analytics 4 en
-            Configuración → SEO.
+            Se cuentan todas las páginas del sitio, incluido el panel, carrito, checkout,
+            cuenta, pedidos y seguimiento. No se registran bots, llamadas a la API ni archivos
+            estáticos. Las métricas son propias y sin cookies: la IP se convierte en un hash
+            anónimo para contar visitantes únicos y no se guarda. Los números de pedido, IDs
+            internos y parámetros de la URL (como tokens o búsquedas) no se almacenan: se
+            reemplazan por marcadores como /pedido/:pedido. El historial se conserva hasta 12
+            meses y empieza a registrar desde la publicación de esta sección. Para informes
+            más avanzados también podés configurar Google Analytics 4 en Configuración → SEO.
           </p>
         </>
       ) : null}

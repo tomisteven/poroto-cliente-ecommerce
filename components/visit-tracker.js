@@ -8,16 +8,7 @@ const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').rep
   ''
 );
 
-const IGNORED_PREFIXES = [
-  '/admin',
-  '/api',
-  '/_next',
-  '/carrito',
-  '/checkout',
-  '/cuenta',
-  '/pedido',
-  '/seguimiento',
-];
+const IGNORED_PREFIXES = ['/api', '/_next'];
 
 // Evita contar dos veces la misma vista en navegaciones muy seguidas
 // (por ejemplo, por doble efecto de React en desarrollo).
@@ -28,6 +19,14 @@ function shouldTrack(path) {
   return !IGNORED_PREFIXES.some(
     (prefix) => path === prefix || path.startsWith(`${prefix}/`)
   );
+}
+
+// Se envía ya normalizado para no exponer números de pedido ni IDs internos.
+function normalizeTrackedPath(path) {
+  return path
+    .replace(/^\/pedido\/[^/]+$/i, '/pedido/:pedido')
+    .replace(/^\/seguimiento\/[^/]+$/i, '/seguimiento/:pedido')
+    .replace(/^\/admin\/catalogo\/productos\/[a-f0-9]{24}$/i, '/admin/catalogo/productos/:id');
 }
 
 export default function VisitTracker() {
@@ -68,7 +67,7 @@ export default function VisitTracker() {
     }
 
     const payload = JSON.stringify({
-      path,
+      path: normalizeTrackedPath(path),
       referrer: referrer.slice(0, 900),
       utmSource: utmSource.slice(0, 60),
     });
