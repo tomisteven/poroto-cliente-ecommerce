@@ -75,6 +75,7 @@ function emptyForm(type) {
       website: '',
       order: '0',
       isActive: true,
+      hideInHomeCarousel: false,
       seo: emptySeo(),
     };
   }
@@ -112,6 +113,7 @@ function mapForm(type, item) {
       website: item.website || '',
       order: item.order ?? 0,
       isActive: Boolean(item.isActive),
+      hideInHomeCarousel: Boolean(item.hideInHomeCarousel),
       seo: { ...emptySeo(), ...(item.seo || {}) },
     };
   }
@@ -151,6 +153,7 @@ function buildPayload(type, form) {
       website: form.website,
       order: Number(form.order) || 0,
       isActive: Boolean(form.isActive),
+      hideInHomeCarousel: Boolean(form.hideInHomeCarousel),
       seo: form.seo,
     };
   }
@@ -517,6 +520,11 @@ export default function TaxonomyManager({ type }) {
                           {item.parent?.name ? (
                             <p className="text-xs text-muted">En {item.parent.name}</p>
                           ) : null}
+                          {type === 'brands' && item.hideInHomeCarousel ? (
+                            <p className="mt-1 inline-flex rounded-full bg-secondary/10 px-2 py-0.5 text-[10px] font-bold text-secondary">
+                              Oculta en el carrusel del home
+                            </p>
+                          ) : null}
                         </div>
                       </div>
                     </td>
@@ -707,6 +715,22 @@ export default function TaxonomyManager({ type }) {
                   maxLength={2000}
                 />
               </Field>
+
+              <label className="flex items-start gap-3 rounded-base border border-border bg-surface p-3 text-sm font-semibold">
+                <input
+                  type="checkbox"
+                  className="mt-0.5"
+                  checked={Boolean(form.hideInHomeCarousel)}
+                  onChange={(event) => setField('hideInHomeCarousel', event.target.checked)}
+                />
+                <span>
+                  Ocultar en el carrusel de marcas del home
+                  <span className="mt-0.5 block text-xs font-normal leading-5 text-muted">
+                    La marca sigue activa en su página, en los productos y en los filtros;
+                    solo deja de mostrarse en el carrusel de marcas del home.
+                  </span>
+                </span>
+              </label>
             </>
           ) : null}
 
