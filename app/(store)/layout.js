@@ -2,8 +2,10 @@ import FloatingSocial from '@/components/layout/floating-social';
 import SiteFooter from '@/components/layout/site-footer';
 import SiteHeader from '@/components/layout/site-header';
 import CartToast from '@/components/store/cart-toast';
+import PromoPopup from '@/components/store/promo-popup';
 import StoreChatWidget from '@/components/store/store-chat-widget';
 import { getPublicSettings } from '@/lib/settings';
+import { getStoreBanners } from '@/lib/storefront';
 
 function whatsappLink(whatsapp) {
   if (!whatsapp?.enabled || !whatsapp?.number) return null;
@@ -13,7 +15,10 @@ function whatsappLink(whatsapp) {
 }
 
 export default async function StoreLayout({ children }) {
-  const settings = await getPublicSettings();
+  const [settings, popupData] = await Promise.all([
+    getPublicSettings(),
+    getStoreBanners('popup'),
+  ]);
   const site = settings?.site;
 
   if (site?.maintenance?.enabled) {
@@ -74,6 +79,7 @@ export default async function StoreLayout({ children }) {
       />
       <StoreChatWidget whatsappUrl={whatsappUrl} />
       <CartToast />
+      <PromoPopup banners={popupData?.items || []} />
     </div>
   );
 }

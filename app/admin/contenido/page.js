@@ -121,7 +121,7 @@ const BANNER_POSITION_HINTS = {
   category: 'Banner dentro de una categoría.',
   listing: 'Banner intermedio en listados o home.',
   cart: 'Mensaje dentro del carrito.',
-  popup: 'Ventana emergente.',
+  popup: 'Ventana emergente con formulario para captar emails y enviar ofertas.',
 };
 const HERO_TEMPLATES = [
   {
@@ -370,7 +370,7 @@ function emptyForm(tab) {
     case 'faqs':
       return { question: '', answer: '', category: 'General', order: 0, isActive: true };
     case 'banners':
-      return { name: '', position: 'hero', template: 'onda', title: '', titleHighlight: '', subtitle: '', text: '', badgeText: '', highlights: normalizeHeroHighlights([]), link: '', buttonText: '', order: 0, rotationSeconds: 5, darkOverlay: true, isActive: true, imageDesktop: null, imageMobile: null, videoDesktop: null, videoMobile: null, titleEffect: 'none', maskBackdrop: 'video', maskBackdropOpacity: 100, maskBackdropBlur: 24, maskBackdropFit: 'cover', maskBackdropColor: '#111111', maskGradientFrom: '#1f2937', maskGradientTo: '#000000', maskGradientAngle: 180, maskOverlayOpacity: 25, maskMediaOpacity: 100, maskOutlineEnabled: true, maskOutlineColor: '#ffffff', maskOutlineWidth: 8 };
+      return { name: '', position: 'hero', template: 'onda', title: '', titleHighlight: '', subtitle: '', text: '', badgeText: '', highlights: normalizeHeroHighlights([]), link: '', buttonText: '', order: 0, rotationSeconds: 5, darkOverlay: true, isActive: true, imageDesktop: null, imageMobile: null, videoDesktop: null, videoMobile: null, titleEffect: 'none', maskBackdrop: 'video', maskBackdropOpacity: 100, maskBackdropBlur: 24, maskBackdropFit: 'cover', maskBackdropColor: '#111111', maskGradientFrom: '#1f2937', maskGradientTo: '#000000', maskGradientAngle: 180, maskOverlayOpacity: 25, maskMediaOpacity: 100, maskOutlineEnabled: true, maskOutlineColor: '#ffffff', maskOutlineWidth: 8, popupFrequencyDays: 7, isDismissible: true };
     case 'coupons':
       return { code: '', description: '', type: 'percent', value: 10, minPurchase: 0, maxUses: 0, perUserLimit: 0, appliesTo: 'all', isActive: true };
     case 'menus':
@@ -406,6 +406,8 @@ function toForm(tab, item) {
         titleHighlight: item.titleHighlight || '',
         badgeText: item.badgeText || '',
         highlights: normalizeHeroHighlights(item.highlights),
+        popupFrequencyDays: item.popupFrequencyDays ?? 7,
+        isDismissible: item.isDismissible !== false,
       };
     case 'coupons':
       return { ...base, ...item };
@@ -458,6 +460,10 @@ function toPayload(tab, form) {
       };
     case 'banners': {
       const isHero = form.position === 'hero';
+      const rawPopupFrequency = Number(form.popupFrequencyDays);
+      const popupFrequencyDaysValue = Number.isFinite(rawPopupFrequency)
+        ? Math.max(0, Math.min(365, Math.round(rawPopupFrequency)))
+        : 7;
       return {
         name: form.name,
         position: form.position,
@@ -495,6 +501,8 @@ function toPayload(tab, form) {
         maskOutlineColor: form.maskOutlineColor || '#ffffff',
         maskOutlineWidth: Number(form.maskOutlineWidth ?? 8),
         darkOverlay: isHero ? false : form.darkOverlay !== false,
+        popupFrequencyDays: popupFrequencyDaysValue,
+        isDismissible: form.isDismissible !== false,
       };
     }
     case 'coupons':
@@ -1350,6 +1358,16 @@ export default function AdminContentPage() {
               duración en pantalla (por defecto, 2 segundos).
             </Alert>
           ) : null}
+          {form.position === 'popup' ? (
+            <Alert tone="info" title="Popup de ofertas y descuentos">
+              Se muestra como ventana emergente en la tienda (no aparece en carrito, checkout,
+              cuenta, pedidos ni suscripción) con un formulario para que dejen su email y reciban
+              ofertas. Si activás un popup, los demás se desactivan automáticamente. Usá el
+              título, subtítulo, texto y la imagen para armar el banner: el formulario de email
+              se agrega solo. El botón y el link son opcionales y se muestran debajo del
+              formulario.
+            </Alert>
+          ) : null}
           {form.position === 'announcement' || form.position === 'hero' ? (
             <Field
               label="Duración en pantalla (segundos)"
@@ -1379,6 +1397,20 @@ export default function AdminContentPage() {
               </Field>
             ) : null}
           </div>
+          {form.position === 'popup' ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                label="Parte destacada del título (opcional)"
+                htmlFor="banner-title-highlight"
+                hint="Se muestra en naranja a continuación del título."
+              >
+                <input id="banner-title-highlight" value={form.titleHighlight || ''} onChange={(event) => setField('titleHighlight', event.target.value)} className="field-input" />
+              </Field>
+              <Field label="Etiqueta superior (opcional)" htmlFor="banner-badge">
+                <input id="banner-badge" value={form.badgeText || ''} onChange={(event) => setField('badgeText', event.target.value)} className="field-input" placeholder="Ej.: Ofertas y promociones" />
+              </Field>
+            </div>
+          ) : null}
           <Field label="Texto" htmlFor="banner-text">
             <textarea id="banner-text" rows="3" value={form.text || ''} onChange={(event) => setField('text', event.target.value)} className="field-input" />
           </Field>
@@ -1390,6 +1422,12 @@ export default function AdminContentPage() {
               <input id="banner-link" value={form.link || ''} onChange={(event) => setField('link', event.target.value)} className="field-input" />
             </Field>
           </div>
+          {form.position === 'popup' ? (
+            <p className="text-xs leading-5 text-muted">
+              Opcional: si completás el texto del botón y el link, se muestra como enlace debajo
+              del formulario de email. Por ejemplo: “Ver ofertas” → /ofertas.
+            </p>
+          ) : null}
           {form.position !== 'announcement' ? (
             <div className="grid gap-4 md:grid-cols-2">
               {[
@@ -1405,11 +1443,22 @@ export default function AdminContentPage() {
                 },
               ].map(({ field, label, hint }) => {
                 const image = form[field];
+                const isPopup = form.position === 'popup';
+                const fieldLabel = isPopup
+                  ? field === 'imageDesktop'
+                    ? 'Flyer o imagen del popup (desktop)'
+                    : 'Flyer o imagen del popup (mobile, opcional)'
+                  : label;
+                const fieldHint = isPopup
+                  ? field === 'imageDesktop'
+                    ? 'Se muestra dentro del popup junto al formulario. Recomendado: 1200 x 900 px (PNG sin fondo o el flyer completo).'
+                    : 'Si no la cargás, se usa la imagen de desktop.'
+                  : hint;
 
                 return (
                   <div key={field} className="rounded-base border border-border bg-surface p-3">
-                    <p className="field-label">{label}</p>
-                    <p className="mb-3 text-xs leading-5 text-muted">{hint}</p>
+                    <p className="field-label">{fieldLabel}</p>
+                    <p className="mb-3 text-xs leading-5 text-muted">{fieldHint}</p>
                     <div className="flex flex-wrap items-center gap-2">
                       {image?.url ? (
                         <img
@@ -1712,7 +1761,7 @@ export default function AdminContentPage() {
               ) : null}
             </div>
           ) : null}
-          {form.position !== 'announcement' ? (
+          {form.position !== 'announcement' && form.position !== 'popup' ? (
             <label className="flex items-start gap-3 rounded-base border border-border bg-surface p-3">
               <input
                 type="checkbox"
@@ -1727,6 +1776,40 @@ export default function AdminContentPage() {
                 </span>
               </span>
             </label>
+          ) : null}
+          {form.position === 'popup' ? (
+            <div className="grid gap-4 rounded-base border border-border bg-surface p-4 sm:grid-cols-2">
+              <Field
+                label="Volver a mostrarlo cada (días)"
+                htmlFor="banner-popup-frequency"
+                hint="Si la persona cierra el popup, no se le vuelve a mostrar hasta pasar estos días. Usá 0 para mostrarlo siempre."
+              >
+                <input
+                  id="banner-popup-frequency"
+                  type="number"
+                  min="0"
+                  max="365"
+                  step="1"
+                  value={form.popupFrequencyDays ?? 7}
+                  onChange={(event) => setField('popupFrequencyDays', event.target.value)}
+                  className="field-input"
+                />
+              </Field>
+              <label className="flex items-start gap-3 self-start rounded-base border border-border bg-background p-3 sm:mt-6">
+                <input
+                  type="checkbox"
+                  className="mt-0.5"
+                  checked={form.isDismissible !== false}
+                  onChange={(event) => setField('isDismissible', event.target.checked)}
+                />
+                <span>
+                  <span className="block text-sm font-semibold">Se puede cerrar</span>
+                  <span className="mt-0.5 block text-xs leading-5 text-muted">
+                    Muestra la cruz, permite cerrar tocando afuera y con la tecla Escape.
+                  </span>
+                </span>
+              </label>
+            </div>
           ) : null}
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Orden" htmlFor="banner-order">

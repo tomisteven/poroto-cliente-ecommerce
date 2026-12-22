@@ -1115,3 +1115,38 @@ body {
     font-size: 1.03rem;
   }
 }
+
+@keyframes promo-popup-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes promo-popup-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.promo-popup-overlay {
+  animation: promo-popup-overlay-in 0.22s ease-out both;
+}
+
+.promo-popup-card {
+  animation: promo-popup-card-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-popup-overlay,
+  .promo-popup-card {
+    animation: none;
+  }
+}
