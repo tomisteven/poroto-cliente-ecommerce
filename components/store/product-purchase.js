@@ -5,8 +5,9 @@ import { useMemo, useState } from 'react';
 import { useCartStore } from '@/lib/cart-store';
 import { formatCurrency, formatNumber } from '@/lib/format';
 import ProductShippingPayments from './product-shipping-payments';
+import PriceUpdatedBadge from './price-updated-badge';
 
-function PriceHeader({ price, compareAt, suffix = '', savings = 0, discountPercent = 0, inStock, stock }) {
+function PriceHeader({ price, compareAt, suffix = '', savings = 0, discountPercent = 0, inStock, stock, priceDate = '' }) {
   const stockText = inStock
     ? Number(stock) > 0
       ? `${stock} disponibles`
@@ -44,6 +45,9 @@ function PriceHeader({ price, compareAt, suffix = '', savings = 0, discountPerce
             ) : null}
           </div>
         ) : null}
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          <PriceUpdatedBadge variant="detail" date={priceDate} />
+        </div>
       </div>
       <span
         className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide ${
@@ -395,6 +399,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
             suffix="/kg"
             inStock={product.inStock}
             stock={product.stock}
+            priceDate={product.priceUpdatedDate}
           />
 
           {hasOptions ? (
@@ -630,9 +635,15 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
             suffix="/kg"
             inStock={kgInStock}
             stock={kgStock}
+            priceDate={product.priceUpdatedDate}
           />
         ) : hasOptions ? (
-          <PriceHeader price={optionPrice} inStock={optionInStock} stock={optionStock} />
+          <PriceHeader
+            price={optionPrice}
+            inStock={optionInStock}
+            stock={optionStock}
+            priceDate={product.priceUpdatedDate}
+          />
         ) : (
           <PriceHeader
             price={unitPrice}
@@ -641,6 +652,7 @@ export default function ProductPurchase({ product, bulkConfig = {}, settings = {
             discountPercent={unitDiscountPercent}
             inStock={product.inStock}
             stock={product.stock}
+            priceDate={product.priceUpdatedDate}
           />
         )}
 

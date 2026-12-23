@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { formatCurrency } from '@/lib/format';
 import QuickAdd from './quick-add';
 import ProductCardImage from './product-card-image';
+import PriceUpdatedBadge from './price-updated-badge';
 
 const SPECIES_LABELS = {
   perro: 'Perro',
@@ -164,6 +165,9 @@ export default function ProductCard({ product }) {
                   También {formatCurrency(product.pricePerKg)} / kg
                 </p>
               ) : null}
+              <div className="mt-1.5 flex">
+                <PriceUpdatedBadge variant="card" date={product.priceUpdatedDate} />
+              </div>
             </div>
 
             {lowStock ? (
