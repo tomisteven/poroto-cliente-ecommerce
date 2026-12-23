@@ -15,47 +15,49 @@ function PriceHeader({ price, compareAt, suffix = '', savings = 0, discountPerce
     : 'Sin stock';
 
   return (
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange-ink">
-          Precio
-        </p>
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span className="text-[2.15rem] font-black leading-none tracking-tight text-brand-ink">
-            {formatCurrency(price)}
-          </span>
-          {suffix ? <span className="text-sm font-bold text-muted">{suffix}</span> : null}
-          {compareAt ? (
-            <span className="text-sm font-semibold text-muted line-through">
-              {formatCurrency(compareAt)}
+    <div>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-orange-ink">
+            Precio
+          </p>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="text-[2.15rem] font-black leading-none tracking-tight text-brand-ink">
+              {formatCurrency(price)}
             </span>
-          ) : null}
-        </div>
-        {savings > 0 || discountPercent > 0 ? (
-          <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            {discountPercent > 0 ? (
-              <span className="rounded-full bg-brand-coral-ink px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white">
-                -{discountPercent}%
+            {suffix ? <span className="text-sm font-bold text-muted">{suffix}</span> : null}
+            {compareAt ? (
+              <span className="text-sm font-semibold text-muted line-through">
+                {formatCurrency(compareAt)}
               </span>
             ) : null}
-            {savings > 0 ? (
-              <p className="text-xs font-extrabold text-brand-coral-ink">
-                Ahorrás {formatCurrency(savings)}
-              </p>
-            ) : null}
           </div>
-        ) : null}
-        <div className="mt-2.5 flex flex-wrap items-center gap-2">
-          <PriceUpdatedBadge variant="detail" date={priceDate} />
+          {savings > 0 || discountPercent > 0 ? (
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              {discountPercent > 0 ? (
+                <span className="rounded-full bg-brand-coral-ink px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white">
+                  -{discountPercent}%
+                </span>
+              ) : null}
+              {savings > 0 ? (
+                <p className="text-xs font-extrabold text-brand-coral-ink">
+                  Ahorrás {formatCurrency(savings)}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
         </div>
+        <span
+          className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide ${
+            inStock ? 'bg-brand-mint text-brand-teal-ink' : 'bg-brand-rose text-brand-coral-ink'
+          }`}
+        >
+          {stockText}
+        </span>
       </div>
-      <span
-        className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide ${
-          inStock ? 'bg-brand-mint text-brand-teal-ink' : 'bg-brand-rose text-brand-coral-ink'
-        }`}
-      >
-        {stockText}
-      </span>
+      <div className="mt-2.5 flex flex-wrap items-center gap-2">
+        <PriceUpdatedBadge variant="detail" date={priceDate} />
+      </div>
     </div>
   );
 }

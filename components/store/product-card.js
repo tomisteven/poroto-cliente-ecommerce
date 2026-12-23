@@ -165,9 +165,6 @@ export default function ProductCard({ product }) {
                   También {formatCurrency(product.pricePerKg)} / kg
                 </p>
               ) : null}
-              <div className="mt-1.5 flex">
-                <PriceUpdatedBadge variant="card" date={product.priceUpdatedDate} />
-              </div>
             </div>
 
             {lowStock ? (
@@ -176,6 +173,10 @@ export default function ProductCard({ product }) {
                 Últimas
               </span>
             ) : null}
+          </div>
+
+          <div className="mt-1.5 flex">
+            <PriceUpdatedBadge variant="card" date={product.priceUpdatedDate} />
           </div>
 
           <div className="mt-3 flex items-center gap-2">
