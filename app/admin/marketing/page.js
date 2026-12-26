@@ -536,7 +536,8 @@ export default function AdminMarketingPage() {
           ) : null}
 
           {filteredContacts.length ? (
-            <div className="overflow-x-auto">
+            <>
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[920px] text-left text-sm">
                 <thead className="border-b border-border bg-surface text-[11px] uppercase tracking-wide text-muted">
                   <tr>
@@ -620,6 +621,103 @@ export default function AdminMarketingPage() {
                 </tbody>
               </table>
             </div>
+
+            <div className="divide-y divide-border md:hidden">
+              {filteredContacts.map((contact, index) => {
+                const meta = STATUS_META[contact.marketingStatus] || STATUS_META.none;
+                const activity = [
+                  contact.lastOrderAt ? `Última compra: ${formatDate(contact.lastOrderAt)}` : '',
+                  contact.consentAt ? `Aceptó: ${formatDate(contact.consentAt)}` : '',
+                  contact.unsubscribedAt ? `Baja: ${formatDate(contact.unsubscribedAt)}` : '',
+                ].filter(Boolean);
+                return (
+                  <article key={contact.email} className="space-y-3 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="break-all text-sm font-bold text-text">{contact.email}</p>
+                        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                          <p className="min-w-0 break-words text-xs leading-5 text-muted">
+                            {[contact.name, contact.phone].filter(Boolean).join(' · ') ||
+                              'Sin nombre'}
+                          </p>
+                          <Badge tone={meta.tone}>{meta.label}</Badge>
+                        </div>
+                        {contact.hasAccount ? (
+                          <span className="mt-1 inline-flex rounded-full bg-surface px-2 py-0.5 text-[10px] font-bold text-muted">
+                            Tiene cuenta
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 rounded-base border border-border bg-surface/60 p-3 text-xs">
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-bold uppercase tracking-wide text-muted">
+                          Compras
+                        </p>
+                        {contact.isBuyer ? (
+                          <>
+                            <p className="mt-1 font-bold text-text">
+                              {formatNumber(contact.orders, { maximumFractionDigits: 0 })}{' '}
+                              {contact.orders === 1 ? 'pedido' : 'pedidos'}
+                            </p>
+                            <p className="mt-0.5 text-[11px] leading-4 text-muted">
+                              {formatCurrency(contact.totalSpent)} en compras pagas
+                            </p>
+                          </>
+                        ) : (
+                          <p className="mt-1 text-muted">Sin compras</p>
+                        )}
+                        {contact.subscriptionCount ? (
+                          <p className="mt-1 text-[11px] leading-4 text-muted">
+                            {contact.subscriptionCount}{' '}
+                            {contact.subscriptionCount === 1 ? 'suscripción' : 'suscripciones'}
+                          </p>
+                        ) : null}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-bold uppercase tracking-wide text-muted">
+                          Actividad
+                        </p>
+                        {activity.length ? (
+                          activity.map((line) => (
+                            <p key={line} className="mt-1 text-[11px] leading-4 text-muted">
+                              {line}
+                            </p>
+                          ))
+                        ) : (
+                          <p className="mt-1 text-[11px] leading-4 text-muted">
+                            Sin actividad registrada
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor={`contact-status-mobile-${index}`}
+                        className="field-label text-xs"
+                      >
+                        Promociones
+                      </label>
+                      <select
+                        id={`contact-status-mobile-${index}`}
+                        value={contact.marketingStatus || 'none'}
+                        onChange={(event) => updateContactStatus(contact, event.target.value)}
+                        disabled={contactBusy === contact.email || refreshing}
+                        aria-label={`Estado de promociones para ${contact.email}`}
+                        className="field-input py-2 text-xs"
+                      >
+                        <option value="none">Sin consentimiento</option>
+                        <option value="subscribed">Acepta promociones</option>
+                        <option value="unsubscribed">No enviar (baja)</option>
+                      </select>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            </>
           ) : null}
         </section>
       ) : (

@@ -234,7 +234,7 @@ export default function AdminOrdersPage() {
 
       {!loading && items.length ? (
         <div className="surface-card overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[900px] text-left text-sm">
               <thead className="border-b border-border bg-surface text-xs uppercase tracking-wide text-muted">
                 <tr>
@@ -293,6 +293,71 @@ export default function AdminOrdersPage() {
               </tbody>
             </table>
           </div>
+
+          <div className="divide-y divide-border md:hidden">
+            {items.map((order) => (
+              <article key={order._id} className="p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-extrabold text-text">{order.orderNumber}</p>
+                    <p className="text-xs text-muted">{formatDate(order.createdAt)}</p>
+                  </div>
+                  <p className="shrink-0 text-right text-base font-black text-text">
+                    {formatCurrency(order.totals?.total)}
+                  </p>
+                </div>
+
+                <div className="mt-2.5 text-sm">
+                  <p className="font-semibold text-text">
+                    {order.customer?.firstName} {order.customer?.lastName}
+                  </p>
+                  <p className="break-all text-xs text-muted">
+                    {order.customer?.email || 'Sin email'}
+                  </p>
+                  <p className="text-xs leading-5 text-muted">
+                    {[
+                      order.customer?.phone,
+                      order.customer?.dni ? `DNI ${order.customer.dni}` : '',
+                      order.deliveryMethod === 'pickup' ? 'Retiro' : 'Envío',
+                    ]
+                      .filter(Boolean)
+                      .join(' · ') || 'Sin teléfono'}
+                  </p>
+                </div>
+
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  <Badge tone={STATUS_TONES[order.status]}>{label(ORDER_STATUS, order.status)}</Badge>
+                  <Badge tone={PAYMENT_TONES[order.paymentStatus]}>
+                    {label(PAYMENT_STATUS, order.paymentStatus)}
+                  </Badge>
+                  <span className="text-xs text-muted">
+                    {label(PAYMENT_METHODS, order.paymentMethod)}
+                  </span>
+                </div>
+
+                <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openOrder(order)}
+                    className="btn-outline px-3 py-2.5 text-xs"
+                  >
+                    Ver y gestionar
+                  </button>
+                  {order.status === 'cancelado' ? (
+                    <button
+                      type="button"
+                      onClick={() => deleteOrder(order)}
+                      disabled={deletingId === order._id}
+                      className="rounded-button border border-error/30 px-3 py-2.5 text-xs font-semibold text-error transition hover:border-error hover:bg-error/5 disabled:opacity-50"
+                    >
+                      {deletingId === order._id ? 'Eliminando...' : 'Eliminar'}
+                    </button>
+                  ) : null}
+                </div>
+              </article>
+            ))}
+          </div>
+
           <div className="px-4 pb-4">
             <Pagination pagination={pagination} onPageChange={setPage} />
           </div>

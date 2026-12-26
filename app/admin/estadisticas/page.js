@@ -373,20 +373,20 @@ export default function AdminAnalyticsPage() {
               </div>
             ) : null}
 
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <input
                 type="text"
                 value={exclusionInput}
                 onChange={(event) => setExclusionInput(event.target.value)}
                 placeholder="Otra IP o rango IPv4 (ej. 200.1.2.0/24)"
                 aria-label="IP o rango a excluir"
-                className="field-input min-w-[180px] flex-1 py-2 text-xs"
+                className="field-input min-w-0 flex-1 py-2 text-xs"
               />
               <button
                 type="button"
                 onClick={() => updateExclusion('POST', exclusionInput)}
                 disabled={exclusionBusy || !exclusionInput.trim()}
-                className="btn-outline px-3 py-1.5 text-xs"
+                className="btn-outline px-3 py-2 text-xs sm:py-1.5"
               >
                 Agregar
               </button>

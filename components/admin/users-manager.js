@@ -196,7 +196,7 @@ export default function UsersManager({ customersOnly = false }) {
 
       {!loading && items.length ? (
         <div className="surface-card overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="border-b border-border bg-surface text-xs uppercase tracking-wide text-muted">
                 <tr>
@@ -233,6 +233,51 @@ export default function UsersManager({ customersOnly = false }) {
               </tbody>
             </table>
           </div>
+
+          <div className="divide-y divide-border md:hidden">
+            {items.map((user) => (
+              <article key={user._id} className="p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-bold text-text">{user.name}</p>
+                    {user.dni ? (
+                      <p className="mt-0.5 text-xs text-muted">DNI {user.dni}</p>
+                    ) : null}
+                    <p className="mt-1 break-all text-xs leading-5 text-muted">
+                      {user.email || 'Sin email'}
+                    </p>
+                    {user.phone ? (
+                      <p className="text-xs text-muted">{user.phone}</p>
+                    ) : null}
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <Badge tone={ROLE_TONES[user.role]}>{roleLabel(user.role)}</Badge>
+                    <Badge tone={user.isBlocked ? 'error' : 'success'}>
+                      {user.isBlocked ? 'Bloqueado' : 'Activo'}
+                    </Badge>
+                  </div>
+                </div>
+                <p className="mt-2 text-[11px] text-muted">Alta: {formatDate(user.createdAt)}</p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(user)}
+                    className="btn-outline px-3 py-2.5 text-xs"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => remove(user)}
+                    className="rounded-button border border-error/30 px-3 py-2.5 text-xs font-semibold text-error transition hover:border-error hover:bg-error/5"
+                  >
+                    Eliminar
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+
           <div className="px-4 pb-4"><Pagination pagination={pagination} onPageChange={setPage} /></div>
         </div>
       ) : null}

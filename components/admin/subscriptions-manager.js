@@ -572,7 +572,7 @@ export default function SubscriptionsManager() {
               setTab(key);
               setSubscriptionsPage(1);
             }}
-            className={`shrink-0 rounded-t-base px-4 py-2 text-sm font-semibold ${
+            className={`shrink-0 whitespace-nowrap rounded-t-base px-4 py-2 text-sm font-semibold ${
               tab === key
                 ? 'border border-border border-b-background bg-background text-primary'
                 : 'text-muted hover:text-text'

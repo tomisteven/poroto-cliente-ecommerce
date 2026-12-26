@@ -2627,7 +2627,7 @@ export default function AdminContentPage() {
             key={item.key}
             type="button"
             onClick={() => changeTab(item.key)}
-            className={`whitespace-nowrap rounded-t-base px-4 py-2 text-sm font-semibold ${
+            className={`shrink-0 whitespace-nowrap rounded-t-base px-4 py-2 text-sm font-semibold ${
               tab === item.key ? 'border border-border border-b-background bg-background text-primary' : 'text-muted hover:text-text'
             }`}
           >

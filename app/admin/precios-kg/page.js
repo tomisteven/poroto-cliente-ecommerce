@@ -366,7 +366,8 @@ export default function KgPricesPage() {
         ) : null}
 
         {!loading && filteredItems.length ? (
-          <div className="overflow-x-auto">
+          <>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[980px] text-left text-sm">
               <thead>
                 <tr className="bg-surface text-[11px] uppercase tracking-wide text-muted">
@@ -517,6 +518,166 @@ export default function KgPricesPage() {
               </tbody>
             </table>
           </div>
+
+          <div className="divide-y divide-border md:hidden">
+            {filteredItems.map((item) => {
+              const info = rowChangeInfo(item);
+              const { enabled, changed } = info;
+              const invalid = invalidIds.includes(item.id);
+              const suggestion = suggestedPricePerKg(item);
+              const unitReference =
+                item.type === 'unit' && Number(item.price) > 0 && Number(item.weightKg) > 0
+                  ? `Bolsa ${formatNumber(item.weightKg)} kg: ${formatCurrency(item.price)}`
+                  : '';
+
+              return (
+                <article
+                  key={item.id}
+                  className={`space-y-3 p-4 ${
+                    invalid
+                      ? 'bg-error/5'
+                      : changed
+                        ? 'bg-primary/5'
+                        : !enabled
+                          ? 'bg-surface/50'
+                          : ''
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold leading-5 text-text">{item.name}</p>
+                      <p className="mt-0.5 break-words text-xs leading-5 text-muted">
+                        {[item.sku, item.brand, item.category].filter(Boolean).join(' · ') ||
+                          'Sin SKU'}
+                      </p>
+                      {unitReference ? (
+                        <p className="mt-1 text-xs text-muted">{unitReference}</p>
+                      ) : null}
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <Badge tone={item.type === 'bulk' ? 'info' : 'neutral'}>
+                        {item.type === 'bulk' ? 'Fraccionado' : 'Por unidad'}
+                      </Badge>
+                      <Badge tone={STATUS_TONES[item.status] || 'neutral'}>
+                        {labelFromOptions(PRODUCT_STATUS_OPTIONS, item.status)}
+                      </Badge>
+                    </div>
+                  </div>
+
+                  <div className="rounded-base border border-border bg-background p-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-text">Venta por kg</p>
+                        <p className="mt-0.5 text-[11px] leading-4 text-muted">
+                          {item.type === 'bulk'
+                            ? 'Se vende solo por kg'
+                            : enabled
+                              ? 'Aparece como opción por kg'
+                              : 'Se vende solo por unidad'}
+                        </p>
+                      </div>
+                      {item.type === 'bulk' ? (
+                        <Badge tone="success">Siempre activa</Badge>
+                      ) : (
+                        <label className="inline-flex shrink-0 cursor-pointer items-center gap-2">
+                          <input
+                            type="checkbox"
+                            className="peer sr-only"
+                            checked={enabled}
+                            disabled={saving}
+                            onChange={(event) => toggleKg(item, event.target.checked)}
+                            aria-label={`Venta por kg de ${item.name}`}
+                          />
+                          <span
+                            className="relative h-6 w-11 shrink-0 rounded-full bg-brand-ink/15 transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition peer-checked:bg-primary peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40 peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-60"
+                            aria-hidden="true"
+                          />
+                          <span
+                            className={`text-xs font-bold ${
+                              enabled ? 'text-text' : 'text-muted'
+                            }`}
+                          >
+                            {enabled ? 'Activa' : 'Desactivada'}
+                          </span>
+                        </label>
+                      )}
+                    </div>
+
+                    <div className="mt-3 space-y-3 border-t border-border pt-3">
+                      <div>
+                        <p className="text-[11px] font-bold uppercase tracking-wide text-muted">
+                          Precio actual
+                        </p>
+                        {!enabled ? (
+                          <p className="mt-1 text-sm font-semibold text-muted">
+                            Sin venta por kg
+                          </p>
+                        ) : Number(item.pricePerKg) > 0 ? (
+                          <p className="mt-1 text-sm font-bold text-text">
+                            {formatCurrency(item.pricePerKg)}
+                            <span className="text-xs font-medium text-muted">
+                              {' '}
+                              / kg · Precio propio
+                            </span>
+                          </p>
+                        ) : suggestion ? (
+                          <p className="mt-1 text-sm font-bold text-text">
+                            {formatCurrency(suggestion)}
+                            <span className="text-xs font-medium text-muted">
+                              {' '}
+                              / kg · Calculado: bolsa ÷ peso
+                            </span>
+                          </p>
+                        ) : (
+                          <p className="mt-1 text-sm font-bold text-secondary">
+                            Sin precio por kg
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor={`kg-price-mobile-${item.id}`}
+                          className="text-[11px] font-bold uppercase tracking-wide text-muted"
+                        >
+                          Nuevo precio por kg
+                        </label>
+                        <div className="mt-1 flex items-center gap-1.5">
+                          <span className="text-sm font-bold text-muted">$</span>
+                          <input
+                            id={`kg-price-mobile-${item.id}`}
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            inputMode="decimal"
+                            value={values[item.id] ?? ''}
+                            onChange={(event) => updateValue(item, event.target.value)}
+                            placeholder={suggestion ? String(suggestion) : '0'}
+                            disabled={!enabled || saving}
+                            aria-label={`Precio por kilo de ${item.name}`}
+                            className={`field-input min-w-0 flex-1 py-2.5 text-right text-base font-bold tabular-nums disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted ${
+                              invalid
+                                ? 'border-error focus:border-error focus:ring-error/20'
+                                : changed && info.priceChanged
+                                  ? 'border-primary bg-primary/5'
+                                  : ''
+                            }`}
+                          />
+                          <span className="text-xs font-semibold text-muted">/ kg</span>
+                        </div>
+                        {invalid ? (
+                          <p className="mt-1 text-xs font-semibold text-error">
+                            Ingresá un precio válido.
+                          </p>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          </>
         ) : null}
 
         {changedCount > 0 ? (

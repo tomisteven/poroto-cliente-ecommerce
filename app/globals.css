@@ -1146,9 +1146,37 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .promo-popup-overlay,
-  .promo-popup-card {
+  .promo-popup-card,
+  .admin-drawer-panel,
+  .admin-drawer-backdrop {
     animation: none;
   }
+}
+
+@keyframes admin-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes admin-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.admin-drawer-panel {
+  animation: admin-drawer-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.admin-drawer-backdrop {
+  animation: admin-fade-in 0.2s ease-out both;
 }
 
 .font-popup-display {
