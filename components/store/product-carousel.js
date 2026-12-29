@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { normalizeProductDisplay } from '@/lib/product-display';
 import ProductCard from './product-card';
 
 const TONES = {
@@ -60,11 +61,13 @@ export default function ProductCarousel({
   linkLabel = 'Ver todos',
   tone = 'orange',
   band = false,
+  display,
 }) {
   const trackRef = useRef(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
   const palette = TONES[tone] || TONES.orange;
+  const productDisplay = normalizeProductDisplay(display);
 
   const updateEdges = () => {
     const track = trackRef.current;
@@ -94,7 +97,8 @@ export default function ProductCarousel({
     const track = trackRef.current;
     if (!track) return;
     const item = track.querySelector('[data-product-item]');
-    const step = (item?.offsetWidth || track.clientWidth * 0.8) + 16;
+    const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 16;
+    const step = (item?.offsetWidth || track.clientWidth * 0.8) + gap;
     track.scrollBy({ left: direction * step, behavior: 'smooth' });
   };
 
@@ -166,15 +170,17 @@ export default function ProductCarousel({
           ref={trackRef}
           role="region"
           aria-label={`Carrusel de ${title}`}
-          className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2"
+          data-mobile-cols={productDisplay.mobileColumns}
+          data-desktop-cols={productDisplay.desktopColumns}
+          className="product-carousel-track no-scrollbar mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 lg:gap-4"
         >
           {products.map((product) => (
             <div
               key={product.id}
               data-product-item
-              className="w-[78%] shrink-0 snap-start sm:w-[42%] lg:w-[23.5%]"
+              className="shrink-0 snap-start"
             >
-              <ProductCard product={product} />
+              <ProductCard product={product} model={productDisplay.cardModel} />
             </div>
           ))}
         </div>

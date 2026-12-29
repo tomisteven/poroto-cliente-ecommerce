@@ -6,6 +6,7 @@ import ProductGrid from '@/components/store/product-grid';
 import Pagination from '@/components/store/pagination';
 import SubscriptionPromo from '@/components/store/subscription-promo';
 import { optimizedImageUrl } from '@/lib/images';
+import { getPublicSettings } from '@/lib/settings';
 import { getStoreBrands, getStoreCategories, getStoreCategory, getStorePage, getStoreProducts } from '@/lib/storefront';
 import {
   buildBreadcrumbJsonLd,
@@ -104,10 +105,11 @@ export default async function CatchAllPage({ params, searchParams }) {
     );
     const paginationParams = { ...query };
     delete paginationParams.category;
-    const [products, categories, brands] = await Promise.all([
+    const [products, categories, brands, settings] = await Promise.all([
       getStoreProducts(query),
       getStoreCategories(),
       getStoreBrands(),
+      getPublicSettings(),
     ]);
     const listingPath = getListingPath(`/${path}`, queryParams || {}, ['category']);
     const breadcrumbJsonLd = buildBreadcrumbJsonLd([
@@ -164,7 +166,10 @@ export default async function CatchAllPage({ params, searchParams }) {
           </aside>
           <div>
             <p className="mb-3 text-sm text-muted">{products?.pagination?.total || 0} productos</p>
-            <ProductGrid products={products?.items || []} />
+            <ProductGrid
+              products={products?.items || []}
+              display={settings?.theme?.productDisplay}
+            />
             <Pagination pagination={products?.pagination} basePath={`/${path}`} params={paginationParams} />
           </div>
         </div>

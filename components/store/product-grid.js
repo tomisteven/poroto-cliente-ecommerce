@@ -1,6 +1,7 @@
 import ProductCard from './product-card';
+import { getProductGridClasses, normalizeProductDisplay } from '@/lib/product-display';
 
-export default function ProductGrid({ products = [] }) {
+export default function ProductGrid({ products = [], display }) {
   if (!products.length) {
     return (
       <div className="surface-card p-10 text-center">
@@ -11,9 +12,13 @@ export default function ProductGrid({ products = [] }) {
     );
   }
 
+  const productDisplay = normalizeProductDisplay(display);
+
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {products.map((product) => <ProductCard key={product.id} product={product} />)}
+    <div className={`grid ${getProductGridClasses(productDisplay)}`}>
+      {products.map((product) => (
+        <ProductCard key={product.id} product={product} model={productDisplay.cardModel} />
+      ))}
     </div>
   );
 }

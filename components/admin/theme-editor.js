@@ -1,6 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import {
+  normalizeProductDisplay,
+  PRODUCT_CARD_MODELS,
+  PRODUCT_COLUMN_OPTIONS,
+} from '@/lib/product-display';
 import { DEFAULT_RADIUS, DEFAULT_THEME } from '@/lib/theme';
 import MediaPicker from './media-picker';
 
@@ -307,15 +312,159 @@ function ThemeAssetField({ field, asset, onPick, onRemove }) {
   );
 }
 
+function CardModelMockup({ model }) {
+  if (model === 'premium') {
+    return (
+      <div className="w-full max-w-[124px] rounded-2xl bg-brand-ink p-2 shadow-soft">
+        <div className="flex aspect-[4/3] items-center justify-center rounded-xl bg-gradient-to-br from-white via-brand-cream to-brand-rose/60 p-1.5 text-lg">
+          <span className="flex h-full w-full items-center justify-center rounded-lg bg-white/85">🐾</span>
+        </div>
+        <div className="mt-2 px-0.5 pb-0.5">
+          <div className="h-1.5 w-9 rounded-full bg-brand-sun" />
+          <div className="mt-1.5 h-2 w-4/5 rounded-full bg-white/85" />
+          <div className="mt-1 h-1.5 w-3/5 rounded-full bg-white/35" />
+          <div className="mt-2.5 flex items-center justify-between gap-2">
+            <div className="h-2.5 w-12 rounded-full bg-brand-sun" />
+            <div className="h-4 w-9 rounded-full bg-brand-sun" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (model === 'editorial') {
+    return (
+      <div className="w-full max-w-[124px] rounded-2xl bg-gradient-to-b from-brand-cream via-white to-white p-1.5 shadow-soft ring-1 ring-brand-ink/5">
+        <div className="flex aspect-[4/3] items-center justify-center rounded-xl bg-white text-lg ring-1 ring-brand-ink/5">
+          🐾
+        </div>
+        <div className="-mt-2.5 mx-0.5 rounded-xl border border-white bg-white p-2 shadow-soft">
+          <div className="h-1.5 w-8 rounded-full bg-brand-orange" />
+          <div className="mt-1.5 h-2 w-4/5 rounded-full bg-brand-ink/80" />
+          <div className="mt-1 h-1.5 w-3/5 rounded-full bg-brand-ink/15" />
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <div className="h-2.5 w-12 rounded-full bg-brand-ink" />
+            <div className="h-4 w-9 rounded-full bg-primary/80" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (model === 'minimal') {
+    return (
+      <div className="w-full max-w-[124px] rounded-2xl border border-brand-ink/10 bg-white p-1.5">
+        <div className="flex aspect-[4/3] items-center justify-center rounded-xl bg-brand-cream/70 text-lg">
+          🐾
+        </div>
+        <div className="px-1 pb-0.5 pt-2">
+          <div className="h-1.5 w-8 rounded-full bg-brand-ink/25" />
+          <div className="mt-1.5 h-2 w-4/5 rounded-full bg-brand-ink/80" />
+          <div className="mt-2.5 flex items-center justify-between gap-2">
+            <div className="h-2.5 w-12 rounded-full bg-brand-ink" />
+            <div className="h-4 w-9 rounded-full border border-brand-ink/15 bg-white" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full max-w-[124px] overflow-hidden rounded-2xl border border-brand-ink/5 bg-white shadow-soft">
+      <div className="relative flex aspect-[4/3] items-center justify-center bg-white text-lg">
+        <span className="absolute left-1.5 top-1.5 h-3 w-9 rounded-full bg-brand-coral-ink" />
+        <span className="absolute right-1.5 top-1.5 h-3 w-9 rounded-full bg-brand-mint" />
+        🐾
+      </div>
+      <div className="border-t border-brand-ink/5 p-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="h-1.5 w-8 rounded-full bg-brand-orange" />
+          <div className="h-2.5 w-9 rounded-full bg-brand-cream" />
+        </div>
+        <div className="mt-1.5 h-2 w-4/5 rounded-full bg-brand-ink/80" />
+        <div className="mt-1 h-1.5 w-3/5 rounded-full bg-brand-ink/15" />
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <div className="h-2.5 w-12 rounded-full bg-brand-ink" />
+          <div className="h-4 w-9 rounded-full bg-primary" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ColumnPicker({ label, hint, value, onChange }) {
+  return (
+    <div className="rounded-base border border-border bg-background p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-bold text-text">{label}</p>
+          <p className="mt-0.5 text-xs leading-5 text-muted">{hint}</p>
+        </div>
+        <span className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-[11px] font-extrabold text-text">
+          {value} por fila
+        </span>
+      </div>
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        {PRODUCT_COLUMN_OPTIONS.map((option) => {
+          const active = Number(value) === option;
+          return (
+            <button
+              key={option}
+              type="button"
+              onClick={() => onChange(option)}
+              aria-pressed={active}
+              className={`rounded-base border px-2 py-2.5 text-center transition ${
+                active
+                  ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/30'
+                  : 'border-border bg-white text-muted hover:border-primary/50 hover:text-primary'
+              }`}
+            >
+              <span
+                className="mx-auto flex h-5 w-full max-w-[60px] items-end justify-center gap-0.5"
+                aria-hidden="true"
+              >
+                {Array.from({ length: option }, (_, index) => (
+                  <span
+                    key={index}
+                    className={`h-5 flex-1 rounded-[4px] border ${
+                      active ? 'border-primary/40 bg-primary/25' : 'border-border bg-surface'
+                    }`}
+                  />
+                ))}
+              </span>
+              <span className="mt-1.5 block text-xs font-extrabold">{option}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function ThemePreview({ value }) {
   const style = buildPreviewStyle(value.colors, value.radius);
   const logoHeight = Math.min(Math.max(Number(value.logoHeight) || 48, 24), 96);
+  const productDisplay = normalizeProductDisplay(value.productDisplay);
+  const cardModelName =
+    PRODUCT_CARD_MODELS.find((model) => model.id === productDisplay.cardModel)?.name || 'Clásica';
 
   return (
     <section className="surface-card overflow-hidden xl:sticky xl:top-24">
       <div className="border-b border-border bg-surface px-4 py-3">
         <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">Vista previa</p>
         <h2 className="mt-0.5 text-base font-extrabold">Así se va a ver tu tienda</h2>
+        <div className="mt-3 grid grid-cols-2 gap-2 text-[11px]">
+          <div className="rounded-base border border-border bg-background px-2.5 py-2">
+            <p className="font-bold text-text">Tarjetas</p>
+            <p className="mt-0.5 text-muted">{cardModelName}</p>
+          </div>
+          <div className="rounded-base border border-border bg-background px-2.5 py-2">
+            <p className="font-bold text-text">Por fila</p>
+            <p className="mt-0.5 text-muted">
+              {productDisplay.mobileColumns} mobile · {productDisplay.desktopColumns} desktop
+            </p>
+          </div>
+        </div>
       </div>
       <div style={style} className="p-4">
         <div className="rounded-card border border-border bg-background p-4 shadow-card">
@@ -410,6 +559,14 @@ export default function ThemeEditor({ value, onChange }) {
   const colors = value.colors || {};
   const radius = value.radius || {};
   const logoHeight = Math.min(Math.max(Number(value.logoHeight) || 48, 24), 96);
+  const productDisplay = normalizeProductDisplay(value.productDisplay);
+
+  const updateProductDisplay = (patch) => {
+    onChange({
+      ...value,
+      productDisplay: { ...productDisplay, ...patch },
+    });
+  };
 
   const setLogoHeight = (nextHeight) => {
     const clamped = Math.min(Math.max(Number(nextHeight) || 48, 24), 96);
@@ -634,6 +791,77 @@ export default function ThemeEditor({ value, onChange }) {
                 </button>
               );
             })}
+          </div>
+        </section>
+
+        <section className="surface-card p-5">
+          <div>
+            <h2 className="text-lg font-extrabold">Tarjetas de productos</h2>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">
+              Elegí uno de los 4 modelos de tarjetas para mostrar tus productos y definí cuántos
+              querés ver por fila en cada dispositivo.
+            </p>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {PRODUCT_CARD_MODELS.map((model) => {
+              const active = productDisplay.cardModel === model.id;
+              return (
+                <button
+                  key={model.id}
+                  type="button"
+                  onClick={() => updateProductDisplay({ cardModel: model.id })}
+                  aria-pressed={active}
+                  className={`flex h-full flex-col rounded-base border p-3 text-left transition ${
+                    active
+                      ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
+                      : 'border-border bg-white hover:border-primary/50'
+                  }`}
+                >
+                  <span className="flex h-44 items-center justify-center overflow-hidden rounded-base bg-surface p-3">
+                    <CardModelMockup model={model.id} />
+                  </span>
+                  <span className="mt-2.5 flex items-center justify-between gap-2">
+                    <span className="text-sm font-extrabold text-text">{model.name}</span>
+                    {active ? (
+                      <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-primary-contrast">
+                        Elegida
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="mt-1 block text-xs leading-5 text-muted">
+                    {model.description}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-5 border-t border-border pt-5">
+            <div>
+              <h3 className="text-sm font-extrabold text-text">
+                Cantidad de productos por fila
+              </h3>
+              <p className="mt-1 max-w-2xl text-xs leading-5 text-muted">
+                Se aplica al catálogo, ofertas, búsqueda, marcas y carruseles de productos del
+                inicio. La opción Mobile se usa como base y Desktop desde 1024 px. Si elegís 3 o 4
+                en mobile, las tarjetas se adaptan y priorizan la foto, el nombre y el precio.
+              </p>
+            </div>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <ColumnPicker
+                label="Mobile"
+                hint="Celulares y pantallas chicas"
+                value={productDisplay.mobileColumns}
+                onChange={(mobileColumns) => updateProductDisplay({ mobileColumns })}
+              />
+              <ColumnPicker
+                label="Desktop"
+                hint="Computadoras y notebooks"
+                value={productDisplay.desktopColumns}
+                onChange={(desktopColumns) => updateProductDisplay({ desktopColumns })}
+              />
+            </div>
           </div>
         </section>
       </div>

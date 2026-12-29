@@ -56,7 +56,13 @@ export default async function HomePage() {
   }
 
   if (home?.sections?.length) {
-    return <HomeSections sections={home.sections} settings={site} />;
+    return (
+      <HomeSections
+        sections={home.sections}
+        settings={site}
+        productDisplay={settings?.theme?.productDisplay}
+      />
+    );
   }
 
   return (

@@ -5,6 +5,7 @@ import ProductGrid from '@/components/store/product-grid';
 import Pagination from '@/components/store/pagination';
 import SubscriptionPromo from '@/components/store/subscription-promo';
 import { optimizedImageUrl } from '@/lib/images';
+import { getPublicSettings } from '@/lib/settings';
 import { getStoreBrand, getStoreProducts } from '@/lib/storefront';
 import {
   buildBreadcrumbJsonLd,
@@ -61,7 +62,7 @@ export default async function BrandPage({ params, searchParams }) {
   const paginationParams = Object.fromEntries(
     Object.entries(queryParams).filter(([key]) => key !== 'brand' && key !== 'page')
   );
-  const products = await getStoreProducts(query);
+  const [products, settings] = await Promise.all([getStoreProducts(query), getPublicSettings()]);
   const listingPath = getListingPath(`/marca/${brand.slug}`, queryParams, ['brand']);
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: 'Inicio', url: '/' },
@@ -101,7 +102,10 @@ export default async function BrandPage({ params, searchParams }) {
 
       <div className="mt-8">
         <p className="mb-3 text-sm text-muted">{products?.pagination?.total || 0} productos</p>
-        <ProductGrid products={products?.items || []} />
+        <ProductGrid
+          products={products?.items || []}
+          display={settings?.theme?.productDisplay}
+        />
         <Pagination pagination={products?.pagination} basePath={`/marca/${slug}`} params={paginationParams} />
       </div>
 

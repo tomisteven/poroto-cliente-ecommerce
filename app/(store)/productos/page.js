@@ -3,6 +3,7 @@ import ProductGrid from '@/components/store/product-grid';
 import Pagination from '@/components/store/pagination';
 import SubscriptionPromo from '@/components/store/subscription-promo';
 import JsonLd from '@/components/seo/json-ld';
+import { getPublicSettings } from '@/lib/settings';
 import { getStoreBrands, getStoreCategories, getStoreProducts } from '@/lib/storefront';
 import {
   SITE_KEYWORDS,
@@ -47,10 +48,11 @@ export default async function ProductsPage({ searchParams }) {
     Object.entries(params || {}).filter(([, value]) => value !== undefined && value !== '')
   );
 
-  const [products, categories, brands] = await Promise.all([
+  const [products, categories, brands, settings] = await Promise.all([
     getStoreProducts(query),
     getStoreCategories(),
     getStoreBrands(),
+    getPublicSettings(),
   ]);
 
   const flatCategories = flattenCategories(categories?.items || []);
@@ -93,7 +95,10 @@ export default async function ProductsPage({ searchParams }) {
           <div className="mb-3 flex items-center justify-between text-sm text-muted">
             <span>{products?.pagination?.total || 0} productos</span>
           </div>
-          <ProductGrid products={products?.items || []} />
+          <ProductGrid
+            products={products?.items || []}
+            display={settings?.theme?.productDisplay}
+          />
           <Pagination pagination={products?.pagination} params={query} />
         </div>
       </div>

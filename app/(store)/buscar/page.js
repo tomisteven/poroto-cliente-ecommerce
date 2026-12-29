@@ -3,6 +3,7 @@ import ProductGrid from '@/components/store/product-grid';
 import SearchForm from '@/components/store/search-form';
 import SubscriptionPromo from '@/components/store/subscription-promo';
 import { formatDate } from '@/lib/format';
+import { getPublicSettings } from '@/lib/settings';
 import { getStoreSearch } from '@/lib/storefront';
 
 export const metadata = {
@@ -13,7 +14,10 @@ export const metadata = {
 export default async function SearchPage({ searchParams }) {
   const params = await searchParams;
   const query = params?.q || '';
-  const results = query.length >= 2 ? await getStoreSearch(query) : null;
+  const [results, settings] = await Promise.all([
+    query.length >= 2 ? getStoreSearch(query) : null,
+    getPublicSettings(),
+  ]);
 
   return (
     <div className="container-page py-10">
@@ -32,7 +36,10 @@ export default async function SearchPage({ searchParams }) {
           <section>
             <h2 className="text-xl font-extrabold">Productos</h2>
             <div className="mt-4">
-              <ProductGrid products={results.products || []} />
+              <ProductGrid
+                products={results.products || []}
+                display={settings?.theme?.productDisplay}
+              />
             </div>
           </section>
 

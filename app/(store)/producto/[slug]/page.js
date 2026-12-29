@@ -9,6 +9,7 @@ import SubscriptionPromo from '@/components/store/subscription-promo';
 import { getPublicSettings } from '@/lib/settings';
 import { getStoreProduct } from '@/lib/storefront';
 import { formatCurrency } from '@/lib/format';
+import { getProductCardModel } from '@/lib/product-display';
 import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
@@ -94,6 +95,7 @@ export default async function ProductPage({ params }) {
   if (!data) notFound();
 
   const { product, related, variants, breadcrumbs } = data;
+  const productCardModel = getProductCardModel(settings?.theme?.productDisplay);
   const site = settings?.site || {};
   const shipping = site.shipping || {};
   const payments = site.payments || {};
@@ -334,7 +336,7 @@ export default async function ProductPage({ params }) {
             </div>
             <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {related.slice(0, 4).map((item) => (
-                <ProductCard key={item.id} product={item} />
+                <ProductCard key={item.id} product={item} model={productCardModel} />
               ))}
             </div>
           </section>

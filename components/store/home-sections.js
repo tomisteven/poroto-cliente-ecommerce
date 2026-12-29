@@ -765,7 +765,7 @@ function MarqueeSection({ section }) {
   );
 }
 
-function renderHomeSection(section, settings) {
+function renderHomeSection(section, settings, productDisplay) {
   switch (section.type) {
     case 'hero':
       return <HeroCarousel section={section} settings={settings} />;
@@ -786,6 +786,7 @@ function renderHomeSection(section, settings) {
           href="/productos"
           linkLabel="Ver todos"
           tone="orange"
+          display={productDisplay}
         />
       );
     case 'offers':
@@ -798,6 +799,7 @@ function renderHomeSection(section, settings) {
           linkLabel="Ver ofertas"
           tone="coral"
           band
+          display={productDisplay}
         />
       );
     case 'newProducts':
@@ -809,6 +811,7 @@ function renderHomeSection(section, settings) {
           href="/productos"
           linkLabel="Ver novedades"
           tone="teal"
+          display={productDisplay}
         />
       );
     case 'subscriptionPlans':
@@ -842,14 +845,14 @@ function renderHomeSection(section, settings) {
   }
 }
 
-export default function HomeSections({ sections = [], settings }) {
+export default function HomeSections({ sections = [], settings, productDisplay }) {
   const heroIndex = sections.findIndex((section) => section.type === 'hero');
   return (
     <div className="home-canvas">
       {heroIndex === -1 ? <OrderTrackingCta /> : null}
       {sections.map((section, index) => (
         <Fragment key={section.id || `${section.type}-${index}`}>
-          {renderHomeSection(section, settings)}
+          {renderHomeSection(section, settings, productDisplay)}
           {index === heroIndex ? <OrderTrackingCta /> : null}
         </Fragment>
       ))}

@@ -59,7 +59,7 @@ export default function ProductCardImage({ href, images = [], name = 'Producto' 
       </Link>
 
       {items.length > 1 ? (
-        <div className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-border bg-background/90 px-1 py-0.5 shadow-sm backdrop-blur sm:hidden">
+        <div className="product-card__dots absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-border bg-background/90 px-1 py-0.5 shadow-sm backdrop-blur sm:hidden">
           {items.map((image, index) => (
             <button
               key={image.publicId || image.url || index}

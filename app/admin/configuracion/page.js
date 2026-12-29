@@ -4,6 +4,15 @@ import { useEffect, useState } from 'react';
 import { Alert, PageHeader, Spinner, Field } from '@/components/admin/ui';
 import ThemeEditor, { validateThemeColors } from '@/components/admin/theme-editor';
 import { apiFetch } from '@/lib/api';
+import { normalizeProductDisplay } from '@/lib/product-display';
+
+function buildThemeForm(data) {
+  return {
+    logoHeight: 48,
+    ...(data || {}),
+    productDisplay: normalizeProductDisplay(data?.productDisplay),
+  };
+}
 
 const BUENOS_AIRES_CITIES = [
   'La Plata',
@@ -1331,6 +1340,11 @@ export default function AdminSettingsPage() {
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab === 'theme' || tab === 'apariencia') setMainTab('theme');
+  }, []);
+
+  useEffect(() => {
     let active = true;
     Promise.all([
       apiFetch('/api/admin/settings/site'),
@@ -1341,7 +1355,7 @@ export default function AdminSettingsPage() {
         setSite(siteData);
         setTheme(themeData);
         setSiteForm(siteData || {});
-        setThemeForm({ logoHeight: 48, ...(themeData || {}) });
+        setThemeForm(buildThemeForm(themeData));
       })
       .catch((requestError) => {
         if (active) setError(requestError.message);
@@ -1397,7 +1411,7 @@ export default function AdminSettingsPage() {
       });
       const published = await apiFetch('/api/admin/settings/theme/publish', { method: 'POST' });
       setTheme(published || data);
-      setThemeForm({ logoHeight: 48, ...(published || data || {}) });
+      setThemeForm(buildThemeForm(published || data));
       setNotice('Tema guardado y publicado. Ya se ve en la tienda.');
     } catch (requestError) {
       setError(requestError.message);
