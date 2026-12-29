@@ -21,10 +21,10 @@ function normalizePath(path) {
   return (value.startsWith('/') ? value : `/${value}`).replace(/\/$/, '');
 }
 
-function validDate(value, fallback) {
-  if (!value) return fallback;
+function validDate(value) {
+  if (!value) return null;
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? fallback : date;
+  return Number.isNaN(date.getTime()) ? null : date;
 }
 
 function absoluteImages(images = []) {
@@ -48,7 +48,6 @@ function absoluteImages(images = []) {
 
 export default async function sitemap() {
   const [data, settings] = await Promise.all([getStoreSitemap(), getPublicSettings()]);
-  const now = new Date();
   const excluded = new Set(
     (settings?.site?.seo?.sitemapExcludedPaths || []).map(normalizePath)
   );
@@ -65,15 +64,17 @@ export default async function sitemap() {
   ) => {
     const normalized = normalizePath(path);
     if (excluded.has(normalized)) return;
-    const url = normalized === '/' ? SITE_URL : `${SITE_URL}${normalized}`;
-    const date = validDate(lastModified, now);
+    const url = normalized === '/' ? `${SITE_URL}/` : `${SITE_URL}${normalized}`;
+    const date = validDate(lastModified);
     const imageUrls = absoluteImages(images);
     const existing = entries.get(url);
     if (existing) {
       if (imageUrls.length) {
         existing.images = [...new Set([...(existing.images || []), ...imageUrls])];
       }
-      if (date > existing.lastModified) existing.lastModified = date;
+      if (date && (!existing.lastModified || date > existing.lastModified)) {
+        existing.lastModified = date;
+      }
       if (priority > existing.priority) {
         existing.priority = priority;
         existing.changeFrequency = changeFrequency;
@@ -82,7 +83,7 @@ export default async function sitemap() {
     }
     entries.set(url, {
       url,
-      lastModified: date,
+      ...(date ? { lastModified: date } : {}),
       changeFrequency,
       priority,
       ...(imageUrls.length ? { images: imageUrls } : {}),

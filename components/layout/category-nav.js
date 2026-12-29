@@ -259,14 +259,14 @@ export default function CategoryNav({ categories = [], extraItems = [], embedded
         </nav>
       </div>
 
-      {open ? (
-        <div
-          id="category-nav-panel"
-          style={panelStyle || undefined}
-          className={`absolute top-full z-50 mt-2 animate-fade-up overflow-hidden rounded-[1.75rem] border border-brand-ink/10 bg-white shadow-[0_34px_90px_-32px_rgba(23,33,43,0.45)] ${
-            panelStyle ? '' : 'left-1/2 w-[min(56rem,calc(100vw-2rem))] -translate-x-1/2'
-          }`}
-        >
+      <div
+        id="category-nav-panel"
+        hidden={!open}
+        style={panelStyle || undefined}
+        className={`absolute top-full z-50 mt-2 overflow-hidden rounded-[1.75rem] border border-brand-ink/10 bg-white shadow-[0_34px_90px_-32px_rgba(23,33,43,0.45)] ${
+          open ? 'animate-fade-up' : 'hidden'
+        } ${panelStyle ? '' : 'left-1/2 w-[min(56rem,calc(100vw-2rem))] -translate-x-1/2'}`}
+      >
           <div className="flex items-center justify-between gap-3 border-b border-brand-ink/5 bg-gradient-to-r from-brand-lilac/70 via-white to-brand-cream px-4 py-3 sm:px-5">
             <div>
               <p className="text-[9px] font-extrabold uppercase tracking-[0.2em] text-brand-orange-ink">
@@ -321,16 +321,16 @@ export default function CategoryNav({ categories = [], extraItems = [], embedded
               </p>
             )}
           </div>
-        </div>
-      ) : null}
+      </div>
 
-      {moreOpen && extraItems.length ? (
+      {extraItems.length ? (
         <div
           id="more-nav-panel"
+          hidden={!moreOpen}
           style={morePanelStyle || undefined}
-          className={`absolute top-full z-50 mt-2 animate-fade-up overflow-hidden rounded-2xl border border-brand-ink/10 bg-white p-1.5 shadow-[0_24px_60px_-28px_rgba(23,33,43,0.45)] ${
-            morePanelStyle ? '' : 'right-0 w-52'
-          }`}
+          className={`absolute top-full z-50 mt-2 overflow-hidden rounded-2xl border border-brand-ink/10 bg-white p-1.5 shadow-[0_24px_60px_-28px_rgba(23,33,43,0.45)] ${
+            moreOpen ? 'animate-fade-up' : 'hidden'
+          } ${morePanelStyle ? '' : 'right-0 w-52'}`}
         >
           {extraItems.map((item) => (
             <Link

@@ -161,6 +161,7 @@ function PostCard({ post }) {
               <Link
                 key={tag}
                 href={`/blog?q=${encodeURIComponent(tag)}`}
+                rel="nofollow"
                 className="rounded-full bg-brand-cream px-2.5 py-1 text-[10px] font-bold text-brand-ink/60 transition hover:bg-brand-orange/15 hover:text-brand-orange-ink"
               >
                 #{tag}

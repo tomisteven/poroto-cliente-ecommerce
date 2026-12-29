@@ -48,10 +48,12 @@ export default function ProductFilters({ categories = [], brands = [], basePath 
     next.delete('offers');
     const effectiveKey = key === 'offers' && lockedOffers ? '' : key;
     if (effectiveKey) {
-      if (value) next.set(effectiveKey, value);
+      const isDefaultSort = effectiveKey === 'sort' && value === 'order';
+      if (value && !isDefaultSort) next.set(effectiveKey, value);
       else next.delete(effectiveKey);
     }
     next.delete('page');
+    if (next.get('sort') === 'order') next.delete('sort');
     if (lockedCategory && key !== 'category') next.delete('category');
 
     const target = key === 'category' && lockedCategory ? '/productos' : basePath;

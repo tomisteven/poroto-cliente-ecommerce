@@ -4,7 +4,6 @@
 
 [build.environment]
   NODE_VERSION = "22"
-  NETLIFY_NEXT_SKEW_PROTECTION = "true"
   NEXT_TELEMETRY_DISABLED = "1"
 
 [[edge_functions]]
@@ -16,6 +15,7 @@
   [headers.values]
     Content-Type = "application/manifest+json"
     Cache-Control = "public, max-age=3600"
+    X-Robots-Tag = "noindex"
 
 [[headers]]
   for = "/favicon.ico"

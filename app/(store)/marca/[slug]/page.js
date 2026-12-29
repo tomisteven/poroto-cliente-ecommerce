@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import JsonLd from '@/components/seo/json-ld';
 import ProductGrid from '@/components/store/product-grid';
 import Pagination from '@/components/store/pagination';
@@ -10,15 +10,15 @@ import {
   buildBreadcrumbJsonLd,
   buildCollectionPageJsonLd,
   buildMetadata,
+  getListingPath,
+  hasListingFilters,
   uniqueKeywords,
 } from '@/lib/seo';
 
 export async function generateMetadata({ params, searchParams }) {
   const { slug } = await params;
   const queryParams = (await searchParams) || {};
-  const hasFilters = Object.values(queryParams).some(
-    (value) => value !== undefined && value !== null && value !== ''
-  );
+  const hasFilters = hasListingFilters(queryParams, ['brand']);
   const brand = await getStoreBrand(slug);
   if (!brand) return { title: 'Marca no encontrada', robots: { index: false, follow: false } };
   const seo = brand.seo || {};
@@ -28,7 +28,7 @@ export async function generateMetadata({ params, searchParams }) {
       seo.metaDescription ||
       brand.description ||
       `Comprá productos ${brand.name} para perros y gatos en Poroto Petshop, petshop en Caballito, CABA. Alimento, accesorios y envíos a domicilio.`,
-    path: seo.canonical || `/marca/${brand.slug}`,
+    path: getListingPath(seo.canonical || `/marca/${brand.slug}`, queryParams, ['brand']),
     keywords: uniqueKeywords(
       brand.name,
       `${brand.name} en Caballito`,
@@ -50,14 +50,19 @@ export async function generateMetadata({ params, searchParams }) {
 
 export default async function BrandPage({ params, searchParams }) {
   const { slug } = await params;
-  const queryParams = await searchParams;
+  const queryParams = (await searchParams) || {};
   const brand = await getStoreBrand(slug);
   if (!brand) notFound();
+  if (Number(brand.productCount) === 0) permanentRedirect('/productos');
 
   const query = Object.fromEntries(
-    Object.entries({ ...(queryParams || {}), brand: slug }).filter(([, value]) => value !== undefined && value !== '')
+    Object.entries({ ...queryParams, brand: slug }).filter(([, value]) => value !== undefined && value !== '')
+  );
+  const paginationParams = Object.fromEntries(
+    Object.entries(queryParams).filter(([key]) => key !== 'brand' && key !== 'page')
   );
   const products = await getStoreProducts(query);
+  const listingPath = getListingPath(`/marca/${brand.slug}`, queryParams, ['brand']);
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: 'Inicio', url: '/' },
     { name: 'Productos', url: '/productos' },
@@ -66,7 +71,7 @@ export default async function BrandPage({ params, searchParams }) {
   const collectionJsonLd = buildCollectionPageJsonLd({
     name: `Productos ${brand.name}`,
     description: brand.description || `Productos de la marca ${brand.name} para perros y gatos.`,
-    url: `/marca/${brand.slug}`,
+    url: listingPath,
     items: (products?.items || []).map((product) => ({
       name: product.name,
       url: `/producto/${product.slug}`,
@@ -97,7 +102,7 @@ export default async function BrandPage({ params, searchParams }) {
       <div className="mt-8">
         <p className="mb-3 text-sm text-muted">{products?.pagination?.total || 0} productos</p>
         <ProductGrid products={products?.items || []} />
-        <Pagination pagination={products?.pagination} basePath={`/marca/${slug}`} params={query} />
+        <Pagination pagination={products?.pagination} basePath={`/marca/${slug}`} params={paginationParams} />
       </div>
 
       <div className="mt-10">

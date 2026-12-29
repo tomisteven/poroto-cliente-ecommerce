@@ -7,21 +7,20 @@ import {
   buildBlogJsonLd,
   buildBreadcrumbJsonLd,
   buildMetadata,
+  getListingPath,
+  hasListingFilters,
   uniqueKeywords,
 } from '@/lib/seo';
 import { getStorePosts } from '@/lib/storefront';
 
 export async function generateMetadata({ searchParams }) {
   const params = (await searchParams) || {};
-  const hasFilters = ['q', 'search', 'categoria', 'category', 'page'].some((key) => {
-    const value = params[key];
-    return value !== undefined && value !== null && value !== '';
-  });
+  const hasFilters = hasListingFilters(params);
   return buildMetadata({
     title: 'Blog de mascotas: guías, datos y consejos para perros y gatos',
     description:
       'Guías visuales, estadísticas, curiosidades y consejos prácticos para cuidar y alimentar mejor a tu perro o gato. El diario de Poroto Petshop, petshop en Caballito, CABA.',
-    path: '/blog',
+    path: getListingPath('/blog', params),
     keywords: uniqueKeywords(
       SITE_KEYWORDS,
       'blog de mascotas',

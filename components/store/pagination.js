@@ -6,10 +6,13 @@ export default function Pagination({ pagination, basePath = '/productos', params
   const build = (page) => {
     const search = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
-      if (value) search.set(key, String(value));
+      if (key === 'page') return;
+      if (Array.isArray(value)) return;
+      if (value !== undefined && value !== null && value !== '') search.set(key, String(value));
     });
-    search.set('page', String(page));
-    return `${basePath}?${search.toString()}`;
+    if (page > 1) search.set('page', String(page));
+    const qs = search.toString();
+    return qs ? `${basePath}?${qs}` : basePath;
   };
 
   const pages = Array.from({ length: pagination.pages }, (_, index) => index + 1).filter(

@@ -3,16 +3,18 @@ import { SITE_URL } from '@/lib/seo';
 
 export const revalidate = 300;
 
+const DEFAULT_ALLOW = ['/', '/*?page='];
+
+// Las páginas de cuenta, carrito, checkout y baja tienen noindex propio: se
+// dejan rastrear para que Google vea la etiqueta en lugar de reportarlas como
+// bloqueadas. Acá sólo se bloquean áreas privadas, búsquedas y parámetros.
 const DEFAULT_DISALLOW = [
   '/admin',
   '/api',
-  '/baja',
-  '/carrito',
-  '/checkout',
-  '/cuenta',
+  '/buscar',
   '/pedido',
   '/seguimiento/',
-  '/buscar',
+  '/site.webmanifest',
   '/*?*',
 ];
 
@@ -33,7 +35,7 @@ export async function GET() {
 
   const lines = [
     'User-agent: *',
-    'Allow: /',
+    ...DEFAULT_ALLOW.map((path) => `Allow: ${path}`),
     ...disallow.map((path) => `Disallow: ${path}`),
     '',
     `Sitemap: ${SITE_URL}/sitemap.xml`,

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import JsonLd from '@/components/seo/json-ld';
 import ProductFilters from '@/components/store/product-filters';
 import ProductGrid from '@/components/store/product-grid';
@@ -12,6 +12,8 @@ import {
   buildCollectionPageJsonLd,
   buildMetadata,
   buildWebPageJsonLd,
+  getListingPath,
+  hasListingFilters,
   plainText,
   uniqueKeywords,
 } from '@/lib/seo';
@@ -27,9 +29,7 @@ export async function generateMetadata({ params, searchParams }) {
   const { slug } = await params;
   const queryParams = (await searchParams) || {};
   const path = slug.join('/');
-  const hasFilters = Object.values(queryParams).some(
-    (value) => value !== undefined && value !== null && value !== ''
-  );
+  const hasFilters = hasListingFilters(queryParams, ['category']);
   const category = await getStoreCategory(path);
   if (category?.category) {
     const seo = category.category.seo || {};
@@ -42,7 +42,7 @@ export async function generateMetadata({ params, searchParams }) {
     return buildMetadata({
       title: seo.metaTitle || `${categoryName} en Caballito`,
       description,
-      path: seo.canonical || `/${path}`,
+      path: getListingPath(seo.canonical || `/${path}`, queryParams, ['category']),
       keywords: uniqueKeywords(
         categoryName,
         `${categoryName} en Caballito`,
@@ -94,6 +94,11 @@ export default async function CatchAllPage({ params, searchParams }) {
 
   if (categoryData?.category) {
     const { category, children, breadcrumbs } = categoryData;
+    // Una categoría sin productos activos (ni en subcategorías) no tiene
+    // contenido útil: se redirige al catálogo en lugar de mostrar una página vacía.
+    if (Number(category.productCount) === 0) {
+      permanentRedirect('/productos');
+    }
     const query = Object.fromEntries(
       Object.entries({ ...(queryParams || {}), category: path }).filter(([, value]) => value !== undefined && value !== '')
     );
@@ -104,6 +109,7 @@ export default async function CatchAllPage({ params, searchParams }) {
       getStoreCategories(),
       getStoreBrands(),
     ]);
+    const listingPath = getListingPath(`/${path}`, queryParams || {}, ['category']);
     const breadcrumbJsonLd = buildBreadcrumbJsonLd([
       { name: 'Inicio', url: '/' },
       ...breadcrumbs.map((crumb) => ({ name: crumb.name, url: `/${crumb.slug}` })),
@@ -111,7 +117,7 @@ export default async function CatchAllPage({ params, searchParams }) {
     const collectionJsonLd = buildCollectionPageJsonLd({
       name: category.name,
       description: category.description || plainText(category.seoText, 160),
-      url: `/${path}`,
+      url: listingPath,
       items: (products?.items || []).map((product) => ({
         name: product.name,
         url: `/producto/${product.slug}`,

@@ -9,19 +9,19 @@ import {
   buildBreadcrumbJsonLd,
   buildCollectionPageJsonLd,
   buildMetadata,
+  getListingPath,
+  hasListingFilters,
   uniqueKeywords,
 } from '@/lib/seo';
 
 export async function generateMetadata({ searchParams }) {
   const params = (await searchParams) || {};
-  const hasFilters = Object.entries(params).some(
-    ([key, value]) => key !== 'page' && key !== 'offers' && value !== undefined && value !== null && value !== ''
-  );
+  const hasFilters = hasListingFilters(params, ['offers']);
   return buildMetadata({
     title: 'Ofertas de la semana',
     description:
       'Ofertas y descuentos vigentes en alimento, piedras sanitarias, snacks, juguetes y accesorios para perros y gatos en Poroto Petshop, Caballito, CABA. Envíos a domicilio.',
-    path: '/ofertas',
+    path: getListingPath('/ofertas', params, ['offers']),
     keywords: uniqueKeywords(
       SITE_KEYWORDS,
       'ofertas para mascotas',
@@ -65,7 +65,7 @@ export default async function OffersPage({ searchParams }) {
     name: 'Ofertas de la semana',
     description:
       'Ofertas vigentes en alimento, piedras sanitarias, snacks, juguetes y accesorios para perros y gatos en Poroto Petshop.',
-    url: '/ofertas',
+    url: getListingPath('/ofertas', params, ['offers']),
     items: (products?.items || []).map((product) => ({
       name: product.name,
       url: `/producto/${product.slug}`,

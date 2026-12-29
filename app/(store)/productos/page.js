@@ -9,19 +9,19 @@ import {
   buildBreadcrumbJsonLd,
   buildCollectionPageJsonLd,
   buildMetadata,
+  getListingPath,
+  hasListingFilters,
   uniqueKeywords,
 } from '@/lib/seo';
 
 export async function generateMetadata({ searchParams }) {
   const params = (await searchParams) || {};
-  const hasFilters = Object.values(params).some(
-    (value) => value !== undefined && value !== null && value !== ''
-  );
+  const hasFilters = hasListingFilters(params);
   return buildMetadata({
     title: 'Productos para perros y gatos',
     description:
       'Comprá alimento por kilo o en bolsa, piedras sanitarias, snacks, juguetes y accesorios para perros y gatos en Poroto Petshop, Caballito, CABA. Envíos a domicilio.',
-    path: '/productos',
+    path: getListingPath('/productos', params),
     keywords: uniqueKeywords(
       SITE_KEYWORDS,
       'productos para mascotas',
@@ -62,7 +62,7 @@ export default async function ProductsPage({ searchParams }) {
     name: 'Productos para perros y gatos',
     description:
       'Catálogo de alimento, piedras sanitarias, accesorios y juguetes para perros y gatos en Poroto Petshop.',
-    url: '/productos',
+    url: getListingPath('/productos', params || {}),
     items: (products?.items || []).map((product) => ({
       name: product.name,
       url: `/producto/${product.slug}`,

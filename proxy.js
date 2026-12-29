@@ -11,7 +11,17 @@ function internalRequestHeaders() {
 }
 
 export async function proxy(request) {
-  const { pathname, search } = request.nextUrl;
+  const { pathname, search, searchParams } = request.nextUrl;
+
+  // ?page=1 duplica la primera página: se redirige a la URL limpia.
+  if (
+    (request.method === 'GET' || request.method === 'HEAD') &&
+    searchParams.get('page') === '1'
+  ) {
+    const target = request.nextUrl.clone();
+    target.searchParams.delete('page');
+    return NextResponse.redirect(target, 301);
+  }
 
   try {
     const response = await fetch(`${API_URL}/api/storefront/redirects`, {
