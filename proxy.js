@@ -5,11 +5,17 @@ const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').rep
   ''
 );
 
+function internalRequestHeaders() {
+  const secret = process.env.REVALIDATE_SECRET || '';
+  return secret ? { 'x-poroto-internal': secret } : {};
+}
+
 export async function proxy(request) {
   const { pathname, search } = request.nextUrl;
 
   try {
     const response = await fetch(`${API_URL}/api/storefront/redirects`, {
+      headers: internalRequestHeaders(),
       next: { revalidate: 60, tags: ['content'] },
     });
 

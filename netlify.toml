@@ -7,6 +7,10 @@
   NETLIFY_NEXT_SKEW_PROTECTION = "true"
   NEXT_TELEMETRY_DISABLED = "1"
 
+[[edge_functions]]
+  function = "country-gate"
+  path = "/*"
+
 [[headers]]
   for = "/site.webmanifest"
   [headers.values]
