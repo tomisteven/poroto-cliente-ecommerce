@@ -3,6 +3,12 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiFetch } from '@/lib/api';
+import {
+  clearPurchasePending,
+  hasPurchasePending,
+  isPurchaseTrackable,
+  trackPurchase,
+} from '@/lib/analytics';
 import { formatCurrency, formatDate, formatNumber } from '@/lib/format';
 import {
   clearOrderVerification,
@@ -519,11 +525,24 @@ export default function OrderDetail({
 
   const bootRef = useRef(false);
   const orderRef = useRef(null);
+  const purchaseTrackedRef = useRef('');
   const orderStatus = order?.status || '';
 
   useEffect(() => {
     orderRef.current = order;
   }, [order]);
+
+  useEffect(() => {
+    if (!order || !isPurchaseTrackable(order, paymentResult)) return;
+    const key = `${order.orderNumber}:${order.paymentStatus}:${order.status}`;
+    if (purchaseTrackedRef.current === key) return;
+    const fromCheckoutFlow =
+      paymentResult === 'exitoso' || hasPurchasePending(order.orderNumber);
+    if (!fromCheckoutFlow) return;
+    purchaseTrackedRef.current = key;
+    clearPurchasePending(order.orderNumber);
+    trackPurchase(order);
+  }, [order, paymentResult]);
 
   const load = useCallback(
     async (verificationToUse = '') => {

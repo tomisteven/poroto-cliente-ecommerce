@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import JsonLd from '@/components/seo/json-ld';
+import { ViewItemTracker } from '@/components/analytics-events';
 import ProductPurchase from '@/components/store/product-purchase';
 import ProductCard from '@/components/store/product-card';
 import ProductGallery from '@/components/store/product-gallery';
@@ -95,6 +96,18 @@ export default async function ProductPage({ params }) {
   if (!data) notFound();
 
   const { product, related, variants, breadcrumbs } = data;
+  const analyticsProduct = {
+    id: product.id,
+    sku: product.sku || '',
+    slug: product.slug,
+    name: product.name,
+    type: product.type,
+    price: product.price,
+    effectivePrice: product.effectivePrice,
+    pricePerKg: product.pricePerKg,
+    brand: product.brand?.name || '',
+    category: product.category?.name || '',
+  };
   const productCardModel = getProductCardModel(settings?.theme?.productDisplay);
   const site = settings?.site || {};
   const shipping = site.shipping || {};
@@ -135,6 +148,7 @@ export default async function ProductPage({ params }) {
 
   return (
     <div className="home-canvas">
+      <ViewItemTracker product={analyticsProduct} />
       <div className="container-page py-5 md:py-8">
         <JsonLd data={productJsonLd} />
         <JsonLd data={breadcrumbJsonLd} />

@@ -947,25 +947,43 @@ function SeoSection({ value, onChange }) {
             onChange={(e) => onChange({ ...s, defaultDescription: e.target.value })}
           />
         </Field>
-        <Field label="ID de Google Analytics 4">
+        <Field
+          label="ID de Google Analytics 4"
+          hint="En GA4: Administrar → Flujos de datos → ID de medición (G-XXXXXXXXXX). Se envían páginas vistas, producto, carrito, checkout y compras."
+        >
           <input
-            className="field-input"
+            className="field-input font-mono text-xs"
             value={s.ga4Id || ''}
-            onChange={(e) => onChange({ ...s, ga4Id: e.target.value })}
+            onChange={(e) => onChange({ ...s, ga4Id: e.target.value.trim() })}
+            placeholder="G-XXXXXXXXXX"
+            autoComplete="off"
+            spellCheck={false}
           />
         </Field>
-        <Field label="Verificación de Search Console">
+        <Field
+          label="Verificación de Search Console"
+          hint="Código de verificación HTML (solo el valor de content)."
+        >
           <input
             className="field-input"
             value={s.searchConsoleVerification || ''}
-            onChange={(e) => onChange({ ...s, searchConsoleVerification: e.target.value })}
+            onChange={(e) => onChange({ ...s, searchConsoleVerification: e.target.value.trim() })}
+            autoComplete="off"
+            spellCheck={false}
           />
         </Field>
-        <Field label="ID de Meta Pixel">
+        <Field
+          label="ID de Meta Pixel"
+          hint="En Meta Events Manager: Origen de datos → ID del píxel (solo números). Envía PageView, ViewContent, AddToCart, InitiateCheckout y Purchase."
+        >
           <input
-            className="field-input"
+            className="field-input font-mono text-xs"
             value={s.metaPixelId || ''}
-            onChange={(e) => onChange({ ...s, metaPixelId: e.target.value })}
+            onChange={(e) => onChange({ ...s, metaPixelId: e.target.value.trim() })}
+            placeholder="123456789012345"
+            inputMode="numeric"
+            autoComplete="off"
+            spellCheck={false}
           />
         </Field>
         <Field label="Robots extra">

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { SearchTracker } from '@/components/analytics-events';
 import ProductGrid from '@/components/store/product-grid';
 import SearchForm from '@/components/store/search-form';
 import SubscriptionPromo from '@/components/store/subscription-promo';
@@ -21,6 +22,7 @@ export default async function SearchPage({ searchParams }) {
 
   return (
     <div className="container-page py-10">
+      <SearchTracker query={query} resultsCount={results?.products?.length || 0} />
       <header className="max-w-2xl">
         <p className="text-xs font-bold uppercase tracking-wide text-primary-ink">Búsqueda</p>
         <h1 className="mt-1 text-3xl font-extrabold">{query ? `Resultados para “${query}”` : 'Buscar en la tienda'}</h1>

@@ -2,9 +2,10 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
+import { markPurchasePending, trackBeginCheckout, trackPurchase } from '@/lib/analytics';
 import { cartPayload, cartSubtotal, cartWeight, useCartStore } from '@/lib/cart-store';
 import { useAuthStore } from '@/lib/auth-store';
 import { formatCurrency, formatNumber } from '@/lib/format';
@@ -181,6 +182,7 @@ export default function CheckoutForm({ settings }) {
   const [mapSourced, setMapSourced] = useState(false);
   const [whatsappSent, setWhatsappSent] = useState(null);
   const [pendingPayment, setPendingPayment] = useState(null);
+  const checkoutTrackedRef = useRef(false);
 
   const checkoutMode = settings?.checkout?.mode === 'whatsapp' ? 'whatsapp' : 'online';
   const isWhatsapp = checkoutMode === 'whatsapp';
@@ -214,6 +216,11 @@ export default function CheckoutForm({ settings }) {
   const shippingCost = deliveryMethod === 'pickup' ? 0 : Number(shipping?.cost) || 0;
 
   useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    if (!mounted || checkoutTrackedRef.current || !items.length) return;
+    checkoutTrackedRef.current = true;
+    trackBeginCheckout(items);
+  }, [mounted, items]);
   useEffect(() => {
     if (status === 'idle') fetchMe();
   }, [fetchMe, status]);
@@ -561,6 +568,7 @@ export default function CheckoutForm({ settings }) {
         });
 
         const order = data.order;
+        trackPurchase(order);
         const verification = order.customer?.email || customer.phone || customer.email || '';
         saveOrderVerification(order.orderNumber, verification);
         const message = buildWhatsAppOrderMessage({
@@ -614,6 +622,7 @@ export default function CheckoutForm({ settings }) {
       clear();
 
       if (data.payment?.initPoint) {
+        markPurchasePending(data.order.orderNumber);
         window.location.href = data.payment.initPoint;
         return;
       }
@@ -621,6 +630,7 @@ export default function CheckoutForm({ settings }) {
       if (data.payment?.mode === 'brick' && data.payment?.publicKey) {
         const orderVerification = data.order.customer?.email || customer.email;
         saveOrderVerification(data.order.orderNumber, orderVerification);
+        markPurchasePending(data.order.orderNumber);
         setPendingPayment({
           orderNumber: data.order.orderNumber,
           total: data.order.totals?.total,
@@ -637,6 +647,7 @@ export default function CheckoutForm({ settings }) {
         return;
       }
 
+      markPurchasePending(data.order.orderNumber);
       router.push(trackingPath(data.order.orderNumber, customer.email));
     } catch (err) {
       if (waWindow && !waWindow.closed) waWindow.close();

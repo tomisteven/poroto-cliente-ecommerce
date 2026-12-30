@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { trackViewCart } from '@/lib/analytics';
 import { cartSubtotal, itemSubtotal, useCartStore } from '@/lib/cart-store';
 import { formatCurrency, formatNumber } from '@/lib/format';
 import { optimizedImageUrl } from '@/lib/images';
@@ -13,8 +14,14 @@ export default function CartView() {
   const remove = useCartStore((state) => state.remove);
   const clear = useCartStore((state) => state.clear);
   const [mounted, setMounted] = useState(false);
+  const trackedCartRef = useRef(false);
 
   useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    if (!mounted || trackedCartRef.current || !items.length) return;
+    trackedCartRef.current = true;
+    trackViewCart(items);
+  }, [mounted, items]);
 
   if (!mounted) return <div className="surface-card h-40 animate-pulse" />;
 
