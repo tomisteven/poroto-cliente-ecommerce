@@ -5,11 +5,11 @@ export const revalidate = 300;
 
 const DEFAULT_ALLOW = ['/', '/*?page='];
 
-// Las páginas de cuenta, carrito, checkout y baja tienen noindex propio: se
-// dejan rastrear para que Google vea la etiqueta en lugar de reportarlas como
-// bloqueadas. Acá sólo se bloquean áreas privadas, búsquedas y parámetros.
+// Las páginas de cuenta, carrito, checkout, /admin y la API tienen noindex
+// propio (meta robots y/o header X-Robots-Tag): se dejan rastrear para que
+// Google vea la etiqueta en lugar de reportarlas como bloqueadas. Acá sólo se
+// bloquean búsquedas, seguimiento puntual y parámetros.
 const DEFAULT_DISALLOW = [
-  '/admin',
   '/api',
   '/buscar',
   '/pedido',
