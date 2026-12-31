@@ -21,7 +21,7 @@ export async function generateMetadata({ searchParams }) {
   return buildMetadata({
     title: 'Ofertas de la semana',
     description:
-      'Ofertas y descuentos vigentes en alimento, piedras sanitarias, snacks, juguetes y accesorios para perros y gatos en Poroto Petshop, Caballito, CABA. Envíos a domicilio.',
+      'Ofertas y descuentos en alimento, piedras sanitarias, snacks, juguetes y accesorios para perros y gatos en Poroto Petshop, Caballito, CABA.',
     path: getListingPath('/ofertas', params, ['offers']),
     keywords: uniqueKeywords(
       SITE_KEYWORDS,

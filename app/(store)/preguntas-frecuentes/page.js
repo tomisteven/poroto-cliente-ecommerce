@@ -11,9 +11,9 @@ import {
 } from '@/lib/seo';
 
 export const metadata = buildMetadata({
-  title: 'Preguntas frecuentes: compras, envíos y mascotas',
+  title: 'Preguntas frecuentes: compras y envíos',
   description:
-    'Respuestas frecuentes sobre compras, envíos, pagos, retiro en local y productos para perros y gatos en Poroto Petshop, petshop en Caballito, CABA. ¿No encontrás tu respuesta? Preguntale a Porotito.',
+    'Respuestas sobre compras, envíos, pagos y retiro en Caballito, y productos para perros y gatos. ¿No encontrás tu respuesta? Consultá a Porotito.',
   path: '/preguntas-frecuentes',
   keywords: uniqueKeywords(
     'preguntas frecuentes petshop',

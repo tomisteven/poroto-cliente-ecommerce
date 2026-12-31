@@ -17,9 +17,9 @@ export async function generateMetadata({ searchParams }) {
   const params = (await searchParams) || {};
   const hasFilters = hasListingFilters(params);
   return buildMetadata({
-    title: 'Blog de mascotas: guías, datos y consejos para perros y gatos',
+    title: 'Blog de mascotas: guías para perros y gatos',
     description:
-      'Guías visuales, estadísticas, curiosidades y consejos prácticos para cuidar y alimentar mejor a tu perro o gato. El diario de Poroto Petshop, petshop en Caballito, CABA.',
+      'Guías y consejos prácticos para alimentar y cuidar a tu perro o gato. El diario de Poroto Petshop, petshop en Caballito, CABA.',
     path: getListingPath('/blog', params),
     keywords: uniqueKeywords(
       SITE_KEYWORDS,
