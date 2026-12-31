@@ -63,27 +63,25 @@ export async function generateMetadata({ params, searchParams }) {
     });
   }
   const page = await getStorePage(path);
-  if (page?.title) {
-    const seo = page.seo || {};
-    return buildMetadata({
-      title: seo.metaTitle || page.title,
-      description:
-        seo.metaDescription ||
-        page.excerpt ||
-        plainText(page.content, 160) ||
-        `${page.title} de Poroto Petshop, petshop en Caballito, CABA.`,
-      path: seo.canonical || `/${page.slug || path}`,
-      keywords: uniqueKeywords(
-        page.title,
-        'Poroto Petshop',
-        'petshop en Caballito',
-        'tienda de mascotas CABA'
-      ),
-      images: page.coverImage?.url ? [page.coverImage] : [],
-      robots: seo.noindex ? { index: false, follow: false } : undefined,
-    });
-  }
-  return { title: 'Página no encontrada', robots: { index: false, follow: false } };
+  if (!page?.title) notFound();
+  const seo = page.seo || {};
+  return buildMetadata({
+    title: seo.metaTitle || page.title,
+    description:
+      seo.metaDescription ||
+      page.excerpt ||
+      plainText(page.content, 160) ||
+      `${page.title} de Poroto Petshop, petshop en Caballito, CABA.`,
+    path: seo.canonical || `/${page.slug || path}`,
+    keywords: uniqueKeywords(
+      page.title,
+      'Poroto Petshop',
+      'petshop en Caballito',
+      'tienda de mascotas CABA'
+    ),
+    images: page.coverImage?.url ? [page.coverImage] : [],
+    robots: seo.noindex ? { index: false, follow: false } : undefined,
+  });
 }
 
 export default async function CatchAllPage({ params, searchParams }) {
