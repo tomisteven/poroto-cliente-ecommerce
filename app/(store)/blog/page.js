@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import JsonLd from '@/components/seo/json-ld';
 import BlogDirectory from '@/components/store/blog-directory';
 import SubscriptionPromo from '@/components/store/subscription-promo';
@@ -9,6 +10,7 @@ import {
   buildMetadata,
   getListingPath,
   hasListingFilters,
+  isOutOfRangePage,
   uniqueKeywords,
 } from '@/lib/seo';
 import { getStorePosts } from '@/lib/storefront';
@@ -40,6 +42,7 @@ export default async function BlogPage({ searchParams }) {
   const page = Math.max(1, Number(rawParams.page) || 1);
 
   const posts = await getStorePosts({ search, category, page, limit: 12 });
+  if (isOutOfRangePage(posts?.pagination, rawParams)) notFound();
   const items = posts?.items || [];
   const facets = posts?.facets || { total: items.length, categories: [], tags: [] };
   const totalResults = posts?.pagination?.total ?? items.length;

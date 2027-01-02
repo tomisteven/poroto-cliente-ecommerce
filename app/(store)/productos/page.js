@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation';
 import ProductFilters from '@/components/store/product-filters';
 import ProductGrid from '@/components/store/product-grid';
 import Pagination from '@/components/store/pagination';
@@ -12,6 +13,7 @@ import {
   buildMetadata,
   getListingPath,
   hasListingFilters,
+  isOutOfRangePage,
   uniqueKeywords,
 } from '@/lib/seo';
 
@@ -54,6 +56,7 @@ export default async function ProductsPage({ searchParams }) {
     getStoreBrands(),
     getPublicSettings(),
   ]);
+  if (isOutOfRangePage(products?.pagination, params)) notFound();
 
   const flatCategories = flattenCategories(categories?.items || []);
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([

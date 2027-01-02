@@ -15,6 +15,7 @@ import {
   buildWebPageJsonLd,
   getListingPath,
   hasListingFilters,
+  isOutOfRangePage,
   plainText,
   uniqueKeywords,
 } from '@/lib/seo';
@@ -109,6 +110,7 @@ export default async function CatchAllPage({ params, searchParams }) {
       getStoreBrands(),
       getPublicSettings(),
     ]);
+    if (isOutOfRangePage(products?.pagination, queryParams || {})) notFound();
     const listingPath = getListingPath(`/${path}`, queryParams || {}, ['category']);
     const breadcrumbJsonLd = buildBreadcrumbJsonLd([
       { name: 'Inicio', url: '/' },

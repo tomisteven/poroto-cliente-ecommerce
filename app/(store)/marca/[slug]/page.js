@@ -13,6 +13,7 @@ import {
   buildMetadata,
   getListingPath,
   hasListingFilters,
+  isOutOfRangePage,
   uniqueKeywords,
 } from '@/lib/seo';
 
@@ -63,6 +64,7 @@ export default async function BrandPage({ params, searchParams }) {
     Object.entries(queryParams).filter(([key]) => key !== 'brand' && key !== 'page')
   );
   const [products, settings] = await Promise.all([getStoreProducts(query), getPublicSettings()]);
+  if (isOutOfRangePage(products?.pagination, queryParams)) notFound();
   const listingPath = getListingPath(`/marca/${brand.slug}`, queryParams, ['brand']);
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: 'Inicio', url: '/' },
