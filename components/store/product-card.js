@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { formatCurrency } from '@/lib/format';
 import { normalizeProductDisplay } from '@/lib/product-display';
+import { toCardProduct } from '@/lib/product-payload';
 import QuickAdd from './quick-add';
 import ProductCardImage from './product-card-image';
 import PriceUpdatedBadge from './price-updated-badge';
@@ -455,6 +456,9 @@ export default function ProductCard({ product, model = 'classic' }) {
   if (!product) return null;
   const { cardModel } = normalizeProductDisplay({ cardModel: model });
   const Card = CARD_MODELS[cardModel] || ClassicCard;
-  const data = buildCardData(product);
-  return <Card product={product} data={data} />;
+  // Se recorta antes de pasar el producto a QuickAdd (componente cliente) para
+  // no enviar al navegador la descripción HTML ni el SEO del producto.
+  const cardProduct = toCardProduct(product);
+  const data = buildCardData(cardProduct);
+  return <Card product={cardProduct} data={data} />;
 }

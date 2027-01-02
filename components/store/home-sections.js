@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Fragment } from 'react';
 import { optimizedImageSrcSet, optimizedImageUrl } from '@/lib/images';
 import ProductCarousel from './product-carousel';
+import { toCardProduct } from '@/lib/product-payload';
 import NewsletterForm from './newsletter-form';
 import BrandsSection from './brands-section';
 import CategoriesSection from './categories-section';
@@ -780,7 +781,7 @@ function renderHomeSection(section, settings, productDisplay) {
     case 'featuredProducts':
       return (
         <ProductCarousel
-          products={section.data?.products || []}
+          products={(section.data?.products || []).map(toCardProduct)}
           title={section.content?.title || 'Destacados'}
           subtitle="Más elegidos por el público"
           href="/productos"
@@ -792,7 +793,7 @@ function renderHomeSection(section, settings, productDisplay) {
     case 'offers':
       return (
         <ProductCarousel
-          products={section.data?.products || []}
+          products={(section.data?.products || []).map(toCardProduct)}
           title={section.content?.title || 'Ofertas de la semana'}
           subtitle="Ofertas"
           href="/ofertas"
@@ -805,7 +806,7 @@ function renderHomeSection(section, settings, productDisplay) {
     case 'newProducts':
       return (
         <ProductCarousel
-          products={section.data?.products || []}
+          products={(section.data?.products || []).map(toCardProduct)}
           title={section.content?.title || 'Novedades'}
           subtitle="Recién llegados"
           href="/productos"

@@ -11,6 +11,7 @@ import { getPublicSettings } from '@/lib/settings';
 import { getStoreProduct } from '@/lib/storefront';
 import { formatCurrency } from '@/lib/format';
 import { getProductCardModel } from '@/lib/product-display';
+import { toPurchaseProduct } from '@/lib/product-payload';
 import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
@@ -250,7 +251,11 @@ export default async function ProductPage({ params }) {
             ) : null}
 
             <div className="mt-5">
-              <ProductPurchase product={product} bulkConfig={site.bulk || {}} settings={site} />
+              <ProductPurchase
+                product={toPurchaseProduct(product)}
+                bulkConfig={site.bulk || {}}
+                settings={site}
+              />
             </div>
 
             {variants?.length ? (
