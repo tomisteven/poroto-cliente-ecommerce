@@ -33,11 +33,15 @@ export async function proxy(request) {
       const payload = await response.json();
       const redirect = (payload?.data?.items || []).find((item) => item.from === pathname);
 
-      // Sólo rutas internas relativas: evita redirecciones abiertas si un
-      // destino empieza con // o contiene barras invertidas.
+      // Rutas internas relativas, sin barras invertidas ni caracteres de
+      // control o espacios: el parser de URL los elimina y "/\t/evil.com"
+      // terminaría interpretándose como "//evil.com" (redirección abierta).
       const target = String(redirect?.to || '');
       const isSafeRelative =
-        target.startsWith('/') && !target.startsWith('//') && !target.includes('\\');
+        target.startsWith('/') &&
+        !target.startsWith('//') &&
+        !target.includes('\\') &&
+        !/[\u0000-\u0020\u007f]/.test(target);
 
       if (redirect && isSafeRelative) {
         return NextResponse.redirect(
